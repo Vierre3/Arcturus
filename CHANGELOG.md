@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.6 (2026-12-24)
+
+- Settings left on Sine Mods no longer show the first page for an instant after a restart or a reload.
+
 ## Arcturus 1.0.5 (2026-12-24)
 
 - A settings tab left on Sine Mods opens there again after a restart or a reload, instead of on the first page.

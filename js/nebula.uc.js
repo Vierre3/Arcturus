@@ -2510,13 +2510,17 @@
     /**
      * Settings opened at Sine's mods, as after a restart, look for that page
      * before Sine has added it, and show the first page instead. Go there once
-     * it exists.
+     * it exists, and keep the wrong page out of sight until then.
      */
     _reopenSineMods(page) {
+      const root = page.document.documentElement;
+      const show = () => root.style.removeProperty("visibility");
+      root.style.visibility = "hidden";
+      page.setTimeout(show, 2000); // Sine did not add its page
       const observer = new page.MutationObserver(() => {
         if (!page.document.getElementById("sineInstalledGroup")) return;
         observer.disconnect();
-        page.gotoPref("paneSineMods", "Initial");
+        page.gotoPref("paneSineMods", "Initial").finally(show);
       });
       observer.observe(page.document, { childList: true, subtree: true });
     }
