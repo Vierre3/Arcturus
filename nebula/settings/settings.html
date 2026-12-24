@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Arcturus settings</title>
+    <link rel="stylesheet" href="../config.css" />
+    <link rel="stylesheet" href="../modules/ui-font.css" />
+    <link rel="stylesheet" href="../content/settings-visibility.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <link rel="stylesheet" href="preview.css" />
+    <script type="module" src="settings.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <h1>Arcturus</h1>
+        <span id="version"></span>
+      </div>
+      <nav id="nav" aria-label="Settings groups"></nav>
+      <div class="search">
+        <i
+          class="icon"
+          style="
+            --icon: url(&quot;chrome://browser/skin/zen-icons/search-glass.svg&quot;);
+          "></i>
+        <input
+          id="search"
+          type="search"
+          placeholder="Search settings"
+          aria-label="Search settings" />
+      </div>
+    </header>
+
+    <!-- A picture of the theme; the settings themselves say it in words. -->
+    <aside class="stage" aria-hidden="true">
+      <div id="preview">
+        <div class="scene">
+          <div class="page"></div>
+          <div class="sidebar">
+            <div class="bar"></div>
+            <div class="essentials">
+              <div class="tab"><b></b></div>
+              <div class="tab"><b></b></div>
+              <div class="tab"><b></b></div>
+            </div>
+            <div class="tabs">
+              <div class="workspace"><s style="--w: 34%"></s></div>
+              <div class="tab pinned"><b></b><s style="--w: 46%"></s></div>
+              <hr />
+              <div class="tab selected"><b></b><s style="--w: 58%"></s></div>
+              <div class="tab sound">
+                <span class="icon-stack"
+                  ><b></b><span class="bars"><u></u><u></u><u></u></span
+                ></span>
+                <span
+                  class="icon speaker"
+                  style="
+                    --icon: url(&quot;chrome://browser/skin/zen-icons/media-unmute.svg&quot;);
+                  "></span>
+                <s style="--w: 46%"></s>
+              </div>
+              <div class="tab"><b></b><s style="--w: 40%"></s></div>
+            </div>
+            <div class="player"><b></b><s style="--w: 44%"></s></div>
+            <div class="workspaces"><i></i><i></i><i></i></div>
+          </div>
+          <div class="buttons"><i></i><i></i><i></i></div>
+          <div class="open-bar"><b></b><s></s></div>
+        </div>
+      </div>
+    </aside>
+
+    <main id="nebula-settings">
+      <div id="groups"></div>
+      <p id="empty" hidden>No settings match your search.</p>
+      <footer>
+        <p id="changed"></p>
+        <div class="actions">
+          <button id="import" type="button">Import</button>
+          <button id="export" type="button">Export</button>
+          <button id="reset-all" type="button">Reset all</button>
+          <input id="import-file" type="file" accept=".json" hidden />
+        </div>
+      </footer>
+    </main>
+
+    <div id="picker" popover role="dialog" aria-label="Pick a color">
+      <div
+        id="picker-area"
+        role="slider"
+        tabindex="0"
+        aria-label="Saturation and brightness"
+        aria-valuemin="0"
+        aria-valuemax="100"></div>
+      <input type="range" class="hue" min="0" max="360" aria-label="Hue" />
+      <input
+        type="range"
+        class="alpha"
+        min="0"
+        max="100"
+        aria-label="Opacity" />
+    </div>
+
+    <div id="toast" role="status" aria-live="polite">
+      <span></span>
+      <button type="button" hidden></button>
+    </div>
+
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <h2 id="confirm-title">Reset all Arcturus settings?</h2>
+        <p>Every setting on this page returns to its default.</p>
+        <div class="actions">
+          <button value="cancel">Cancel</button>
+          <button value="reset" class="danger">Reset all</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

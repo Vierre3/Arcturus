@@ -1,0 +1,40 @@
+{
+  "id": "arcturus",
+  "homepage": "https://github.com/Vierre3/Arcturus",
+  "author": "Vierre3",
+  "name": "Arcturus",
+  "description": "Nebula Nova made to feel like Arc: see-through tab previews, corner video window, tab clean-up, and one settings page for all of it.",
+  "version": "1.0.0",
+  "createdAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "readme": "https://raw.githubusercontent.com/Vierre3/Arcturus/main/README.md",
+  "style": {
+    "chrome": "userChrome.css",
+    "content": "userContent.css"
+  },
+  "scripts": {
+    "js/nebula.uc.js": {
+      "name": "Arcturus core",
+      "description": "Central script.",
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    },
+    "js/pip.uc.js": {
+      "name": "Video window",
+      "description": "Behaviour of the picture-in-picture window.",
+      "include": [
+        "chrome://global/content/pictureinpicture/player.xhtml"
+      ]
+    }
+  },
+  "preferences": "preferences.json",
+  "tags": [
+    "content",
+    "chrome",
+    "minimal"
+  ],
+  "fork": [
+    "zen"
+  ]
+}

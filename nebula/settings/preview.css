@@ -1,0 +1,696 @@
+/* The small Zen window beside the settings. Shapes only, in the page's greys; everything the theme decides (glass, corners,
+ * tab colors, glows) uses the same tokens and values as nebula/modules. */
+
+#preview {
+  --glow: linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--zen-primary-color) 5%, black),
+    color-mix(in srgb, var(--zen-primary-color) 75%, black),
+    var(--zen-primary-color),
+    color-mix(in srgb, var(--zen-primary-color) 15%, black)
+  );
+  --mark: color-mix(in srgb, var(--text) 62%, transparent);
+  --line-mark: color-mix(in srgb, var(--text) 26%, transparent);
+
+  overflow: hidden;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--nebula-ui-tint), var(--nebula-ui-tint)),
+    light-dark(#f4f4f4, #1a1a1a);
+  cursor: default;
+  user-select: none;
+
+  & * {
+    flex: none;
+  }
+}
+
+#preview .scene {
+  position: relative;
+  width: 800px;
+  height: 450px;
+  transform-origin: 0 0;
+  scale: var(--scale, 1);
+}
+
+/* -------------------------------- Page -------------------------------- */
+
+#preview .page {
+  position: absolute;
+  inset: 8px;
+  overflow: hidden;
+  border-radius: var(--nebula-radius-inner);
+  background: light-dark(#d6d6d6, #2e2e2e);
+  box-shadow: 0 1px 8px light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 30%));
+
+  /* A moon, half behind the glass. Each tab has it at another height. */
+  &::before {
+    position: absolute;
+    top: calc(9% + var(--tab, 0) * 7%);
+    left: 118px;
+    width: 310px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(
+      150deg,
+      light-dark(
+        color-mix(in srgb, var(--accent) 30%, #b0b0b0),
+        color-mix(in srgb, var(--accent) 26%, #8c8c8c)
+      ),
+      light-dark(#d0d0d0, #343434) 80%
+    );
+    content: "";
+  }
+
+  @media (-moz-pref("nebula-tabs-no-shadow")) {
+    box-shadow: none;
+  }
+
+  @media (-moz-pref("nebula-nogaps-mod")) {
+    inset: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* ------------------------------- Sidebar ------------------------------ */
+
+#preview .sidebar {
+  position: absolute;
+  inset: 14px auto 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 216px;
+  padding: 8px;
+  border-radius: var(--nebula-border-radius);
+  background: var(--nebula-color-glass);
+  backdrop-filter: var(--nebula-glass);
+  box-shadow: var(--nebula-glass-shadow);
+}
+
+#preview .bar {
+  height: 34px;
+  margin-bottom: 2px;
+  border-radius: var(--nebula-border-radius);
+  background: var(--nebula-color);
+}
+
+/* Tiles are drawn at three quarters of their size, like the sidebar. */
+#preview .essentials {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(var(--nebula-essentials-width) * 0.75)), 1fr)
+  );
+  gap: 4px;
+  max-height: 84px;
+  margin-bottom: 2px;
+  overflow: hidden;
+}
+
+/* The tabs give way when the rows around them need more room. */
+#preview .tabs {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#preview .workspace {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding-inline: 11px;
+
+  @media (-moz-pref("nebula-remove-workspace-indicator")) {
+    display: none;
+  }
+}
+
+#preview hr {
+  width: calc(100% - 22px);
+  height: 1px;
+  margin: 4px 11px;
+  border: none;
+  background: var(--line-mark);
+  opacity: 0.6;
+}
+
+/* An icon and a title, as shapes. */
+#preview b {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--mark);
+}
+
+#preview s {
+  width: var(--w, 50%);
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line-mark);
+}
+
+/* -------------------------------- Tabs -------------------------------- */
+
+#preview .tab {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 34px;
+  padding-inline: 11px;
+  overflow: hidden;
+  border-radius: var(--nebula-border-radius);
+  isolation: isolate;
+  transition: background-color 0.3s ease;
+
+  &.pinned {
+    background: var(--nebula-color-min);
+
+    @media (-moz-pref("nebula-pinned-tabs-bg")) {
+      background: none;
+    }
+  }
+
+  .essentials & {
+    justify-content: center;
+    height: 38px;
+    padding: 0;
+    background: var(--nebula-color);
+
+    & b {
+      background: color-mix(in srgb, var(--accent) 45%, var(--mark));
+    }
+
+    @media (-moz-pref("nebula-essentials-gray-icons")) {
+      &:not(:hover, .selected) b {
+        background: var(--mark);
+      }
+    }
+  }
+
+  &:is(:hover, .hovered) {
+    background: var(--nebula-color-hover);
+  }
+
+  &.selected {
+    background: var(--nebula-color-selected);
+
+    & s {
+      background: var(--mark);
+    }
+  }
+
+  &::after {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+}
+
+/* Hover glow: a wide blurred strip that slides under the tab. */
+@media not (-moz-pref("nebula-glow-gradient", 0)) {
+  #preview .tab:is(:hover, .hovered):not(.selected)::after {
+    inset: 1px auto 1px 1px;
+    width: 300%;
+    background: var(--glow) 0 50% / calc(200% / 3) 200%;
+    filter: blur(10px) contrast(120%);
+    opacity: 0.4;
+    animation: preview-glide 3.5s linear infinite;
+    content: "";
+
+    @media (-moz-pref("nebula-hover-glow-still")) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes preview-glide {
+  to {
+    translate: calc(-200% / 3);
+  }
+}
+
+@media (-moz-pref("nebula-glow-gradient", 2)) {
+  #preview {
+    --glow: linear-gradient(
+      45deg,
+      light-dark(#ddd, #fff),
+      light-dark(#ddd, #bbb),
+      light-dark(#fff, #000),
+      light-dark(#ddd, #fff)
+    );
+  }
+}
+
+@media (-moz-pref("nebula-glow-gradient", 3)) {
+  #preview {
+    --glow: linear-gradient(45deg, #ff8a00, #e52e71, #7f00ff, #00c9ff, #ff8a00);
+  }
+}
+
+@media (-moz-pref("nebula-glow-gradient", 4)) {
+  #preview {
+    --glow: var(--nebula-glow-custom);
+  }
+}
+
+/* Selected tab glow. The shapes have no icon colors, so "Tab icon color"
+ * shows the accent. */
+#preview {
+  --active-glow: var(--zen-primary-color);
+
+  @media (-moz-pref("nebula-active-tab-glow", 3)) {
+    --active-glow: var(--nebula-active-tab-glow-color);
+  }
+}
+
+@media (-moz-pref("nebula-active-tab-glow", 1)),
+  (-moz-pref("nebula-active-tab-glow", 2)),
+  (-moz-pref("nebula-active-tab-glow", 3)) {
+  #preview .tabs .tab.selected {
+    @media not (-moz-pref("nebula-active-tab-glow-style", 1)) {
+      &::after {
+        bottom: -6px;
+        left: -30%;
+        width: 160%;
+        height: 120%;
+        background: radial-gradient(
+          ellipse at bottom center,
+          color-mix(in srgb, var(--active-glow) 30%, transparent),
+          transparent 70%
+        );
+        content: "";
+      }
+    }
+
+    @media (-moz-pref("nebula-active-tab-glow-style", 1)) {
+      background: color-mix(
+        in srgb,
+        var(--active-glow) 30%,
+        var(--nebula-color-selected)
+      );
+    }
+  }
+}
+
+@media (-moz-pref("zen.theme.essentials-favicon-bg")) {
+  #preview .essentials .tab.selected::after {
+    inset: 25%;
+    background: var(--accent);
+    filter: blur(13px);
+    content: "";
+  }
+}
+
+/* -------------------------------- Sound ------------------------------- */
+
+/* Zen puts a speaker after the icon. The theme's bars take the icon's place,
+ * or float at its corner. */
+#preview .icon-stack {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+
+#preview .bars {
+  position: absolute;
+  inset: 0;
+  display: none;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+
+  & u {
+    width: 2.5px;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--text);
+    animation: preview-sound 0.9s ease-in-out infinite alternate;
+
+    &:nth-child(2) {
+      animation-delay: -0.5s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: -0.2s;
+    }
+  }
+}
+
+#preview .speaker {
+  display: none;
+  width: 13px;
+  height: 13px;
+  margin-inline: -2px;
+  color: var(--text);
+}
+
+@media (-moz-pref("nebula-default-sound-style", 0)) {
+  #preview .speaker {
+    display: block;
+  }
+}
+
+@media not ((-moz-pref("nebula-default-sound-style", 0)) or (-moz-pref("nebula-default-sound-style", 2))) {
+  #preview .bars {
+    display: flex;
+  }
+
+  #preview .sound b {
+    display: none;
+  }
+}
+
+@media (-moz-pref("nebula-default-sound-style", 2)) {
+  #preview .bars {
+    display: flex;
+    scale: 0.85;
+    translate: 10px -8px;
+  }
+}
+
+/* Points out the tab for a moment after the setting changes. */
+#preview[data-play="sound"] .sound {
+  background: var(--nebula-color-hover);
+}
+
+@keyframes preview-sound {
+  from {
+    scale: 1 0.3;
+  }
+}
+
+/* ------------------------- Player and workspaces ---------------------- */
+
+#preview .player {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 36px;
+  margin-bottom: calc(var(--nebula-media-player-offset) + 4px);
+  padding-inline: 11px;
+  overflow: hidden;
+  border-radius: var(--nebula-border-radius);
+  background: var(--nebula-color);
+  isolation: isolate;
+
+  & b {
+    border-radius: 50%;
+  }
+
+  @media (-moz-pref("nebula-media-background-enabled")) {
+    &::before {
+      position: absolute;
+      inset: -20px;
+      z-index: -1;
+      background:
+        radial-gradient(
+          circle at 72% 50%,
+          color-mix(in srgb, var(--accent) 60%, #b4b4b4) 0 15px,
+          transparent 16px
+        ),
+        light-dark(#c8c8c8, #404040);
+      filter: blur(8px);
+      opacity: 0.75;
+      content: "";
+    }
+
+    @media (-moz-pref("nebula-media-background-style", "thumbnail")) {
+      &::before {
+        filter: blur(1px);
+      }
+    }
+  }
+}
+
+#preview .workspaces {
+  display: flex;
+  gap: 3px;
+  align-self: center;
+  padding: 3px;
+  border-radius: var(--nebula-border-radius);
+  background: var(--nebula-color-min);
+
+  & i {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 22px;
+    border-radius: max(4px, calc(var(--nebula-border-radius) - 4.5px));
+
+    &::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--accent) 45%, var(--mark));
+      content: "";
+    }
+
+    &:not(:first-child)::before {
+      filter: grayscale(var(--nebula-workspace-grayscale));
+      opacity: 0.5;
+    }
+  }
+
+  @media (-moz-pref("nebula-workspace-style", 0)) {
+    background: none;
+  }
+
+  @media not ((-moz-pref("nebula-workspace-style", 0)) or (-moz-pref("nebula-workspace-style", 2))) {
+    & i:first-child {
+      background: light-dark(rgb(255 255 255 / 30%), rgb(255 255 255 / 7%));
+    }
+  }
+
+  /* The dock shows plain dots and grows the active one. */
+  @media (-moz-pref("nebula-workspace-style", 2)) {
+    & i:first-child::before {
+      scale: 1.4;
+    }
+
+    & i:not(:first-child)::before {
+      scale: 0.6;
+    }
+  }
+}
+
+/* --------------------------- Window buttons --------------------------- */
+
+#preview .buttons {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  gap: 9px;
+
+  & i {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--mark);
+    border-radius: 2px;
+    opacity: 0.7;
+
+    &:first-child {
+      height: 0;
+      margin-top: 4px;
+      border-width: 0 0 1.5px;
+    }
+
+    &:last-child {
+      border: none;
+      border-radius: 0;
+      background:
+        linear-gradient(
+          45deg,
+          transparent 45%,
+          var(--mark) 45% 55%,
+          transparent 55%
+        ),
+        linear-gradient(
+          -45deg,
+          transparent 45%,
+          var(--mark) 45% 55%,
+          transparent 55%
+        );
+    }
+  }
+
+  @media (-moz-pref("nebula-macos-style-buttons")) {
+    gap: 6px;
+
+    & i:is(i, :first-child, :last-child) {
+      width: 10px;
+      height: 10px;
+      margin: 0;
+      border: none;
+      border-radius: 50%;
+      background: var(--mark);
+      opacity: 0.55;
+    }
+  }
+
+  /* On the left they sit at the top of the sidebar. */
+  @media (-moz-pref("zen.view.experimental-force-window-controls-left")) {
+    top: 26px;
+    right: auto;
+    left: 28px;
+  }
+}
+
+@media (-moz-pref("zen.view.experimental-force-window-controls-left")) {
+  #preview .sidebar {
+    padding-top: 32px;
+  }
+
+  #preview .buttons i:last-child {
+    order: -1;
+  }
+}
+
+/* ------------------------------- Motion ------------------------------- */
+
+/* settings.js names what to show in data-play when a tab is picked or an
+ * animation setting changes. */
+#preview .page {
+  transition:
+    scale 0.3s ease,
+    filter 0.3s ease;
+}
+
+#preview[data-play="switch"] .page {
+  --from-scale: 0.975;
+
+  animation: preview-switch 0.2s ease;
+
+  @media (-moz-pref("nebula-tab-switch-animation", 0)) {
+    animation: none;
+  }
+
+  @media (-moz-pref("nebula-tab-switch-animation", 2)) {
+    --from-scale: 0.95;
+
+    animation: preview-switch 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @media (-moz-pref("nebula-tab-switch-animation", 3)) {
+    --from-scale: 0.98;
+    --from-y: 10px;
+
+    animation: preview-switch 0.24s cubic-bezier(0.3, 0.6, 0.3, 1.2);
+  }
+
+  @media (-moz-pref("nebula-tab-switch-animation", 4)) {
+    --from-opacity: 0;
+  }
+
+  @media (-moz-pref("nebula-tab-switch-animation", 5)) {
+    --from-scale: 1.03;
+    --from-filter: blur(15px);
+  }
+}
+
+@keyframes preview-switch {
+  from {
+    opacity: var(--from-opacity, 1);
+    filter: var(--from-filter, none);
+    scale: var(--from-scale);
+    translate: 0 var(--from-y, 0);
+  }
+}
+
+#preview[data-play="loading"] .page {
+  scale: 0.978;
+
+  @media (-moz-pref("nebula-tab-loading-animation", 0)) {
+    scale: none;
+  }
+
+  @media (-moz-pref("nebula-tab-loading-animation", 2)) {
+    filter: blur(16px) brightness(65%);
+    scale: 0.955;
+  }
+
+  @media (-moz-pref("nebula-tab-loading-animation", 3)) {
+    filter: blur(12px) opacity(0.6);
+  }
+
+  @media (-moz-pref("nebula-tab-loading-animation", 4)) {
+    filter: grayscale(100%) brightness(65%);
+  }
+
+  @media (-moz-pref("nebula-tab-loading-animation", 5)) {
+    filter: saturate(0%) brightness(60%) blur(6px);
+    scale: 0.99;
+  }
+
+  @media (-moz-pref("nebula-tab-loading-animation", 6)) {
+    filter: blur(8px) brightness(65%);
+  }
+}
+
+/* The address bar opens over the page. */
+#preview .open-bar {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  visibility: hidden;
+  width: 400px;
+  height: 46px;
+  padding-inline: 16px;
+  border-radius: var(--nebula-border-radius);
+  background: var(--nebula-color-glass);
+  backdrop-filter: var(--nebula-glass);
+  box-shadow: var(--nebula-glass-shadow);
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+  translate: -50%;
+}
+
+#preview[data-play="urlbar"] {
+  & .open-bar {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  & .page {
+    filter: brightness(60%);
+    scale: 1.03;
+
+    @media (-moz-pref("nebula-urlbar-animation", 0)) {
+      filter: none;
+      scale: none;
+    }
+
+    @media (-moz-pref("nebula-urlbar-animation", 2)) {
+      filter: brightness(60%) blur(4px);
+      scale: 0.95;
+    }
+
+    @media (-moz-pref("nebula-urlbar-animation", 3)) {
+      filter: saturate(0%) brightness(20%);
+    }
+
+    @media (-moz-pref("nebula-urlbar-animation", 4)) {
+      filter: brightness(70%) blur(16px) saturate(140%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #preview,
+  #preview * {
+    animation: none !important;
+  }
+}

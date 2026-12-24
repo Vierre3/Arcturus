@@ -1,0 +1,347 @@
+/* Arrangement of Zen's settings pages: the menu looks like the sidebar's tabs,
+ * each group is one card with its heading inside, and thin lines separate
+ * the rows. Mod styles load as a user sheet, so plain class selectors also
+ * reach inside Firefox's own components. */
+@-moz-document url-prefix("about:preferences") {
+  :root {
+    --nebula-settings-row-padding: 13px 16px;
+  }
+
+  /* ------------------------------ Menu ------------------------------ */
+
+  #categories {
+    --page-nav-button-gap: 3px !important;
+    --page-nav-button-padding: 9px 12px !important;
+    --page-nav-button-border-radius: var(--nebula-settings-radius) !important;
+    --page-nav-button-border-radius-focused: var(
+      --nebula-settings-radius
+    ) !important;
+    --page-nav-button-indicator-width: 0 !important;
+    --page-nav-hr-background-color: transparent !important;
+  }
+
+  @media not (prefers-contrast) {
+    #categories {
+      --page-nav-button-text-color: var(--nebula-settings-soft) !important;
+      --page-nav-button-text-color-hover: var(--text-color) !important;
+      --page-nav-button-text-color-selected: var(--text-color) !important;
+      --page-nav-button-background-color-hover: var(
+        --nebula-color-hover
+      ) !important;
+      --page-nav-button-background-color-active: var(
+        --nebula-color-selected
+      ) !important;
+      --page-nav-button-background-color-selected: var(
+        --nebula-color-selected
+      ) !important;
+    }
+
+    #nav-separator {
+      border-color: transparent !important;
+    }
+
+    moz-page-nav-button[selected] {
+      border-radius: var(--nebula-settings-radius);
+      box-shadow: 0 0 3px var(--nebula-color-shadow);
+    }
+  }
+
+  /* ------------------------------ Page ------------------------------ */
+
+  /* Below this width Zen shrinks the menu to icons, which leaves no room for
+   * the search box; the page then keeps Zen's own arrangement. */
+  @media (width > 950px) {
+    :root {
+      --nebula-settings-menu: 240px;
+      --nebula-settings-gap: 32px;
+      --nebula-settings-content: 640px;
+      --nebula-settings-top: 40px;
+      --nebula-settings-search: 36px;
+      /* Centers the menu and the content as a pair. */
+      --nebula-settings-side: max(
+        24px,
+        (
+            100vw - var(--nebula-settings-menu) - var(--nebula-settings-gap) -
+              var(--nebula-settings-content)
+          ) /
+          2
+      );
+    }
+
+    #categories {
+      width: var(--nebula-settings-menu) !important;
+      box-sizing: border-box !important;
+      margin-inline-start: var(--nebula-settings-side) !important;
+    }
+
+    /* The search box takes the heading's place. Its name still labels the
+     * menu for screen readers. */
+    .page-nav-heading-wrapper {
+      height: 0 !important;
+      margin-block-start: calc(
+        var(--nebula-settings-top) + var(--nebula-settings-search)
+      ) !important;
+      overflow: hidden !important;
+      clip-path: inset(50%) !important;
+    }
+
+    #search-container {
+      position: fixed !important;
+      inset-block-start: var(--nebula-settings-top) !important;
+      inset-inline-start: var(--nebula-settings-side) !important;
+      /* The menu keeps 9px at its end for its padding and border. */
+      width: calc(var(--nebula-settings-menu) - 9px) !important;
+      margin: 0 !important;
+      padding: 0 !important;
+
+      &::before {
+        content: none !important;
+      }
+    }
+
+    #searchInput {
+      --input-min-height: var(--nebula-settings-search) !important;
+    }
+
+    .main-content {
+      scroll-padding-top: var(--nebula-settings-top) !important;
+    }
+
+    /* Zen's search leaves some of its tags above the page, where its header
+     * used to cover them. */
+    #mainPrefPane {
+      overflow-y: clip !important;
+    }
+
+    .pane-container {
+      width: min(
+        100% - var(--nebula-settings-gap) - 24px,
+        var(--nebula-settings-content)
+      ) !important;
+      margin-inline: var(--nebula-settings-gap) 24px !important;
+      padding-block: var(--nebula-settings-top) 48px !important;
+    }
+  }
+
+  /* ----------------------------- Groups ----------------------------- */
+
+  setting-pane > section {
+    gap: 20px !important;
+  }
+
+  moz-page-header {
+    --font-size-heading-xlarge: 23px !important;
+    --font-size-heading-large: 23px !important;
+    --font-weight-heading: 600 !important;
+  }
+
+  setting-group > moz-card:has(> moz-fieldset) {
+    --card-padding: 0px !important;
+    --card-padding-block: 0px !important;
+    --card-padding-inline: 0px !important;
+    --card-border: none !important;
+
+    background: var(--nebula-settings-panel) !important;
+    border: var(--nebula-settings-border-width) solid
+      var(--nebula-settings-card-border) !important;
+  }
+
+  /* The rows reach the card's edges, so the heading brings its own padding.
+   * Fieldsets inside a row, and those inside other components, inherit these
+   * values, so each row resets them. */
+  setting-group > moz-card > moz-fieldset {
+    --nebula-settings-group-gap: 0;
+    --nebula-settings-group-margin: 4px;
+    --nebula-settings-group-inset: 16px;
+    --nebula-settings-group-top: 18px;
+    --nebula-settings-group-radius: calc(
+      var(--nebula-settings-radius) - var(--nebula-settings-border-width)
+    );
+  }
+
+  setting-control {
+    --nebula-settings-group-gap: initial;
+    --nebula-settings-group-margin: initial;
+    --nebula-settings-group-inset: initial;
+    --nebula-settings-group-top: initial;
+    --nebula-settings-group-radius: initial;
+  }
+
+  fieldset > legend {
+    padding: var(--nebula-settings-group-top, 0)
+      var(--nebula-settings-group-inset, 0) 0 !important;
+  }
+
+  fieldset > .description {
+    padding-inline: var(--nebula-settings-group-inset, 0) !important;
+  }
+
+  fieldset > #inputs {
+    gap: var(--nebula-settings-group-gap, 14px) !important;
+    overflow: clip !important;
+    overflow-clip-margin: 4px !important;
+    border-radius: var(
+      --nebula-settings-group-radius,
+      var(--nebula-settings-radius)
+    ) !important;
+  }
+
+  legend ~ #inputs {
+    border-start-start-radius: 0 !important;
+    border-start-end-radius: 0 !important;
+    margin-top: var(--nebula-settings-group-margin, 12px) !important;
+  }
+
+  /* Groups that hold a ready-made card use that card. */
+  setting-group > moz-fieldset {
+    --nebula-settings-card-surface: light-dark(
+      rgb(255 255 255 / 60%),
+      rgb(255 255 255 / 6%)
+    );
+  }
+
+  /* ------------------------------ Rows ------------------------------ */
+
+  setting-group > moz-card > moz-fieldset > setting-control:not([hidden]) {
+    padding: var(--nebula-settings-row-padding);
+  }
+
+  /* Zen keeps hidden rows that hold a message in the layout and cancels the
+   * gap around them. There is no gap here to cancel. */
+  setting-group
+    > moz-card
+    > moz-fieldset
+    > setting-control[hidden]:has(> moz-message-bar) {
+    margin-block-start: 0 !important;
+
+    > moz-message-bar {
+      margin: 12px 16px;
+    }
+  }
+
+  setting-group
+    > moz-card
+    > moz-fieldset
+    > setting-control:not([hidden])
+    ~ setting-control:not([hidden]) {
+    border-block-start: 1px solid var(--nebula-settings-line);
+  }
+
+  /* These bring their own padding, so that a whole row can be clicked. */
+  setting-control:has(
+    > :is(
+      moz-box-group,
+      moz-box-item,
+      moz-box-button,
+      moz-box-link,
+      backup-settings
+    )
+  ) {
+    padding: 0 !important;
+  }
+
+  moz-box-group,
+  moz-box-item,
+  moz-box-button,
+  moz-box-link {
+    --box-border-color: var(--nebula-settings-line) !important;
+    --box-padding: var(--nebula-settings-row-padding) !important;
+  }
+
+  /* The card already has an outline of its own shape. */
+  moz-box-group {
+    outline: none !important;
+    border-radius: 0 !important;
+  }
+
+  setting-group
+    > moz-card
+    > moz-fieldset
+    > setting-control
+    > :is(moz-box-item, moz-box-button, moz-box-link) {
+    --box-border: none !important;
+    --box-border-radius: 0 !important;
+    --box-border-radius-inner: 0 !important;
+  }
+
+  /* ---------------------------- Switches ---------------------------- */
+
+  moz-toggle {
+    --toggle-background-color-pressed: var(--nebula-settings-switch) !important;
+    --toggle-background-color-pressed-hover: var(
+      --nebula-settings-switch
+    ) !important;
+    --toggle-background-color-pressed-active: var(
+      --nebula-settings-switch
+    ) !important;
+  }
+
+  /* On/off settings are drawn as switches at the end of their row. */
+  @media not (forced-colors) {
+    moz-checkbox {
+      --input-space-offset: 0px !important;
+    }
+
+    .content-wrapper:has(#input[type="checkbox"]) {
+      position: relative !important;
+      padding-inline-end: 56px !important;
+    }
+
+    #input[type="checkbox"] {
+      position: absolute !important;
+      inset-block-start: calc(50% - 11px) !important;
+      inset-inline-end: 0 !important;
+      width: 38px !important;
+      height: 22px !important;
+      margin: 0 !important;
+      appearance: none !important;
+      background: light-dark(
+        rgb(0 0 0 / 24%),
+        rgb(255 255 255 / 20%)
+      ) !important;
+      border: none !important;
+      border-radius: 11px !important;
+      transition: background-color 0.15s !important;
+
+      &::before {
+        content: "" !important;
+        position: absolute !important;
+        inset-block: 3px !important;
+        inset-inline-start: 3px !important;
+        width: 16px !important;
+        background: #fff !important;
+        border-radius: 50% !important;
+        transition: translate 0.15s !important;
+      }
+
+      &:checked {
+        background: var(--nebula-settings-switch) !important;
+
+        &::before {
+          translate: 16px 0 !important;
+          background: light-dark(#fff, #1c2226) !important;
+        }
+
+        &:dir(rtl)::before {
+          translate: -16px 0 !important;
+        }
+      }
+
+      &:disabled {
+        opacity: 0.5 !important;
+      }
+
+      &:focus-visible {
+        outline: var(--focus-outline) !important;
+        outline-offset: 2px !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &,
+        &::before {
+          transition: none !important;
+        }
+      }
+    }
+  }
+}

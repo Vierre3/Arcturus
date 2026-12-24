@@ -1,0 +1,496 @@
+/* -------------------------- COMPACT SIDEBAR -------------------------- */
+
+#navigator-toolbox:not([animate="true"]) {
+  #titlebar {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      outline: 0 !important;
+      z-index: -1;
+      border-radius: calc(var(--nebula-border-radius) - 2px) !important;
+      background: transparent !important;
+    }
+
+    /* No mix-blend-mode here: a blend mode inside the sidebar makes Gecko
+     * render it offscreen, and the glass can no longer see the page. */
+    &::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+      background: transparent !important;
+      opacity: var(--zen-grainy-background-opacity, 0);
+    }
+  }
+}
+
+/* --- Titlebar theming --- */
+
+/* Since Zen 1.24 the compact sidebar's acrylic lives on its background layer
+ * (.zen-toolbar-background), so Nebula's glass sits there too. Keeping the
+ * filter off #titlebar also stops it being a backdrop root, so nested glass
+ * (the downloads preview) can still sample the page. */
+:root[zen-compact-mode="true"] #titlebar {
+  backdrop-filter: none !important;
+  border-radius: var(--nebula-radius-panel) !important;
+}
+
+/* With transparent browsing on, Settings, the other parent-process about:
+ * pages, and sites made see-through by Zen Internet or Transparent Zen would
+ * show sharp page text through the compact sidebar's glass. A layer under the
+ * glass fills only the see-through pixels with a solid floor, so the sidebar
+ * stays dark there, sliding or settled. Over opaque pages the floor is
+ * hidden and the glass looks unchanged. */
+@media (-moz-pref("browser.tabs.allow_transparent_browser")) {
+  :root[zen-compact-mode="true"]:not([inDOMFullscreen="true"])
+    #titlebar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    border-radius: var(--nebula-radius-panel);
+    backdrop-filter: var(--nebula-sidebar-blur, var(--nebula-glass-floor));
+  }
+}
+
+/* The History/Bookmarks panel needs a dense tint for readable text. */
+:root[zen-compact-mode="true"]:has(#sidebar-box:not([hidden])) #titlebar {
+  background: color-mix(
+    in srgb,
+    var(--nebula-color-glass) 12%,
+    light-dark(#f2f2f2, #111) 88%
+  ) !important;
+}
+
+html[nebula-compact-mode] #titlebar > .zen-toolbar-background,
+html[nebula-compact-mode] #titlebar > .zen-browser-generic-background,
+:root[zen-compact-mode="true"] #titlebar > .zen-toolbar-background,
+:root[zen-compact-mode="true"] #titlebar > .zen-browser-generic-background {
+  background: transparent !important;
+  border-radius: var(--nebula-radius-panel) !important;
+  box-shadow: var(--nebula-glass-shadow) !important;
+  /* window-background.css turns the blur and tint off where it applies. */
+  backdrop-filter: var(--nebula-sidebar-blur, var(--nebula-glass)) !important;
+  isolation: auto !important;
+  contain: none !important;
+}
+
+/* Frosted tint on Zen gradient pseudo-layers (replaces opaque/outline defaults) */
+html[nebula-compact-mode] #titlebar > .zen-toolbar-background::before,
+html[nebula-compact-mode] #titlebar > .zen-toolbar-background::after,
+html[nebula-compact-mode] #titlebar > .zen-browser-generic-background::before,
+html[nebula-compact-mode] #titlebar > .zen-browser-generic-background::after,
+:root[zen-compact-mode="true"] #titlebar > .zen-toolbar-background::before,
+:root[zen-compact-mode="true"] #titlebar > .zen-toolbar-background::after,
+:root[zen-compact-mode="true"]
+  #titlebar
+  > .zen-browser-generic-background::before,
+:root[zen-compact-mode="true"]
+  #titlebar
+  > .zen-browser-generic-background::after {
+  outline: none !important;
+  background: var(--nebula-sidebar-tint, var(--nebula-color-glass)) !important;
+  border-radius: inherit !important;
+}
+
+/* Keep Zen's gradient pseudo-layers translucent in either mode. */
+.zen-toolbar-background::before,
+.zen-toolbar-background::after {
+  outline: none !important;
+  background-color: var(
+    --nebula-sidebar-tint,
+    var(--nebula-color-glass)
+  ) !important;
+}
+
+:root[zen-right-side="true"][nebula-compact-mode] #titlebar,
+:root[zen-right-side="true"][zen-compact-mode="true"] #titlebar {
+  left: auto !important;
+  right: var(--zen-element-separation) !important;
+}
+
+/* -------------------- SINGLE TOOLBAR -------------------- */
+
+html[nebula-single-toolbar][nebula-compact-mode] #titlebar {
+  top: var(--zen-element-separation) !important;
+  left: var(--zen-element-separation) !important;
+  height: calc(100% - (var(--zen-element-separation) * 2)) !important;
+}
+
+/* -------------------- MULTI & COLLAPSED TOOLBAR -------------------- */
+
+@media (-moz-pref("zen.view.compact.hide-tabbar")) {
+  /* Base position for multi and collapsed toolbars */
+  html[nebula-multi-toolbar][nebula-compact-mode] #titlebar,
+  html[nebula-collapsed-toolbar][nebula-compact-mode] #titlebar {
+    top: var(--zen-element-separation) !important;
+    left: var(--zen-element-separation) !important;
+    height: calc(100% - (var(--zen-element-separation) * 2)) !important;
+  }
+
+  /* Right-side adjustments */
+  html[nebula-multi-toolbar]:root[zen-right-side="true"][nebula-compact-mode]
+    #titlebar {
+    left: auto !important;
+    right: var(--zen-element-separation) !important;
+  }
+
+  html[nebula-collapsed-toolbar]:root[zen-right-side="true"][nebula-compact-mode]
+    #titlebar {
+    left: auto !important;
+    right: calc(var(--zen-element-separation) * 1.75) !important;
+  }
+}
+
+@media (-moz-pref("zen.view.compact.hide-toolbar")) {
+  @media not all and (-moz-pref("zen.view.compact.hide-tabbar")) {
+    html[nebula-multi-toolbar][nebula-compact-mode] #titlebar,
+    html[nebula-collapsed-toolbar][nebula-compact-mode] #titlebar {
+      background: none !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      backdrop-filter: none !important;
+    }
+
+    html[nebula-multi-toolbar]:root[zen-right-side="true"][nebula-compact-mode]
+      #titlebar,
+    html[nebula-collapsed-toolbar]:root[zen-right-side="true"][nebula-compact-mode]
+      #titlebar {
+      left: auto !important;
+      right: unset !important;
+    }
+  }
+}
+
+@media (-moz-pref("zen.view.compact.hide-tabbar")) and (-moz-pref("zen.view.compact.hide-toolbar")) {
+  html[nebula-multi-toolbar][nebula-compact-mode] #titlebar,
+  html[nebula-collapsed-toolbar][nebula-compact-mode] #titlebar {
+    top: var(--zen-element-separation) !important;
+    left: var(--zen-element-separation) !important;
+    height: calc(100% - (var(--zen-element-separation) * 3)) !important;
+  }
+
+  html[nebula-multi-toolbar]:root[zen-right-side="true"][nebula-compact-mode]
+    #titlebar {
+    left: auto !important;
+    right: var(--zen-element-separation) !important;
+  }
+
+  html[nebula-collapsed-toolbar]:root[zen-right-side="true"][nebula-compact-mode]
+    #titlebar {
+    left: auto !important;
+    right: calc(var(--zen-element-separation) * 1.75) !important;
+  }
+}
+
+/* ------------------------- GENERAL SIDEBAR -------------------------- */
+
+/* Hide the scrollbars of the sidebar's tab lists. */
+#navigator-toolbox
+  :is(
+    .workspace-arrowscrollbox,
+    #tabbrowser-arrowscrollbox,
+    #pinned-tabs-container
+  )::part(scrollbox),
+#navigator-toolbox scrollbox {
+  scrollbar-width: none !important;
+}
+
+/* Hide the overflow background gradient */
+.workspace-arrowscrollbox[overflowing] {
+  --zen-scrollbar-overflow-background: transparent !important;
+
+  background: transparent !important;
+}
+
+/* Also remove any visual overlay pseudo-elements */
+.workspace-arrowscrollbox[overflowing]::before,
+.workspace-arrowscrollbox[overflowing]::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* -------------------------- Personal Toolbar --------------------------- */
+
+#PersonalToolbar toolbarbutton:hover {
+  background-color: var(--nebula-color-hover) !important;
+  box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+  border-radius: var(--nebula-radius-inner) !important;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.2s ease-out !important;
+}
+
+/* Auto Hide Bookmark-bar */
+
+@media (not (-moz-pref("nebula-bookmarks-autohide", 0))) {
+  /* Disabled while compact mode hides the toolbar, to prevent conflicts.
+   * Zen's live attribute is used: it only writes
+   * zen.view.compact.enable-at-startup on some toggles. Single toolbar has
+   * no bar to hover above the bookmarks, which would never reappear, so a
+   * saved choice is ignored there (the Mods page hides the setting). */
+  :root:not([zen-compact-mode="true"], [zen-single-toolbar="true"]) {
+    #personal-bookmarks toolbarbutton.bookmark-item:not(#OtherBookmarks),
+    #import-button {
+      background-color: light-dark(
+        rgb(255 255 255 / 45%),
+        rgb(0 0 0 / 55%)
+      ) !important;
+      border-radius: var(--nebula-border-radius) !important;
+    }
+
+    #PersonalToolbar {
+      position: absolute !important;
+      z-index: 1 !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(-10px) !important;
+      transition:
+        opacity 200ms ease-out,
+        transform 200ms ease-out !important;
+      transition-delay: 0.35s !important;
+    }
+
+    #PersonalToolbar:has([open]),
+    #PersonalToolbar:has([aria-expanded="true"]),
+    #PersonalToolbar:has(menupopup[open]),
+    #PersonalToolbar:has(menu[open]),
+    #PersonalToolbar:has(.bookmark-item[open]),
+    #PersonalToolbar:hover,
+    #PersonalToolbar:focus-within {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+      pointer-events: auto !important;
+      transition-delay: 0s !important;
+    }
+
+    /* Expand the bookmarks-bar by hovering */
+    @media (-moz-pref("nebula-bookmarks-autohide", 1)) or (-moz-pref("nebula-bookmarks-autohide", 3)) {
+      #nav-bar:hover + #PersonalToolbar,
+      #PersonalToolbar:hover {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+        pointer-events: auto !important;
+        transition-delay: 0.15s !important;
+      }
+    }
+  }
+
+  @media not (-moz-pref("zen.view.compact.hide-toolbar")) {
+    :root[zen-compact-mode="true"]:not([zen-single-toolbar="true"]) {
+      #personal-bookmarks toolbarbutton.bookmark-item:not(#OtherBookmarks),
+      #import-button {
+        background-color: light-dark(
+          rgb(255 255 255 / 45%),
+          rgb(0 0 0 / 55%)
+        ) !important;
+        border-radius: var(--nebula-border-radius) !important;
+      }
+
+      #PersonalToolbar {
+        position: absolute !important;
+        z-index: 1 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transform: translateY(-10px) !important;
+        transition:
+          opacity 200ms ease-out,
+          transform 200ms ease-out !important;
+        transition-delay: 0.35s !important;
+      }
+
+      #PersonalToolbar:has([open]),
+      #PersonalToolbar:has([aria-expanded="true"]),
+      #PersonalToolbar:has(menupopup[open]),
+      #PersonalToolbar:has(menu[open]),
+      #PersonalToolbar:has(.bookmark-item[open]),
+      #PersonalToolbar:hover,
+      #PersonalToolbar:focus-within {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+        pointer-events: auto !important;
+        transition-delay: 0s !important;
+      }
+
+      /* Expand the bookmarks-bar by hovering */
+      @media (-moz-pref("nebula-bookmarks-autohide", 1)) or (-moz-pref("nebula-bookmarks-autohide", 3)) {
+        #nav-bar:hover + #PersonalToolbar,
+        #PersonalToolbar:hover {
+          opacity: 1 !important;
+          transform: translateY(0) !important;
+          pointer-events: auto !important;
+          transition-delay: 0.15s !important;
+        }
+      }
+
+      /* Adapt for Zen (Since zen v1.17.1) */
+      #navigator-toolbox {
+        height: calc(100% - (var(--zen-element-separation) * 4.5)) !important;
+      }
+    }
+  }
+
+  /* Expand the bookmarks-bar when search */
+  @media (-moz-pref("nebula-bookmarks-autohide", 2)) or (-moz-pref("nebula-bookmarks-autohide", 3)) {
+    #nav-bar:focus-within + #PersonalToolbar {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+      pointer-events: auto !important;
+    }
+  }
+}
+
+/* -------------------------- FINDBAR -------------------------- */
+
+.browserContainer {
+  position: relative !important;
+}
+
+@keyframes findbar-show-animation {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+findbar {
+  position: fixed !important;
+  top: 30px !important;
+  right: 30px !important;
+  height: 42px !important;
+  z-index: 1000 !important;
+  min-width: 90% !important;
+  display: flex !important;
+  border: none !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 10px !important;
+  /* Real glass: the page stays visible, blurred, behind the bar. */
+  background: var(--nebula-color-glass) !important;
+  backdrop-filter: var(--nebula-glass) !important;
+  border-radius: var(--nebula-border-radius) !important;
+  outline: none !important;
+  box-shadow: var(--nebula-glass-shadow) !important;
+}
+
+/* Transparent pages leave plain glass see-through (see above). */
+@media (-moz-pref("browser.tabs.allow_transparent_browser")) {
+  findbar {
+    backdrop-filter: var(--nebula-glass-underlay) !important;
+  }
+}
+
+findbar:not([hidden]) {
+  visibility: visible !important;
+  animation: findbar-show-animation 0.3s ease-out forwards !important;
+}
+
+findbar[hidden] {
+  opacity: 0 !important;
+  transform: scale(0.95) !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s linear 0.2s !important;
+}
+
+.findbar-textbox {
+  flex-grow: 1 !important;
+  min-width: 230px !important;
+  background: transparent !important;
+  color: inherit !important;
+  border: none !important;
+  font-size: 14px !important;
+  padding: 4px 10px !important;
+  box-shadow: none !important;
+}
+
+.findbar-textbox:focus-visible {
+  outline: 2px solid var(--focus-outline-color, Highlight) !important;
+  outline-offset: -2px !important;
+  border-radius: var(--nebula-radius-inner) !important;
+}
+
+findbar toolbarbutton {
+  background: light-dark(rgb(255 255 255 / 15%), rgb(0 0 0 / 15%)) !important;
+  border-radius: calc(var(--nebula-border-radius) / 2) !important;
+  transition:
+    background 0.2s ease,
+    transform 0.1s ease-out !important;
+}
+
+findbar .findbar-find-previous,
+findbar .findbar-find-next {
+  align-self: center;
+  width: 20px !important;
+  height: 20px !important;
+  padding: 2px !important;
+  font-size: 10px !important;
+}
+
+.findbar-find-previous {
+  margin-right: 4px !important;
+}
+
+findbar toolbarbutton:hover {
+  background: light-dark(rgb(255 255 255 / 60%), rgb(0 0 0 / 60%)) !important;
+  transform: scale(1.05) !important;
+}
+
+findbar toolbarbutton:active {
+  transform: scale(0.92) !important;
+}
+
+/* -------------------------- BOOKMARKS -------------------------- */
+
+/* Keep History/Bookmarks text fully legible inside the sidebar browser. */
+.sidebar-panel {
+  background: transparent !important;
+  font-weight: 600 !important;
+}
+
+/* Tint only: this panel sits beside the page, with nothing behind to blur. */
+#sidebar-box {
+  background: var(--nebula-color-glass) !important;
+  border: none !important;
+}
+
+#sidebar-box #sidebar-header {
+  border-bottom: none !important;
+}
+
+#sidebar-search-container {
+  background-color: rgb(0 0 0 / 0%) !important;
+}
+
+#sidebar-header {
+  background-color: rgb(0 0 0 / 0%) !important;
+}
+
+/* Transparent Sidebar Search Box & View Button */
+#sidebar-search-container > #search-box,
+#viewButton {
+  padding: 4px 8px !important;
+  appearance: none !important;
+  background-color: transparent !important;
+  border-radius: var(--nebula-radius-inner) !important;
+  border: none !important;
+}
+
+#sidebar-search-container > #search-box:hover,
+#viewButton:hover,
+#sidebar-search-container > #search-box:active,
+#viewButton:active {
+  background-color: rgb(255 255 255 / 10%) !important;
+}

@@ -1,0 +1,122 @@
+# Changelog
+
+## Arcturus 1.0.0 (2026-12-24)
+
+Based on Nebula Nova 4.3.0 by ItsTatsuya, modified under the GPL-3.0:
+
+- New: `window-background.css`, `tab-switcher.css`, `video-window.css` (replaces `better-pip.css`), `js/pip.uc.js`, and modules in `js/nebula.uc.js` for the tab switcher, steady icons, Essentials icon size, window background, short address and unused tabs.
+- Changed: sidebar, Library, address bar, Essentials, workspace button and media player styles; default colors and animations; the settings page has number and text fields and three more sections.
+- Removed: the solid block behind the tab switcher, and Nebula Nova's development tools.
+- The mod ID is `arcturus`. Setting names are unchanged, so Nebula Nova's saved settings carry over.
+
+Everything below is Nebula Nova's own changelog.
+
+## Nebula Nova
+
+All notable changes to Nebula Nova are listed here.
+
+## 4.3.0
+
+- Zen's settings pages have a new look that matches the theme. The menu looks like the sidebar's tabs and has the search box above it, each group is a single bordered glass card with its heading inside, on/off settings are switches, and the menu and page sit together in the middle of the window. Zen's sections, names and settings are unchanged. In windows too narrow for the full menu, the search box stays above the page.
+- New settings page. The settings button in Sine's mod list now opens a full page with a small preview of your choices, search, sliders for sizes, a color picker with opacity that opens beside the color, a reset button for each changed setting, and export and import. It uses the same gray glass as the rest of the theme, and lets the window show through with transparent browsing on. Saved settings carry over. Sine's own dialog still opens if Nebula's script isn't running.
+- Fixed: with a custom font and the window buttons on the left, minimize, maximize and close showed as boxes of code. They keep their icon font now.
+- Fonts: the settings page marks preset fonts that aren't installed, suggests installed fonts as you type a custom name, and shows the font you pick. Applying a font also costs Zen slightly less work.
+- Lighter glass. The media player no longer blurs a sidebar that is already blurred; it does so only while it grows over your tabs or players are stacked. With the compact sidebar open over a moving page and the player showing, Zen uses about 15% less GPU time (7% with transparent browsing on) and, with the calmer sound bars below, about 20% less CPU time than 4.2.4 (measured in Zen 1.27 on an RTX 4060 Ti; see `docs/benchmark.md`). The bookmarks and history panel and the Ctrl+Tab backdrop, which had nothing behind them to blur, no longer blur either.
+- New setting: **Folder color**. **Zen color** keeps the current look; **Custom color** paints the folder icons, and the bar beside open folders with **Restyle Zen folders** on, in a color you pick.
+- Removed the compact PDF toolbar (`natsumi.pdfjs.compact` and `natsumi.pdfjs.compact-dynamic` in `about:config`). The toolbar now always stays in view.
+- New setting: **Square corners on the Picture-in-Picture window**. They stay rounded by default. The old `nebula.pip.rounded` switch had no effect and is gone.
+- Fixed: Firefox's "PDFs just got easier" notice, which Zen shows cut off and without a close button, no longer appears over PDFs.
+- Fixed: with transparent browsing on, the sidebar, address bar, find bar and Glance buttons were almost black over see-through pages. They now match the glass you get with it off.
+- Fixed: with transparent browsing on and Zen's default theme in light mode, the same glass used its dark backing. It now follows Zen's light or dark setting.
+- Fixed: with transparent browsing on, sharp text no longer shows faintly through dialogs in Zen's settings.
+- Fixed: section labels in Sine's own settings dialog no longer sit on solid boxes.
+- The suggestion list under text fields, such as saved logins and the custom font name, uses the theme's grays instead of Zen's purple.
+- Fixed: dropdown menus in Zen's settings, such as **Default search engine**, were see-through, with the page's text showing behind the choices.
+- Importing settings skips colors, sizes and fonts that aren't valid.
+- Fixed: in the library's **Spaces** view, cards were solid black or gray slabs. They are glass now, and in compact mode spaces with their own colors show them again.
+- Fixed: outside compact mode, sharp page text and the page's edge no longer show faintly through the library.
+- Less work while sound plays. The animated bars on a playing tab now move 24 times a second instead of redrawing on every display refresh.
+- Moving the pointer over a tab's close button no longer makes the browser lay out that tab again.
+- Pointing at the library button no longer restyles the sidebar. The media player now steps aside only when the downloads preview opens, not on every hover.
+
+## 4.2.4
+
+- Fixed: with transparent browsing off, the open address bar in the sidebar no longer lets the tab list show through its results (a regression in 4.2.3). Zen's own backing layer is now hidden only when transparent browsing is on, which is the case 4.2.3 was fixing.
+- Fixed: the blurred icon behind Essentials tiles fills the tile again. Zen's newer outer-rim styling on that layer clipped it into sharp arcs and cutouts.
+- Fixed: with reduced motion on, address bar results no longer all show the hover glow at once. With the monochrome glow the text was washed out. The glow now appears only on the row under the pointer.
+- Fixed: with reduced motion on, the playing-audio icon on tabs and the media player's progress bar no longer animate.
+- Fixed: Picture-in-Picture in light mode. The control bar's time, buttons and progress bar were white on the white glass; they are now dark. The close and minimize buttons no longer show a black icon on their black hover background.
+- Fixed: turning off Nebula's Picture-in-Picture styling now fully restores the stock player; rounded corners were still applied.
+- Fixed: the print dialog uses its smaller control corners again; Nebula's general corner radius was overriding them.
+- Fixed: the media player picks the largest cover image when a site lists sizes such as `any` or leaves them out, instead of sometimes using a tiny thumbnail.
+- Fixed: one setting saved with the wrong type no longer stops all other text settings from applying.
+- Fixed: color fields no longer read invalid values such as `#00000` as black, and colors with alpha are written back correctly.
+
+## 4.2.3
+
+- Fixed: in Zen 1.26, the floating address bar no longer shows a dark block behind its glass with transparent browsing on. Zen 1.26 adds an opaque layer under its own acrylic address bar; Nebula already draws its own glass there, so that layer is now hidden. Thanks to spaxe-dev ([#2](https://github.com/ItsTatsuya/Nebula-Nova/pull/2)).
+
+## 4.2.2
+
+- Fixed: the media player also stays clear of the workspace indicator with Nebula's own **Pinned extensions** setting on. It fixes the tab list's height the same way SuperPins does, and 4.2.1 only made room for the player with SuperPins.
+
+## 4.2.1
+
+- Fixed: with SuperPins' **pinned extensions** option on, the media player no longer covers the workspace indicator at the bottom of the sidebar. SuperPins fixes the tab list's height and left the player too little room, so raising it with **Raise the media player by** only made the overlap move with it. Nebula now shortens the tab list by the player's height and offset while media is playing. Nothing changes with that option off.
+
+## 4.2.0
+
+- New setting: **Raise the media player by** (for example `25px`), for setups where the media player overlaps the workspace indicator at the bottom of the sidebar.
+- Fixed: the media player keeps the right height when its card changes size. Zen measures it only once when it appears, so a taller card could grow upward over the workspace indicator.
+- Text settings (sizes, offsets, custom colors) now apply as soon as they're changed; before, they needed a Zen restart.
+- New **Custom color** option for **Selected tab glow**, with its own color field.
+- New setting: **Selected tab glow style**. **Bottom glow** is the existing glow; **Whole tab** tints the entire selected tab in the glow color.
+- The hover animation no longer plays on the selected tab.
+- Fixed: with **Tab icon color**, sites with an animated favicon (such as a progress indicator) no longer make the selected tab's glow flash on and off. The last color stays until the next frame is read.
+
+## 4.1.1
+
+Tested on Zen 1.25 and Zen Twilight 1.26, with and without Zen Internet.
+
+- Fixed: with transparent browsing on, sites made see-through by Zen Internet or Transparent Zen no longer show sharp text through the compact sidebar. 4.1.0 had limited the sidebar's dark backing to Settings and other built-in pages. Over ordinary, opaque pages the sidebar glass looks the same as before.
+- Fixed: in Zen Twilight, the compact sidebar over Settings has its dark backing again. It went missing when Sine doesn't run mod scripts (`sine.allow-unsafe-js` off); the backing is now pure CSS and no longer depends on the core script.
+- Faster scrolling. Every web page used to be forced onto its own compositing layer, a workaround for blur in Zen 1.19 that Zen 1.25 and 1.26 no longer need. Scrolling now costs Zen's GPU process about half as much CPU (187 to 98 ms per second, the same as Zen without Nebula), and GPU use drops from 6% to 2% (measured in Zen 1.25 at 144 Hz). Blur behind the sidebar, address bar and find bar looks the same.
+- Opening the address bar zooms and dims only the visible page. Before, every open tab's page animated off screen too, which made the browser redraw about 70% more often (1,014 to 594 redraws in the benchmark) and cost about 14% more main-thread CPU.
+
+### Development
+
+- Removed styles that could never apply in Zen 1.25 or 1.26 (old find bar close button, Picture-in-Picture fieldsets, a Settings box, a no-acrylic fallback, an overridden clip path and an unused transition), plus an unused function in the core script.
+- New `npm run check:dead` lists selectors that can't match anything in the installed Zen builds. It reads Zen's `omni.ja` from each local install, so run it after Zen updates; it isn't part of the pre-commit hook.
+
+## 4.1.0
+
+- Smoother compact sidebar. The tab hover glow now slides on the GPU compositor instead of being re-rendered on the main thread every frame. It's only created on the tab under the pointer, and tab backgrounds fade just their colour. Hovering through the sidebar now uses about 27% less main-thread CPU (measured in Zen at 144 Hz).
+- Context menus open like the URL bar results: each row fades in and settles from 95% scale, one after another.
+- The hover glow no longer fades out when the pointer leaves a tab; it still fades in.
+- New setting: **Glass intensity** (Light, Balanced, Strong). Balanced keeps using **Blur strength** and **Color boost**, so saved values carry over. Light frosts less and tints more; Strong frosts more and tints less. Custom colors are left alone.
+- New setting: **Keep the hover glow still**, for tabs, URL bar results and pinned extensions.
+- Fixed: with transparent browsing on, the compact sidebar no longer flashes from glass to black over Settings. It used plain glass while sliding, then switched to a solid backing once it stopped, so every hover over the Settings tab ended in a visible snap to black. The backing used to be pure black and also ran its own blur, which made the glass look different while the sidebar was open, even over ordinary websites.
+  - While Settings, or another built-in page that is see-through with transparent browsing (such as about:addons or about:config), is the selected tab, the sidebar now stays dark the whole time, sliding and settled, so page text never shows through it.
+  - On every other page, including sites like Reddit, the sidebar is plain glass throughout and does not change while it is open.
+  - The dark backing uses Zen's own window background (`#1b1b1b`, or `#ebebeb` in light mode) instead of pure black, and adds no extra blur.
+- Fixed: the color swatches in Nebula Nova's settings also appear when Zen 1.25 opens Settings in its own window. Before, they only appeared in a Settings tab.
+
+### Development
+
+- The project now uses npm instead of Bun: `npm install`, `npm run lint`, `npm run check:config`, and `npm test` for the configuration audit, invariants and property tests. The pre-commit hook and the pull request workflow run the same commands, and `package-lock.json` replaces `bun.lock`.
+
+## 4.0.0
+
+Built for Zen 1.24.
+
+- Glass follows Zen 1.24's new rendering path, so the compact sidebar, URL bar and library blur the page again.
+- The find bar and the open URL bar are now see-through glass instead of solid panels.
+- Glance and split-view buttons get dark glass.
+- With transparent browsing on (`browser.tabs.allow_transparent_browser`, used by Transparent Zen and Zen Internet), the sidebar, URL bar, find bar, library and Glance glass no longer show sharp page text through them, and Settings pop-ups are frosted.
+- Opening the URL bar now dims and zooms the page instead of blurring it, which uses noticeably less GPU. The old look is still available as **Blur (heavier on the GPU)**.
+- New setting: **Show the icon glow behind the selected Essential** (Zen's `zen.theme.essentials-favicon-bg`).
+- Lighter on the CPU and GPU: no per-frame URL bar tracking, no duplicate blur on the URL bar, and the loading animation no longer restyles the window on every tab change.
+- Fixed: the downloads preview no longer slides under the page, downloads show one "open in folder" button (Zen's own), and extensions dropped above the pins in Customize Toolbar stay there.
+- Renamed from Zen-Nebula to Nebula Nova.
+- Reorganized the settings by what they change (Appearance, Tabs and sidebar, Toolbar, Motion and media), with clearer labels. Settings that don't apply stay hidden: the font name until a system font is chosen, the artwork style until artwork is on, popup blur outside Windows, and colors until **Customize colors** is ticked. Saved settings carry over.
+- With transparent browsing on, glass edges no longer darken, and the compact sidebar no longer shows a black edge while it slides in or out.

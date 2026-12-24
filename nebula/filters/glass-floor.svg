@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Floor only, for a layer under separate glass (the compact sidebar over
+       Settings and other see-through about: pages). The page passes through
+       unchanged and the floor fills only where it is see-through, so the
+       glass above blurs once. The colors stand in for
+       the system backdrop behind the window; Zen's own tints lie over it. -->
+  <filter id="dark" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feFlood flood-color="#404040" result="floor" />
+    <feMerge>
+      <feMergeNode in="floor" />
+      <feMergeNode in="SourceGraphic" />
+    </feMerge>
+  </filter>
+  <filter id="light" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feFlood flood-color="#ebebeb" result="floor" />
+    <feMerge>
+      <feMergeNode in="floor" />
+      <feMergeNode in="SourceGraphic" />
+    </feMerge>
+  </filter>
+</svg>

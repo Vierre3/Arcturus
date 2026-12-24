@@ -1,0 +1,88 @@
+/* -------------------------- TAB SWITCHER -------------------------- */
+
+/* Firefox makes the previews smaller when more fit in a row; the scale, set by
+ * NebulaTabSwitcherModule, cancels that. Sizes that should not change with the
+ * number of tabs are divided by it. */
+#ctrlTab-panel {
+  --nebula-switcher-radius: calc(
+    var(--nebula-radius-panel) / var(--nebula-switcher-scale, 0.7)
+  );
+  --panel-background-color: var(--nebula-color-glass) !important;
+  --panel-border-radius: var(--nebula-switcher-radius) !important;
+  /* Same space above and below the selected preview as at its sides. */
+  --panel-padding: 13px 10px !important;
+
+  border-radius: var(--nebula-switcher-radius) !important;
+  scale: var(--nebula-switcher-scale, 0.7) !important;
+  box-shadow: 0 4px 20px var(--nebula-color-shadow) !important;
+}
+
+/* Catches clicks around the panel's contents; see NebulaTabSwitcherModule. */
+#nebula-ctrltab-background-above {
+  border-radius: var(--nebula-radius-panel);
+}
+
+.ctrlTab-preview-inner {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: var(--nebula-switcher-radius) !important;
+  transition:
+    transform 0.2s ease-out,
+    background-color 0.2s ease-out,
+    box-shadow 0.2s ease-out;
+
+  &:hover {
+    transform: scale(1.03);
+    box-shadow: 0 4px 15px var(--nebula-color-shadow);
+  }
+
+  .ctrlTab-preview:focus > & {
+    background-color: light-dark(
+      rgb(255 255 255 / 12%),
+      rgb(255 255 255 / 8%)
+    ) !important;
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px var(--nebula-color-shadow) !important;
+  }
+
+  & .ctrlTab-canvas {
+    border-radius: calc(
+      var(--nebula-border-radius) / var(--nebula-switcher-scale, 0.7)
+    ) !important;
+    overflow: hidden;
+  }
+
+  & .ctrlTab-favicon-container {
+    justify-content: center !important;
+
+    & image {
+      border-radius: 50% !important;
+    }
+  }
+
+  /* Firefox nudges the icons 6px to the right. */
+  & .ctrlTab-favicon {
+    margin-inline: 0 !important;
+    zoom: calc(0.7 / var(--nebula-switcher-scale, 0.7));
+  }
+
+  /* At 100%, titles are as big as the sidebar's tab titles. */
+  & .ctrlTab-label {
+    font-size: calc(
+      var(--zen-tabs-macos-font-size, 13px) * var(--nebula-switcher-title, 1) /
+        var(--nebula-switcher-scale, 0.7)
+    ) !important;
+    margin-top: 0.4em !important;
+  }
+}
+
+/* The workspace color shows behind the previews of see-through pages. */
+@media (-moz-pref("nebula-switcher-transparent")) {
+  .ctrlTab-canvas {
+    background: color-mix(
+      in srgb,
+      var(--zen-primary-color) var(--var-nebula-switcher-tint, 65%),
+      #808080
+    ) !important;
+  }
+}

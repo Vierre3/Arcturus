@@ -1,0 +1,309 @@
+/* -------------------------- ZEN LIBRARY -------------------------- */
+
+:root {
+  --nebula-library-text: light-dark(#1f1f1f, #f4f4f4);
+  --nebula-library-text-secondary: light-dark(#454545, #c6c6c6);
+}
+
+zen-library,
+#zen-library-download-list {
+  --nebula-library-background: var(--nebula-color-glass);
+  --nebula-library-blur: var(--nebula-glass-underlay);
+}
+
+/* A copy of the window background instead of glass, so the page behind never
+   changes its color. The solid grey stands in for the desktop's blur. */
+@media (-moz-pref("nebula-window-background")) {
+  zen-library,
+  #zen-library-download-list {
+    --nebula-library-background: -moz-element(#zen-browser-background) 0 0 /
+      100vw 100vh no-repeat #808080;
+    --nebula-library-blur: none;
+  }
+}
+
+/* Zen slides the page aside with an inline transform, which leaves nothing
+   behind the library to blur. Keep the page in place so the library opens
+   over it, like the compact sidebar. */
+:root:has(zen-library:is([open], [transitioning]))
+  :is(#zen-appcontent-wrapper, #zen-toast-container) {
+  transform: none !important;
+}
+
+/* A floating island inset from the window edges, like the compact sidebar.
+   It also covers the sidebar, where the window itself is see-through, so it
+   always needs the filter with a floor under its blur. */
+zen-library {
+  --zen-library-pill-bg: var(--nebula-color) !important;
+  --zen-library-pill-hover-bg: var(--nebula-color-hover) !important;
+  --zen-library-radius: var(--nebula-radius-inner) !important;
+  /* The sidebar's spacing, at any border width. */
+  --nebula-library-gap: calc(var(--zen-element-separation, 8px) * 1.5);
+
+  top: var(--nebula-library-gap) !important;
+  bottom: var(--nebula-library-gap) !important;
+  left: var(--nebula-library-gap) !important;
+  background: var(--nebula-library-background) !important;
+  color: var(--nebula-library-text) !important;
+  backdrop-filter: var(--nebula-library-blur) !important;
+  border-radius: var(--nebula-radius-panel) !important;
+  outline: none !important;
+  box-shadow: var(--nebula-glass-shadow) !important;
+}
+
+:root[zen-right-side="true"] zen-library {
+  left: auto !important;
+  right: var(--nebula-library-gap) !important;
+}
+
+/* Zen backs each space's card with a solid color, which sat on the glass as a
+   black slab. The card's own tint is enough there. */
+:root #zen-library-content .zen-library-space > .zen-library-space-background {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+/* A space with its own theme brings its own light or dark text, which may not
+   suit the glass, so its card keeps its color over a denser backing. Zen sets
+   the scheme inline for those spaces only. */
+:root
+  #zen-library-content
+  .zen-library-space[style*="color-scheme"]
+  > .zen-library-space-background {
+  color-scheme: inherit !important;
+  background: light-dark(
+    rgb(233 233 233 / 80%),
+    rgb(16 16 16 / 60%)
+  ) !important;
+
+  /* sidebar.css tints every toolbar background; this shows the space's own.
+     Zen's compact variant mixes in the window color, which muddies it. */
+  &.zen-toolbar-background::after {
+    background: var(--zen-main-browser-background) !important;
+  }
+}
+
+/* Zen hardcodes these corners; map them onto the radius scale. */
+.zen-library-tab::before,
+.zen-library-row,
+.zen-library-boost-row,
+.zen-library-media-item {
+  border-radius: var(--nebula-border-radius) !important;
+}
+
+.zen-library-media-thumb,
+.zen-library-boost-icon::before {
+  border-radius: var(--nebula-radius-inner) !important;
+}
+
+.zen-library-space,
+.zen-library-space::before,
+.zen-library-media-opt-in {
+  border-radius: var(--nebula-radius-outer) !important;
+}
+
+.zen-library-row-icon,
+.zen-library-space-icon {
+  border-radius: var(--nebula-radius-small) !important;
+}
+
+/* Nebula's tab states: soft shadow on hover and selection, 0.3s easing. */
+:is(
+  .zen-library-tab::before,
+  .zen-library-row,
+  .zen-library-media-item,
+  .zen-library-search-box,
+  .zen-library-filter-button,
+  .zen-library-filter-done
+) {
+  box-shadow: 0 0 3px transparent !important;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.1s ease-in-out,
+    scale 0.14s ease !important;
+}
+
+.zen-library-tab:hover::before,
+.zen-library-row:hover,
+.zen-library-media-item:hover,
+:is(.zen-library-filter-button, .zen-library-filter-done):hover,
+.zen-library-search-box:hover {
+  background: var(--nebula-color-hover) !important;
+  box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+}
+
+.zen-library-tab[active]::before,
+.zen-library-search-box:focus-within,
+.zen-library-filter-chip[active] {
+  background: var(--nebula-color-selected) !important;
+  box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+}
+
+.zen-library-space-icon:hover {
+  background: var(--nebula-color-hover) !important;
+}
+
+/* The search and filter pills head the panel like the URL bar. */
+:is(
+  .zen-library-search-box,
+  .zen-library-filter-button,
+  .zen-library-filter-done
+) {
+  border-radius: var(--nebula-border-radius) !important;
+}
+
+.zen-library-search-results[scrolled] {
+  border-top-color: var(--nebula-color) !important;
+}
+
+/* Zen's white gradient rail reads as a separate panel on the theme. */
+zen-library #zen-library-side {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.zen-library-media-opt-in {
+  background: var(--nebula-color-glass) !important;
+  outline: 1px solid var(--nebula-color) !important;
+  outline-offset: -1px !important;
+  box-shadow: 0 4px 14px var(--nebula-color-shadow) !important;
+}
+
+/* Keep Zen's badge and sidebar mask in time with the preview. */
+#zen-sidebar-foot-buttons,
+#TabsToolbar-customization-target {
+  --zen-library-open-duration: 150ms !important;
+}
+
+/* Keep the preview anchored to the footer, covering the player's space. */
+#zen-library-download-list {
+  /* The same background as the library island it previews. */
+  background: var(--nebula-library-background) !important;
+  color: var(--nebula-library-text) !important;
+  backdrop-filter: var(--nebula-library-blur) !important;
+  border: none !important;
+  border-radius: var(--nebula-border-radius) !important;
+  outline: none !important;
+  box-shadow: var(--nebula-glass-shadow) !important;
+  bottom: 100% !important;
+  left: 0;
+  right: auto;
+  /* Stay inside the sidebar: Zen layers the page above the sidebar, so any
+   * part wider than the sidebar slid under the page. */
+  width: 100% !important;
+  box-sizing: border-box;
+  padding: 6px !important;
+  gap: 2px !important;
+  opacity: 0;
+  transform: translateY(8px);
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out,
+    visibility 0s 150ms !important;
+
+  #zen-sidebar-foot-buttons[zen-library-stack-open] & {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition-delay: 0s !important;
+  }
+}
+
+:root[zen-right-side="true"] #zen-library-download-list {
+  left: auto;
+  right: 0;
+}
+
+/* Preserve the player's layout so opening the preview never moves the tabs. */
+/* Zen marks the player's own container while the preview is open or closing.
+ * A :has() on the root for the button's hover restyled the sidebar on every
+ * pass of the pointer, even with nothing to preview. */
+#TabsToolbar-customization-target:is(
+    [zen-library-stack-open],
+    [zen-library-stack-closing]
+  )
+  #zen-media-controls-toolbar,
+:root:has(zen-library[open]:hover) #zen-media-controls-toolbar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#zen-library-download-list .zen-library-download-list-download {
+  height: auto !important;
+  min-height: 52px;
+  border-radius: var(--nebula-radius-inner) !important;
+  /* Animate the surface and content together, without Zen's row stagger. */
+  transform: none !important;
+  opacity: 1 !important;
+  transition: none !important;
+
+  &:hover {
+    background: var(--nebula-color-hover) !important;
+  }
+
+  & .zen-library-download-list-title-container {
+    display: flex !important;
+    gap: 2px;
+  }
+
+  & .zen-library-download-list-title {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+
+  & .zen-library-download-badge {
+    flex-shrink: 0;
+    margin: auto 16px auto 6px !important;
+  }
+
+  & .zen-library-download-badge:not([downloading]) {
+    scale: 1.6 !important;
+  }
+
+  /* Zen's own row button cancels a download, then shows the file. */
+  &[downloading] .zen-library-download-action {
+    display: flex !important;
+  }
+
+  & .zen-library-download-action {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+    margin: auto 0 auto 4px !important;
+    border-radius: var(--nebula-radius-inner) !important;
+    -moz-context-properties: fill;
+    fill: currentcolor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #zen-sidebar-foot-buttons,
+  #TabsToolbar-customization-target {
+    --zen-library-open-duration: 0s !important;
+  }
+
+  #zen-library-download-list {
+    transform: none;
+    transition: none !important;
+  }
+}
+
+.zen-library-download-list-title,
+.zen-library-row-title {
+  opacity: 1 !important;
+}
+
+.zen-library-download-list-subtitle,
+.zen-library-row-subtitle {
+  color: var(--nebula-library-text-secondary) !important;
+  opacity: 1 !important;
+}

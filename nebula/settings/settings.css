@@ -1,0 +1,943 @@
+/* Arcturus settings page. Surface tokens come from nebula/config.css. */
+
+:root {
+  --page: light-dark(#dcdcdc, #1e1e1e);
+  /* The same glass card as on Zen's settings pages; see settings-page.css. */
+  --card:
+    linear-gradient(
+      light-dark(rgb(255 255 255 / 40%), rgb(255 255 255 / 9%)),
+      light-dark(rgb(255 255 255 / 20%), rgb(255 255 255 / 6%))
+    ),
+    light-dark(rgb(255 255 255 / 46%), rgb(0 0 0 / 20%));
+  --card-line: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  /* Surfaces that float over the settings. */
+  --float: light-dark(rgb(250 250 250 / 84%), rgb(36 36 36 / 84%));
+  --glass: var(--nebula-glass);
+  --field: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 10%));
+  --line: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 8%));
+  --input-line: #808080;
+  --rail: light-dark(rgb(0 0 0 / 18%), rgb(255 255 255 / 18%));
+  --text: light-dark(#1a1a1a, #f0f0f0);
+  --muted: light-dark(#4a4a4a, #b4b4b4);
+  --accent: light-dark(#303030, #e4e4e4);
+  --on-accent: light-dark(#fff, #1c1c1c);
+  --selected: var(--nebula-color-selected);
+  --picked: light-dark(#fff, rgb(255 255 255 / 18%));
+  --checkers: repeating-conic-gradient(#bbb 0 25%, #fff 0 50%);
+  --bad: light-dark(#c02a3b, #ff8a97);
+
+  /* settings.js replaces it with the color of the window the page is in. */
+  --zen-primary-color: var(--accent);
+
+  color-scheme: light dark;
+}
+
+/* A see-through page shows the window's own glass. Plain blur would leave
+ * sharp text showing there; see the filters in nebula/config.css. */
+@media (-moz-pref("browser.tabs.allow_transparent_browser")) and (not (prefers-reduced-transparency)) {
+  :root {
+    --page: transparent;
+    --glass: var(
+      --nebula-glass-underlay-dark,
+      url("../filters/glass-underlay.svg#dark")
+    );
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --glass: var(
+        --nebula-glass-underlay-light,
+        url("../filters/glass-underlay.svg#light")
+      );
+    }
+  }
+}
+
+@media (prefers-reduced-transparency) {
+  :root {
+    --float: light-dark(#fafafa, #242424);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* The preview sits beside the settings, or above them in narrower windows. */
+body {
+  display: grid;
+  grid-template-columns: minmax(0, 760px);
+  gap: 0 32px;
+  place-content: start center;
+  min-height: 100vh;
+  margin: 0;
+  padding-inline: 24px;
+  background: var(--page);
+  color: var(--text);
+  font: 14px/1.45 system-ui;
+  /* Unset with the browser's own font, which falls back to the line above. */
+  font-family: var(--nebula-ui-font, system-ui);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button,
+select,
+input:is([type="text"], [type="number"]) {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--field);
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button {
+  transition: background-color 0.12s;
+
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, var(--field), var(--text) 9%);
+    }
+  }
+}
+
+/* Zen's own icon set, drawn in the text color. */
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask: var(--icon) center / contain no-repeat;
+  /* Zen's icons take their color, and so their opacity here, from these. */
+  -moz-context-properties: fill, fill-opacity;
+  fill: #000;
+  fill-opacity: 1;
+}
+
+/* ------------------------------- Header ------------------------------- */
+
+header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 260px);
+  justify-content: space-between;
+  gap: 16px 24px;
+  align-items: center;
+  padding: 28px 0 20px;
+}
+
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+
+  & h1 {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
+  & span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+}
+
+nav {
+  display: flex;
+  grid-row: 2;
+  grid-column: 1 / 3;
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  background: var(--card);
+
+  & button {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: none;
+    color: var(--muted);
+    white-space: nowrap;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--field);
+        color: var(--text);
+      }
+    }
+  }
+
+  & [aria-pressed="true"] {
+    background: var(--selected);
+    color: var(--text);
+    font-weight: 600;
+  }
+}
+
+.searching nav [aria-pressed="true"] {
+  background: none;
+  color: var(--muted);
+  font-weight: inherit;
+}
+
+.search {
+  position: relative;
+  justify-self: end;
+  width: 100%;
+
+  & .icon {
+    position: absolute;
+    top: 11px;
+    left: 13px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  & input {
+    width: 100%;
+    min-height: 38px;
+    padding: 4px 12px 4px 38px;
+    border: 1px solid var(--card-line);
+    border-radius: 11px;
+    background: var(--card);
+  }
+}
+
+main {
+  padding-bottom: 64px;
+}
+
+/* It stays in view while the settings scroll, at any size, always 16:9. */
+.stage {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-bottom: 14px;
+
+  /* On the stage itself, this blur would stop the preview's own glass. */
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: light-dark(rgb(220 220 220 / 90%), rgb(34 34 34 / 90%));
+    backdrop-filter: var(--glass);
+    content: "";
+  }
+
+  /* A window this short needs its height for the settings. */
+  @media (height < 520px) {
+    position: static;
+  }
+}
+
+#preview {
+  width: min(100%, 36vh * 16 / 9);
+  min-width: min(100%, 320px);
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+}
+
+@media (width >= 1100px) {
+  body {
+    grid-template-columns: minmax(480px, 5fr) minmax(0, 6fr);
+    padding-inline: max(24px, (100% - 1500px) / 2);
+  }
+
+  header {
+    grid-column: 1 / 3;
+  }
+
+  main {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .stage {
+    top: 24px;
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  #preview {
+    width: 100%;
+  }
+}
+
+/* ------------------------------ Settings ------------------------------ */
+
+.group {
+  display: none;
+
+  /* The pressed button above already names the group, so its heading shows
+   * only among search results. */
+  & > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .searching & > h2 {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 12px;
+    clip-path: none;
+    font-size: 18px;
+    font-weight: 650;
+  }
+
+  .searching &,
+  &.current {
+    display: block;
+  }
+
+  .searching & {
+    margin-bottom: 28px;
+  }
+}
+
+.card {
+  margin-bottom: 14px;
+  padding: 16px 20px 6px;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--card);
+
+  & h3 {
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 650;
+  }
+}
+
+.note {
+  padding: 8px 0 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* The unsafe-JS note sits above the cards, before the first group. */
+#groups > .note {
+  margin-bottom: 16px;
+  padding: 12px 20px;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.row,
+.pair {
+  display: flex;
+  gap: 8px 20px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+.card > :is(.row, .pair) {
+  border-top: 1px solid var(--line);
+}
+
+.row > .name,
+.pair > .name {
+  flex: 1;
+  min-width: 130px;
+}
+
+/* A color for light mode over the same color for dark mode. */
+.pair {
+  flex-wrap: wrap;
+  padding: 8px 0;
+
+  & > .name {
+    flex: 999 1 130px;
+  }
+
+  /* Takes the spare width only once it has wrapped under the name. */
+  & > div {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  & .row {
+    gap: 4px;
+    min-height: 36px;
+
+    & > .name {
+      min-width: 34px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+  }
+}
+
+.control {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+
+  & input[type="text"] {
+    width: 200px;
+    min-width: 0;
+
+    &:user-invalid,
+    &:invalid {
+      border-color: var(--bad);
+    }
+  }
+
+  /* One thin line and a plain dot. In a narrow card the line gets shorter, so
+   * the value beside it stays readable. */
+  & [type="range"] {
+    width: 150px;
+    min-width: 50px;
+    height: 24px;
+    margin: 0;
+    appearance: none;
+    border-radius: 12px;
+    background: none;
+    cursor: pointer;
+
+    &::-moz-range-track {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--rail);
+    }
+
+    &::-moz-range-progress {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    &::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: none;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: box-shadow 0.12s;
+    }
+
+    &:is(:hover, :active)::-moz-range-thumb {
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    & + input {
+      flex: none;
+      width: 60px;
+      padding-inline: 6px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      appearance: textfield;
+    }
+  }
+
+  /* The unit, in a column of its own so the fields line up. */
+  & .suffix {
+    width: 22px;
+    margin-inline-start: -6px;
+    color: var(--muted);
+    font-size: 12.5px;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  & .well {
+    flex: none;
+    width: 26px;
+    min-height: 0;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--input-line);
+    border-radius: 50%;
+    /* A checkerboard shows through colors that are not solid. */
+    background:
+      linear-gradient(var(--color), var(--color)),
+      var(--checkers) 0 0 / 10px 10px;
+
+    & + input[type="text"] {
+      width: 190px;
+      padding-inline: 10px;
+      font-size: 12.5px;
+    }
+  }
+
+  & select {
+    min-width: 0;
+    max-width: 240px;
+  }
+
+  /* The open list has nothing behind it for a see-through color. */
+  & option {
+    background: light-dark(#fafafa, #242424);
+  }
+}
+
+/* Only on settings that differ from their default. */
+.reset {
+  display: none;
+  flex: none;
+  min-height: 28px;
+  padding: 2px 10px;
+  color: var(--accent);
+  font-size: 12.5px;
+
+  &.shown {
+    display: block;
+  }
+}
+
+/* The whole switch is the native checkbox, so it keeps its semantics. */
+[role="switch"] {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: light-dark(rgb(0 0 0 / 38%), rgb(255 255 255 / 24%));
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &::before {
+    position: absolute;
+    inset: 2px auto 2px 2px;
+    width: 18px;
+    border-radius: 50%;
+    background: #fff;
+    content: "";
+    transition: translate 0.15s;
+  }
+
+  &:checked {
+    background: var(--accent);
+
+    &::before {
+      background: var(--on-accent);
+      translate: 16px;
+    }
+  }
+}
+
+/* ------------------------------- Choices ------------------------------ */
+
+/* The choices sit beside the name, or under it when they do not fit. */
+.row:has(.choices) {
+  flex-wrap: wrap;
+  padding: 8px 0;
+
+  & > .name {
+    flex: 1 0 auto;
+  }
+
+  & > .control {
+    display: contents;
+  }
+
+  & .reset {
+    margin-block: -4px;
+  }
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border: none;
+  border-radius: 10px;
+  background: var(--field);
+
+  & label {
+    position: relative;
+    padding: 4px 11px;
+    border-radius: 7px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    transition:
+      background-color 0.12s,
+      color 0.12s;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text);
+      }
+    }
+
+    &:has(:checked) {
+      background: var(--picked);
+      color: var(--text);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+
+  /* Still focusable and announced; the tile around it shows its state. */
+  & input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:has(.swatch) {
+    display: grid;
+    flex-basis: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+    gap: 8px;
+    padding: 0 0 4px;
+    background: none;
+
+    & label {
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    & label:has(:checked) {
+      background: none;
+
+      & .swatch {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+    }
+  }
+}
+
+.swatch {
+  position: relative;
+  display: block;
+  height: 46px;
+  margin-bottom: 7px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  isolation: isolate;
+}
+
+/* The theme's hover glows, as in nebula/modules/tab-styles.css. */
+[name="nebula-glow-gradient"] + .swatch {
+  background: var(--glow);
+}
+
+[name="nebula-glow-gradient"][value="0"] + .swatch {
+  background: linear-gradient(
+    to bottom right,
+    transparent calc(50% - 0.8px),
+    var(--input-line) calc(50% - 0.8px) calc(50% + 0.8px),
+    transparent calc(50% + 0.8px)
+  );
+}
+
+[value="1"] + .swatch {
+  --glow: linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--zen-primary-color) 25%, black),
+    var(--zen-primary-color),
+    color-mix(in srgb, var(--zen-primary-color) 40%, black)
+  );
+}
+
+[value="2"] + .swatch {
+  --glow: linear-gradient(45deg, #ddd, #777, #eee);
+}
+
+[value="3"] + .swatch {
+  --glow: linear-gradient(45deg, #ff8a00, #e52e71, #7f00ff, #00c9ff, #ff8a00);
+}
+
+[value="4"] + .swatch {
+  --glow: var(--nebula-glow-custom);
+}
+
+/* Glass over the preview's moon, at a radius that suits the small tile. */
+[name="nebula-glass-preset"] + .swatch {
+  background:
+    radial-gradient(
+      circle at 50% 80%,
+      color-mix(in srgb, var(--accent) 32%, #b4b4b4) 0 24px,
+      transparent 25px
+    ),
+    light-dark(#d4d4d4, #303030);
+
+  &::before {
+    position: absolute;
+    inset: 7px;
+    border-radius: 6px;
+    background: light-dark(
+      rgb(255 255 255 / var(--fill)),
+      rgb(0 0 0 / var(--fill))
+    );
+    backdrop-filter: blur(var(--blur));
+    content: "";
+  }
+}
+
+[value="1"] + .swatch::before {
+  --blur: 1.5px;
+  --fill: 50%;
+}
+
+[value="2"] + .swatch::before {
+  --blur: 4px;
+  --fill: 40%;
+}
+
+[value="3"] + .swatch::before {
+  --blur: 9px;
+  --fill: 30%;
+}
+
+/* ---------------------------- Color picker ---------------------------- */
+
+#picker {
+  position: fixed;
+  inset: auto;
+  width: 240px;
+  margin: 0;
+  padding: 12px;
+  overflow: visible;
+  border: 1px solid var(--card-line);
+  border-radius: 16px;
+  background: var(--float);
+  backdrop-filter: var(--glass);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 32%);
+  forced-color-adjust: none;
+
+  /* Sliders filled with the colors they pick from, with a white ring. */
+  & [type="range"] {
+    display: block;
+    width: 100%;
+    height: 14px;
+    margin: 12px 0 0;
+    appearance: none;
+    border-radius: 7px;
+    cursor: pointer;
+
+    &::-moz-range-track {
+      background: none;
+    }
+
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      width: 18px;
+      height: 18px;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: var(--thumb);
+      box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+    }
+  }
+
+  & .hue {
+    --thumb: hsl(var(--hue) 100% 50%);
+
+    background: linear-gradient(
+      to right,
+      #f00,
+      #ff0,
+      #0f0,
+      #0ff,
+      #00f,
+      #f0f,
+      #f00
+    );
+  }
+
+  & .alpha {
+    --thumb: var(--solid);
+
+    background:
+      linear-gradient(to right, transparent, var(--solid)),
+      var(--checkers) 0 0 / 8px 8px;
+  }
+}
+
+#picker-area {
+  position: relative;
+  height: 150px;
+  border-radius: 9px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, transparent), hsl(var(--hue) 100% 50%);
+  cursor: crosshair;
+  touch-action: none;
+
+  &::after {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--solid);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+    content: "";
+    pointer-events: none;
+    translate: -50% -50%;
+  }
+}
+
+/* ------------------------- Footer, toast, dialog ---------------------- */
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+footer button {
+  background: var(--card);
+  color: var(--text);
+}
+
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  visibility: hidden;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--float);
+  backdrop-filter: var(--glass);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 28%);
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+  translate: -50%;
+
+  &.shown {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  &:has(button[hidden]) {
+    padding-right: 18px;
+  }
+}
+
+dialog {
+  max-width: 400px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--float);
+  backdrop-filter: var(--glass);
+  color: inherit;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 40%);
+  overscroll-behavior: contain;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 50%);
+  }
+
+  & h2 {
+    margin-bottom: 8px;
+    font-size: 17px;
+  }
+
+  & .actions {
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+
+  & .danger {
+    border-color: transparent;
+    background: var(--bad);
+    color: light-dark(#fff, #2a070c);
+  }
+}
+
+/* ---------------------------- Small windows --------------------------- */
+
+@media (width < 620px) {
+  .row {
+    flex-wrap: wrap;
+    padding: 6px 0;
+  }
+
+  .control:not(.checkbox) {
+    flex-wrap: wrap;
+  }
+
+  nav .icon {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

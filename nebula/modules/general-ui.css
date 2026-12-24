@@ -1,0 +1,251 @@
+/* ------------------------- GENERAL ZEN UI ------------------------- */
+
+/* Main UI tint */
+#zen-main-app-wrapper {
+  background: var(--nebula-ui-tint, transparent) !important;
+}
+
+/*
+ * Website background tint only when Zen marks a browser transparent.
+ * This does not enable transparent browsing; the Zen preference remains
+ * entirely under the user's control.
+ */
+browser[transparent="true"] {
+  background: var(--nebula-website-tint, transparent) !important;
+}
+
+/* Hide identity label for Bonjourr */
+#identity-icon-label[value="Extension (Bonjourr · Minimalist Startpage)"] {
+  display: none !important;
+}
+
+/* Global overrides */
+:root {
+  --zen-themed-toolbar-bg-transparent: transparent !important;
+}
+
+:root[nebula-zen-gradient-contrast-zero] {
+  --zen-main-browser-background: transparent !important;
+}
+
+/* ---------------------- TABS: NO SHADOW ---------------------- */
+
+@media (-moz-pref("nebula-tabs-no-shadow")) {
+  hbox.browserSidebarContainer,
+  #zen-tabbox-wrapper {
+    box-shadow: none !important;
+  }
+}
+
+/* ---------------------- NOGAPS MOD ---------------------- */
+
+@media (-moz-pref("nebula-nogaps-mod")) {
+  hbox.browserSidebarContainer,
+  #zen-tabbox-wrapper {
+    box-shadow: none !important;
+  }
+
+  :root[zen-single-toolbar="true"] .browserSidebarContainer {
+    border-top-left-radius: 0.1px !important;
+    border-top-right-radius: 0.1px !important;
+  }
+
+  :root[zen-compact-mode="true"]:not([customizing]) .browserSidebarContainer {
+    border-top-left-radius: 0.1px !important;
+    border-top-right-radius: 0.1px !important;
+  }
+
+  :root[zen-right-side="true"]:not([zen-single-toolbar="true"])
+    .browserSidebarContainer {
+    border-top-left-radius: 0.1px !important;
+  }
+
+  :root:not([zen-right-side="true"], [zen-single-toolbar="true"])
+    .browserSidebarContainer {
+    border-top-right-radius: 0.1px !important;
+  }
+
+  .browserSidebarContainer {
+    border-bottom-left-radius: 0.1px !important;
+    border-bottom-right-radius: 0.1px !important;
+  }
+
+  #zen-tabbox-wrapper {
+    margin: 0 !important;
+  }
+
+  :root[zen-single-toolbar="true"] {
+    #zen-appcontent-navbar-wrapper {
+      min-height: 0.1px !important;
+      height: 0.1px !important;
+    }
+
+    #zen-appcontent-navbar-wrapper[zen-has-hover="true"] {
+      height: 34px !important;
+    }
+  }
+
+  @media -moz-pref("zen.view.compact.hide-toolbar") {
+    :root[zen-compact-mode="true"] {
+      #zen-appcontent-navbar-wrapper {
+        min-height: 0.1px !important;
+        height: 0.1px !important;
+      }
+
+      #zen-appcontent-navbar-wrapper[zen-has-hover="true"] {
+        height: 38px !important;
+      }
+    }
+  }
+
+  /* Tab Edits for split tab view */
+  .browserSidebarContainer[zen-split="true"] {
+    margin: 0 !important;
+  }
+
+  #tabbrowser-tabbox[zen-split-view="true"] #tabbrowser-tabpanels {
+    margin: 0 !important;
+    position: relative;
+  }
+
+  .deck-selected {
+    z-index: 1 !important;
+  }
+
+  .browserSidebarContainer:not(.deck-selected) {
+    z-index: 0 !important;
+  }
+
+  .zen-split-view-splitter:hover {
+    background: var(--zen-primary-color) !important;
+    filter: brightness(0.5);
+  }
+
+  .zen-split-view-splitter[orient="vertical"] {
+    width: 5px !important;
+    margin-left: -3px !important;
+  }
+
+  .zen-split-view-splitter[orient="horizontal"] {
+    height: 5px !important;
+    margin-top: 3px !important;
+  }
+}
+
+/* ------------------- FLOATING STATUSBAR ------------------- */
+
+#statuspanel {
+  margin: 12px !important;
+  pointer-events: none !important; /* Prevent it from blocking clicks */
+}
+
+#statuspanel-label {
+  border-radius: var(--nebula-radius-inner) !important;
+  padding: 4px 12px !important;
+  font-size: 12.5px !important;
+  border: none !important;
+  background: var(--nebula-color-glass) !important;
+  backdrop-filter: var(--nebula-glass) !important;
+  outline: none !important;
+  box-shadow: var(--nebula-glass-shadow) !important;
+}
+
+/* ------------------- POPUP GLASS ------------------- */
+
+/* Windows draws the acrylic blur, shadow, and 8px corners; tint and outline
+   it like the downloads preview. See NebulaPopupBlurModule. */
+@media (-moz-windows-mica-popups) {
+  /* :is() lifts menupopup above config.css's radius token on menupopup. */
+  :is(menupopup, panel[type="arrow"]:not(#feature-callout)) {
+    --panel-background-color: var(--nebula-color-glass) !important;
+    --panel-border-radius: 8px !important;
+
+    &::part(content) {
+      border-radius: var(--panel-border-radius) !important;
+      outline: 1px solid var(--nebula-color) !important;
+      outline-offset: -1px !important;
+    }
+  }
+}
+
+/* Suggestions under text fields: fonts on Nebula's settings page, and saved
+ * logins, addresses and form entries on websites. Solid, since they lie on
+ * other text, and in the color scheme of the page they belong to. */
+#PopupAutoComplete {
+  --panel-background-color: light-dark(#fafafa, #242424) !important;
+  --panel-text-color: light-dark(#1a1a1a, #f0f0f0) !important;
+  --panel-border-color: light-dark(
+    rgb(0 0 0 / 12%),
+    rgb(255 255 255 / 14%)
+  ) !important;
+
+  & > .autocomplete-richlistbox {
+    background: none !important;
+    color: inherit !important;
+  }
+}
+
+/* ------------------- MENU ANIMATIONS ------------------- */
+
+/* Keyframes */
+@keyframes nebula-menu-item-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Animation class */
+.nebula-menu-anim {
+  animation: nebula-menu-item-enter 0.15s cubic-bezier(0.4, 0, 0.2, 1) both;
+  backface-visibility: hidden;
+}
+
+/* Context and other menus enter like the URL bar results: each row fades in
+ * and settles from 95% scale (url-links-appear in urlbar.css), one after
+ * another. The core script spaces the rows 50ms apart, as the URL bar does,
+ * and squeezes long menus so the last row starts within 200ms. Panels keep
+ * the shorter slide above. */
+menupopup > .nebula-menu-anim {
+  animation: url-links-appear 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ---------------- GLANCE AND SPLIT VIEW CONTROLS ---------------- */
+
+/* Glance buttons: dark glass discs instead of Zen's bright pills. Zen's
+ * will-change on the container makes it a backdrop root, which would leave
+ * the buttons nothing to blur, so it is dropped (the hint is optional). */
+.zen-glance-sidebar-container {
+  will-change: auto !important;
+
+  & toolbarbutton {
+    background: light-dark(
+      rgb(255 255 255 / 55%),
+      rgb(20 20 20 / 55%)
+    ) !important;
+    color: light-dark(rgb(30 30 30), rgb(235 235 235)) !important;
+    backdrop-filter: var(--nebula-glass) !important;
+    box-shadow:
+      inset 0 0 0 1px var(--nebula-color),
+      0 4px 14px var(--nebula-color-shadow) !important;
+
+    &:hover {
+      background: light-dark(
+        rgb(255 255 255 / 75%),
+        rgb(45 45 45 / 70%)
+      ) !important;
+    }
+  }
+}
+
+/* Transparent pages leave plain glass see-through; see sidebar.css. */
+@media (-moz-pref("browser.tabs.allow_transparent_browser")) {
+  .zen-glance-sidebar-container toolbarbutton {
+    backdrop-filter: var(--nebula-glass-underlay) !important;
+  }
+}

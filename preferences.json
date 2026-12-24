@@ -1,0 +1,1382 @@
+[
+  {
+    "id": "nebula-js-note",
+    "type": "text",
+    "label": "Media artwork, the icon-color tab glow, the custom font, popup blur and its own settings page need its script. Sine runs scripts from mods installed outside its store only when \"Allow unsafe JS\" is on in Sine's settings.",
+    "margin": "12px 0",
+    "size": "12px"
+  },
+  {
+    "type": "text",
+    "label": "🎨 Appearance",
+    "margin": "24px 0 12px",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "✨ Glass",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-glass-preset",
+    "label": "Glass intensity",
+    "value": "number",
+    "defaultValue": 2,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Light",
+        "value": 1
+      },
+      {
+        "label": "Balanced (adjust below)",
+        "value": 2
+      },
+      {
+        "label": "Strong",
+        "value": 3
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-glass-blur",
+    "label": "Blur strength",
+    "defaultValue": "32px",
+    "placeholder": "e.g. 32px",
+    "min": 0,
+    "max": 80,
+    "unit": "px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-glass-saturation",
+    "label": "Color boost behind the glass",
+    "defaultValue": "140%",
+    "placeholder": "e.g. 140%",
+    "min": 50,
+    "max": 250,
+    "unit": "%",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-window-background",
+    "label": "Sidebar and Library match the window border (compact mode, sidebar on the left)",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "zen.view.grey-out-inactive-windows",
+    "label": "Gray out the window when it is not in use",
+    "defaultValue": false,
+    "setDefault": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-blur-popups",
+    "label": "Blur menus and popups (Windows 11)",
+    "defaultValue": true,
+    "disabledOn": [
+      "macos",
+      "linux"
+    ],
+    "restart": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "📐 Shape and spacing",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-border-radius",
+    "label": "Corner radius",
+    "defaultValue": "13px",
+    "placeholder": "e.g. 13px",
+    "min": 0,
+    "max": 28,
+    "unit": "px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-panel-extra-radius",
+    "label": "Extra roundness of floating panels",
+    "defaultValue": "7px",
+    "placeholder": "e.g. 7px",
+    "min": 0,
+    "max": 20,
+    "unit": "px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-window-radius",
+    "label": "Window corner radius that page corners follow",
+    "defaultValue": "16px",
+    "placeholder": "e.g. 16px",
+    "min": 5,
+    "max": 30,
+    "unit": "px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "zen.theme.content-element-separation",
+    "label": "Border around the page",
+    "defaultValue": 8,
+    "placeholder": "8",
+    "min": 0,
+    "max": 12,
+    "suffix": "px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-nogaps-mod",
+    "label": "Remove the gaps around web content",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-tabs-no-shadow",
+    "label": "Remove the shadow around web content",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🔤 Font",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-ui-font",
+    "label": "Font",
+    "defaultValue": "browser",
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Browser default",
+        "value": "browser"
+      },
+      {
+        "label": "Poppins",
+        "value": "poppins"
+      },
+      {
+        "label": "System UI",
+        "value": "system-ui"
+      },
+      {
+        "label": "Segoe UI",
+        "value": "segoe-ui"
+      },
+      {
+        "label": "Segoe UI Variable",
+        "value": "segoe-ui-variable"
+      },
+      {
+        "label": "Inter",
+        "value": "inter"
+      },
+      {
+        "label": "Comfortaa",
+        "value": "comfortaa"
+      },
+      {
+        "label": "Geist",
+        "value": "geist"
+      },
+      {
+        "label": "IBM Plex Sans",
+        "value": "ibm-plex-sans"
+      },
+      {
+        "label": "Arial",
+        "value": "arial"
+      },
+      {
+        "label": "Cascadia Code",
+        "value": "cascadia-code"
+      },
+      {
+        "label": "Consolas",
+        "value": "consolas"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-ui-font-custom-enable",
+    "label": "Use a font installed on my computer",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "nebula-ui-font-custom",
+    "label": "Font name (applies when you click away)",
+    "defaultValue": "",
+    "placeholder": "e.g. Cascadia Code",
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-ui-font-weight",
+    "label": "Font weight",
+    "defaultValue": "400",
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Thin (100)",
+        "value": "100"
+      },
+      {
+        "label": "Extra light (200)",
+        "value": "200"
+      },
+      {
+        "label": "Light (300)",
+        "value": "300"
+      },
+      {
+        "label": "Regular (400)",
+        "value": "400"
+      },
+      {
+        "label": "Medium (500)",
+        "value": "500"
+      },
+      {
+        "label": "Semibold (600)",
+        "value": "600"
+      },
+      {
+        "label": "Bold (700)",
+        "value": "700"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🖌️ Colors",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-show-color-settings",
+    "label": "Customize colors",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-color-glass-light",
+    "label": "Glass in light mode",
+    "defaultValue": "rgba(255,255,255,0.4)",
+    "placeholder": "rgba(255,255,255,0.4)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-color-glass-dark",
+    "label": "Glass in dark mode",
+    "defaultValue": "rgba(96, 99, 107, 0.62)",
+    "placeholder": "rgba(96, 99, 107, 0.62)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-ui-tint-light",
+    "label": "Browser tint in light mode",
+    "defaultValue": "rgba(255,255,255,0.2)",
+    "placeholder": "rgba(255,255,255,0.2)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-ui-tint-dark",
+    "label": "Browser tint in dark mode",
+    "defaultValue": "rgba(255, 255, 255, 0.02)",
+    "placeholder": "rgba(255, 255, 255, 0.02)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-website-tint-light",
+    "label": "Website tint in light mode",
+    "defaultValue": "rgba(255,255,255,0)",
+    "placeholder": "rgba(255,255,255,0)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-website-tint-dark",
+    "label": "Website tint in dark mode",
+    "defaultValue": "rgba(0,0,0,0)",
+    "placeholder": "rgba(0,0,0,0)",
+    "margin": "12px 0"
+  },
+  {
+    "id": "nebula-website-tint-note",
+    "type": "text",
+    "label": "Website tint only shows on see-through pages, such as with Transparent Zen.",
+    "margin": "0 0 8px",
+    "size": "12px"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-color-shadow-light",
+    "label": "Shadow in light mode",
+    "defaultValue": "rgba(0, 0, 0, 0.12)",
+    "placeholder": "rgba(0, 0, 0, 0.12)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-color-shadow-dark",
+    "label": "Shadow in dark mode",
+    "defaultValue": "rgba(0, 0, 0, 0.2)",
+    "placeholder": "rgba(0, 0, 0, 0.2)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-urlbar-light",
+    "label": "Open address bar in light mode",
+    "defaultValue": "rgba(255, 255, 255, 0.7)",
+    "placeholder": "rgba(255, 255, 255, 0.7)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-urlbar-dark",
+    "label": "Open address bar in dark mode",
+    "defaultValue": "rgba(70, 70, 70, 0.85)",
+    "placeholder": "rgba(70, 70, 70, 0.85)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-tabs-default-light",
+    "label": "Tab in light mode",
+    "defaultValue": "rgba(0, 0, 0, 0.06)",
+    "placeholder": "rgba(0, 0, 0, 0.06)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-tabs-default-dark",
+    "label": "Tab in dark mode",
+    "defaultValue": "rgba(255, 255, 255, 0.07)",
+    "placeholder": "rgba(255, 255, 255, 0.07)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-tabs-hover-light",
+    "label": "Hovered tab in light mode",
+    "defaultValue": "rgba(255, 255, 255, 0.23)",
+    "placeholder": "rgba(255, 255, 255, 0.23)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-tabs-hover-dark",
+    "label": "Hovered tab in dark mode",
+    "defaultValue": "rgba(255, 255, 255, 0.18)",
+    "placeholder": "rgba(255, 255, 255, 0.18)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-tabs-selected-light",
+    "label": "Selected tab in light mode",
+    "defaultValue": "rgba(255, 255, 255, 0.23)",
+    "placeholder": "rgba(255, 255, 255, 0.23)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-tabs-selected-dark",
+    "label": "Selected tab in dark mode",
+    "defaultValue": "rgba(255, 255, 255, 0.18)",
+    "placeholder": "rgba(255, 255, 255, 0.18)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-tabs-minimum-light",
+    "label": "Pinned tabs, folders and workspaces in light mode",
+    "defaultValue": "rgba(0, 0, 0, 0.04)",
+    "placeholder": "rgba(0, 0, 0, 0.04)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-tabs-minimum-dark",
+    "label": "Pinned tabs, folders and workspaces in dark mode",
+    "defaultValue": "rgba(255, 255, 255, 0.04)",
+    "placeholder": "rgba(255, 255, 255, 0.04)",
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "label": "🗂️ Tabs and sidebar",
+    "margin": "24px 0 12px",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "🛸 Tab style",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-glow-gradient",
+    "label": "Glow on hover",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "None",
+        "value": 0
+      },
+      {
+        "label": "Zen color",
+        "value": 1
+      },
+      {
+        "label": "Monochrome",
+        "value": 2
+      },
+      {
+        "label": "Rainbow",
+        "value": 3
+      },
+      {
+        "label": "Custom",
+        "value": 4
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-glow-color-1",
+    "label": "Custom glow start color",
+    "defaultValue": "#ff8a00",
+    "placeholder": "#ff8a00",
+    "border": "value",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-glow-color-2",
+    "label": "Custom glow middle color",
+    "defaultValue": "#e52e71",
+    "placeholder": "#e52e71",
+    "border": "value",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-glow-color-3",
+    "label": "Custom glow end color",
+    "defaultValue": "#00c9ff",
+    "placeholder": "#00c9ff",
+    "border": "value",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-hover-glow-still",
+    "label": "Keep the hover glow still",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-active-tab-glow",
+    "label": "Glow on the selected tab",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "None",
+        "value": 0
+      },
+      {
+        "label": "Zen color",
+        "value": 1
+      },
+      {
+        "label": "Tab icon color",
+        "value": 2
+      },
+      {
+        "label": "Custom color",
+        "value": 3
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-active-tab-glow-style",
+    "label": "Selected tab glow style",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Bottom glow",
+        "value": 0
+      },
+      {
+        "label": "Whole tab",
+        "value": 1
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-active-tab-glow-color",
+    "label": "Selected tab glow color",
+    "defaultValue": "#00c9ff",
+    "placeholder": "#00c9ff",
+    "border": "value",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-pinned-tabs-bg",
+    "label": "Remove pinned tab backgrounds",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "browser.tabs.fadeOutExplicitlyUnloadedTabs",
+    "label": "Fade the icons of unloaded tabs",
+    "defaultValue": false,
+    "setDefault": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-steady-icons",
+    "label": "Keep tab icons steady while pages load",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "nebula-icon-wait",
+    "label": "Wait for a site's final icon",
+    "defaultValue": 600,
+    "placeholder": "600",
+    "min": 0,
+    "max": 3000,
+    "suffix": "ms",
+    "step": 100,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "zen.view.compact.toolbar-flash-popup",
+    "label": "Show the hidden sidebar for a moment when the tab changes",
+    "defaultValue": false,
+    "setDefault": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-disable-container-styling",
+    "label": "Turn off container tab colors",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-folder-styling",
+    "label": "Restyle Zen folders",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-folder-color",
+    "label": "Folder color",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Zen color",
+        "value": 0
+      },
+      {
+        "label": "Custom color",
+        "value": 1
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-folder-color",
+    "label": "Custom folder color",
+    "defaultValue": "#4f8cff",
+    "placeholder": "#4f8cff",
+    "border": "value",
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "⭐ Essentials",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-essentials-width",
+    "label": "Minimum Essentials tile width",
+    "defaultValue": "60px",
+    "placeholder": "e.g. 60px",
+    "min": 40,
+    "max": 140,
+    "unit": "px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-essentials-icon-max",
+    "label": "Enlarge small icons up to",
+    "defaultValue": "150%",
+    "placeholder": "e.g. 150%",
+    "min": 100,
+    "max": 200,
+    "unit": "%",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-essentials-gray-icons",
+    "label": "Gray out Essentials icons until hovered or selected",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-essentials-border",
+    "label": "Border in the icon's colors around the selected Essential",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-essentials-border-width",
+    "label": "Border width",
+    "defaultValue": "1.5px",
+    "placeholder": "e.g. 1.5px",
+    "min": 0.5,
+    "max": 4,
+    "unit": "px",
+    "step": 0.5,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "zen.theme.essentials-favicon-bg",
+    "label": "Show the icon glow behind the selected Essential",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "☄️ Workspaces",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-workspace-style",
+    "label": "Workspace buttons",
+    "value": "number",
+    "defaultValue": 1,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "No background",
+        "value": 0
+      },
+      {
+        "label": "Default",
+        "value": 1
+      },
+      {
+        "label": "macOS dock",
+        "value": 2
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-workspace-height",
+    "label": "Height of the workspace buttons",
+    "defaultValue": "24px",
+    "placeholder": "e.g. 24px",
+    "min": 18,
+    "max": 40,
+    "unit": "px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-workspace-grayscale",
+    "label": "Gray out inactive workspace icons",
+    "defaultValue": "100%",
+    "placeholder": "e.g. 100%",
+    "min": 0,
+    "max": 100,
+    "unit": "%",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-remove-workspace-indicator",
+    "label": "Hide the workspace indicator",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "label": "🧭 Toolbar",
+    "margin": "24px 0 12px",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "🪟 Window controls",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-macos-style-buttons",
+    "label": "Use macOS-style window buttons",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "zen.view.experimental-force-window-controls-left",
+    "label": "Put window buttons on the left",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🔎 Address bar and toolbar",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-urlbar-inline",
+    "label": "Edit the address in place when clicking it in the sidebar",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-hide-search-suggestions",
+    "label": "Hide search suggestions in the address bar",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-turn-off-zen-menu-icon",
+    "label": "Use the standard menu icon instead of the Zen logo",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-pinned-extensions-mod",
+    "label": "Restyle pinned extensions (see the README for setup)",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-bookmarks-autohide",
+    "label": "Bookmarks toolbar",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Always visible",
+        "value": 0
+      },
+      {
+        "label": "Show on toolbar hover",
+        "value": 1
+      },
+      {
+        "label": "Show while typing in the address bar",
+        "value": 2
+      },
+      {
+        "label": "Show on hover or while typing",
+        "value": 3
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "id": "nebula-bookmarks-single-toolbar-note",
+    "type": "text",
+    "label": "Bookmarks toolbar auto-hide needs Zen's Multiple toolbars or Collapsed sidebar layout. With Single toolbar, the bookmarks toolbar stays visible.",
+    "margin": "12px 0",
+    "size": "12px"
+  },
+  {
+    "type": "text",
+    "label": "🎬 Motion and media",
+    "margin": "24px 0 12px",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "🔭 Animations",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-tab-switch-animation",
+    "label": "Switching tabs",
+    "value": "number",
+    "defaultValue": 4,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "None",
+        "value": 0
+      },
+      {
+        "label": "Default",
+        "value": 1
+      },
+      {
+        "label": "Smooth bounce",
+        "value": 2
+      },
+      {
+        "label": "Bounce up",
+        "value": 3
+      },
+      {
+        "label": "Crossfade",
+        "value": 4
+      },
+      {
+        "label": "Zoom out",
+        "value": 5
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-tab-loading-animation",
+    "label": "Page loading",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "None",
+        "value": 0
+      },
+      {
+        "label": "Default",
+        "value": 1
+      },
+      {
+        "label": "Strong blur",
+        "value": 2
+      },
+      {
+        "label": "Blur and shrink",
+        "value": 3
+      },
+      {
+        "label": "Grayscale",
+        "value": 4
+      },
+      {
+        "label": "Grayscale and blur",
+        "value": 5
+      },
+      {
+        "label": "Classic blur",
+        "value": 6
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-urlbar-animation",
+    "label": "Page behind the open address bar",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "No effect",
+        "value": 0
+      },
+      {
+        "label": "Dim and zoom (default)",
+        "value": 1
+      },
+      {
+        "label": "Shrink",
+        "value": 2
+      },
+      {
+        "label": "Grayscale",
+        "value": 3
+      },
+      {
+        "label": "Blur (heavier on the GPU)",
+        "value": 4
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-disable-menu-animations",
+    "label": "Turn off menu animations",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🎵 Media",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-default-sound-style",
+    "label": "Sound indicator on tabs",
+    "value": "number",
+    "defaultValue": 2,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Zen default",
+        "value": 0
+      },
+      {
+        "label": "Animated bars",
+        "value": 1
+      },
+      {
+        "label": "Floating",
+        "value": 2
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-media-background-enabled",
+    "label": "Show artwork behind the media player",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-media-background-style",
+    "label": "Artwork style",
+    "defaultValue": "blur",
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Blurred",
+        "value": "blur"
+      },
+      {
+        "label": "Thumbnail",
+        "value": "thumbnail"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-media-dot",
+    "label": "Always show the dot on the player's time bar",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-media-player-offset",
+    "label": "Raise the media player by",
+    "defaultValue": "0px",
+    "placeholder": "e.g. 25px",
+    "min": -20,
+    "max": 80,
+    "unit": "px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "label": "🔀 Tab switcher",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "⌨️ Shortcut"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-switcher-shortcut",
+    "label": "Open with",
+    "value": "number",
+    "placeholder": false,
+    "defaultValue": 1,
+    "options": [
+      {
+        "value": 0,
+        "label": "Ctrl+Tab"
+      },
+      {
+        "value": 1,
+        "label": "Option+Tab"
+      },
+      {
+        "value": 2,
+        "label": "Both"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "id": "nebula-switcher-shortcut-note",
+    "label": "On Windows and Linux the system uses Alt+Tab itself, so choose Ctrl+Tab there.",
+    "size": "12px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "browser.ctrlTab.sortByRecentlyUsed",
+    "label": "Ctrl+Tab shows previews, last used tab first",
+    "defaultValue": true,
+    "setDefault": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "zen.ctrlTab.show-pending-tabs",
+    "label": "Include unloaded tabs",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🖼️ Previews"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "nebula-switcher-tabs",
+    "label": "Number of tabs",
+    "defaultValue": 8,
+    "placeholder": "8",
+    "min": 3,
+    "max": 12,
+    "suffix": "",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "nebula-switcher-size",
+    "label": "Size",
+    "defaultValue": 100,
+    "placeholder": "100",
+    "min": 60,
+    "max": 140,
+    "suffix": "%",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "nebula-switcher-title-size",
+    "label": "Title size",
+    "defaultValue": 100,
+    "placeholder": "100",
+    "min": 70,
+    "max": 180,
+    "suffix": "%",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-switcher-center",
+    "label": "Center on the window instead of the screen",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-switcher-transparent",
+    "label": "Keep see-through pages see-through",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-switcher-tint",
+    "label": "Workspace color behind see-through pages",
+    "defaultValue": "65%",
+    "placeholder": "e.g. 65%",
+    "min": 0,
+    "max": 100,
+    "unit": "%",
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "label": "📺 Video window",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "🎛️ Controls"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-pip-controls",
+    "label": "Arc-style controls",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-pip-skip",
+    "label": "Skip by",
+    "value": "number",
+    "placeholder": false,
+    "defaultValue": 15,
+    "options": [
+      {
+        "value": 5,
+        "label": "5 s"
+      },
+      {
+        "value": 10,
+        "label": "10 s"
+      },
+      {
+        "value": 15,
+        "label": "15 s"
+      },
+      {
+        "value": 30,
+        "label": "30 s"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-pip-dim",
+    "label": "Darken the video behind the controls",
+    "defaultValue": "55%",
+    "placeholder": "e.g. 55%",
+    "min": 0,
+    "max": 100,
+    "unit": "%",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-pip-button-radius",
+    "label": "Roundness of the buttons' hover",
+    "defaultValue": "28%",
+    "placeholder": "e.g. 28%",
+    "min": 0,
+    "max": 50,
+    "unit": "%",
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🪟 Window"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-pip-snap",
+    "label": "Open in the nearest corner of the screen",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-pip-swipe",
+    "label": "Move between corners with a two-finger swipe",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "nebula-pip-min-size",
+    "label": "Smallest size, on its short side",
+    "defaultValue": 90,
+    "placeholder": "90",
+    "min": 90,
+    "max": 300,
+    "suffix": "px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-pip-square-corners",
+    "label": "Square corners",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "id": "nebula-pip-note",
+    "label": "Changes here apply the next time a video window opens.",
+    "size": "12px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "label": "🧹 Unused tabs",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "⏳ Clean up"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-sweep-enabled",
+    "label": "Clean up tabs that have not been used for a while",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-sweep-action",
+    "label": "What to do with them",
+    "value": "number",
+    "placeholder": false,
+    "defaultValue": 0,
+    "options": [
+      {
+        "value": 0,
+        "label": "Close"
+      },
+      {
+        "value": 1,
+        "label": "Unload from memory"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "nebula-sweep-hours",
+    "label": "After",
+    "defaultValue": 24,
+    "placeholder": "24",
+    "min": 1,
+    "max": 336,
+    "suffix": "h",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "nebula-sweep-interval",
+    "label": "Check every",
+    "defaultValue": 5,
+    "placeholder": "5",
+    "min": 1,
+    "max": 120,
+    "suffix": "min",
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🛟 Always keep"
+  },
+  {
+    "type": "text",
+    "id": "nebula-sweep-note",
+    "label": "Essentials, pinned tabs, split views, open tabs and pages with unsaved changes are always kept.",
+    "size": "12px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-sweep-keep-folders",
+    "label": "Tabs in folders",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-sweep-keep-containers",
+    "label": "Tabs in containers",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-sweep-keep-audible",
+    "label": "Tabs playing sound or sharing",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "text": true,
+    "property": "nebula-sweep-keep-sites",
+    "label": "Tabs from these sites",
+    "defaultValue": "",
+    "placeholder": "e.g. github.com, notion.so",
+    "margin": "12px 0"
+  }
+]

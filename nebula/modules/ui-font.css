@@ -1,0 +1,180 @@
+/* ------------------------- UI FONT ------------------------- */
+/*
+ * Default is the browser font: no font-family override at all.
+ * Fonts are applied the same way Arc 2.0 applies optional string prefs:
+ * Sine injects string fields as :root CSS variables, and -moz-pref()
+ * (checkbox / dropdown) decides when to consume them. No JS attributes.
+ *
+ * Never set font-family on #navigator-toolbox itself — that restyles the
+ * compact sidebar host of backdrop-filter and kills glass.
+ *
+ * nebula/content/better-pdf.css repeats these stacks for pdf.js; keep the
+ * two in sync.
+ */
+
+@media (-moz-pref("nebula-ui-font", "poppins")) {
+  :root {
+    --nebula-ui-font: "Poppins", system-ui, "Segoe UI", sans-serif;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font", "system-ui")) {
+  :root {
+    --nebula-ui-font: system-ui, "Segoe UI", "Segoe UI Variable", sans-serif;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font", "segoe-ui")) {
+  :root {
+    --nebula-ui-font: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font", "segoe-ui-variable")) {
+  :root {
+    --nebula-ui-font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font", "inter")) {
+  :root {
+    --nebula-ui-font: "Inter", system-ui, "Segoe UI", sans-serif;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font", "comfortaa")) {
+  :root {
+    --nebula-ui-font: "Comfortaa", system-ui, "Segoe UI", sans-serif;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font", "geist")) {
+  :root {
+    --nebula-ui-font: "Geist", system-ui, "Segoe UI", sans-serif;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font", "ibm-plex-sans")) {
+  :root {
+    --nebula-ui-font: "IBM Plex Sans", system-ui, "Segoe UI", sans-serif;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font", "arial")) {
+  :root {
+    --nebula-ui-font: "Arial", "Helvetica Neue", sans-serif;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font", "cascadia-code")) {
+  :root {
+    --nebula-ui-font: "Cascadia Code", "Cascadia Mono", "Consolas", monospace;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font", "consolas")) {
+  :root {
+    --nebula-ui-font: "Consolas", "Cascadia Mono", monospace;
+  }
+}
+
+/* Optional custom family: Sine injects --nebula-ui-font-custom from the
+ * string pref. The checkbox is required so an empty field cannot wipe
+ * the preset (CSS var() fallback does not run when the var is set to ""). */
+@media (-moz-pref("nebula-ui-font-custom-enable")) {
+  :root {
+    --nebula-ui-font:
+      var(--nebula-ui-font-custom), system-ui, "Segoe UI", sans-serif;
+  }
+}
+
+/* Chrome labels often use 500/600. Poppins at those weights looks much
+ * heavier than Segoe UI, which is why a family-only override looks "off".
+ * Default 400 matches the old --fontfamily-weight: 400 userChrome. */
+:root {
+  --nebula-ui-font-weight: 400;
+}
+
+@media (-moz-pref("nebula-ui-font-weight", "100")) {
+  :root {
+    --nebula-ui-font-weight: 100;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font-weight", "200")) {
+  :root {
+    --nebula-ui-font-weight: 200;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font-weight", "300")) {
+  :root {
+    --nebula-ui-font-weight: 300;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font-weight", "500")) {
+  :root {
+    --nebula-ui-font-weight: 500;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font-weight", "600")) {
+  :root {
+    --nebula-ui-font-weight: 600;
+  }
+}
+
+@media (-moz-pref("nebula-ui-font-weight", "700")) {
+  :root {
+    --nebula-ui-font-weight: 700;
+  }
+}
+
+/* content.css imports this file for the font variables only. Keep the
+ * overrides on chrome documents so they cannot reach web pages that reuse
+ * class names like .tab-label. */
+@-moz-document url-prefix("chrome://")
+{
+  @media (not (-moz-pref("nebula-ui-font", "browser"))) or (-moz-pref("nebula-ui-font-custom-enable")) {
+    /* Containers whose rows set fonts of their own need every descendant
+     * covered; the rest pass the font down. One :is() group with a single
+     * ancestor test keeps this cheap, since every element is checked.
+     * .titlebar-button draws its glyphs from an icon font, so it keeps it. */
+    :is(#navigator-toolbox, #mainPopupSet, #PersonalToolbar, zen-library)
+      :not(.zen-toolbar-background, #zen-toolbar-background, .titlebar-button),
+    :is(
+      #nav-bar,
+      #TabsToolbar,
+      #PersonalToolbar,
+      #urlbar,
+      #sidebar-box,
+      zen-library,
+      #customization-container,
+      #customization-uidensity-menu,
+      #unified-extensions-panel,
+      #tab-notification-deck,
+      .browserContainer > findbar,
+      .sidebar-panel,
+      tooltip,
+      menupopup
+    ) {
+      font-family: var(--nebula-ui-font) !important;
+      font-weight: var(--nebula-ui-font-weight, 400) !important;
+    }
+  }
+}
+
+/* The Places sidebars are separate chrome documents, so the browser
+ * window's selectors above cannot reach its tree rows or context menu. */
+@-moz-document url("chrome://browser/content/places/historySidebar.xhtml"), url("chrome://browser/content/places/bookmarksSidebar.xhtml")
+{
+  @media (not (-moz-pref("nebula-ui-font", "browser"))) or (-moz-pref("nebula-ui-font-custom-enable")) {
+    :root,
+    :root *,
+    treechildren::-moz-tree-cell-text {
+      font-family: var(--nebula-ui-font) !important;
+      font-weight: var(--nebula-ui-font-weight, 400) !important;
+    }
+  }
+}

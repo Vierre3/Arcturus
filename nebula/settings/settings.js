@@ -1,0 +1,737 @@
+/* Arcturus settings page, from Nebula Nova. Rows are built from preferences.json, the same
+ * manifest Sine's dialog and the core script read. Rows that depend on another
+ * setting are hidden by nebula/content/settings-visibility.css, which both
+ * this page and Sine's dialog use. preview.css draws the small window beside
+ * them. Opened by NebulaSettingsPageModule. */
+
+import { formatColor, hexToHsv, hsvToHex, parseColor } from "./color.mjs";
+
+const { prefs, startup, appinfo } = Services;
+const $ = (selector) => document.querySelector(selector);
+const load = (path) => fetch(path).then((response) => response.json());
+const canvas = document.createElement("canvas").getContext("2d");
+const OS = { WINNT: "windows", Darwin: "macos", Linux: "linux" }[appinfo.OS];
+
+const fields = new Map(); // property -> { entry, update }
+const validators = new Map(); // property -> whether a text value is usable
+let fonts; // names of the installed fonts
+
+function el(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name in node && name !== "list") node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children);
+  return node;
+}
+
+/* ---------------------------- Preferences ---------------------------- */
+
+const KIND = { boolean: "Bool", number: "Int", string: "String" };
+const kindOf = (entry) => KIND[typeof entry.defaultValue];
+
+function read(entry) {
+  // A pref saved with another type throws; show the default, as the core does.
+  try {
+    return prefs[`get${kindOf(entry)}Pref`](entry.property, entry.defaultValue);
+  } catch {
+    return entry.defaultValue;
+  }
+}
+
+function write(entry, value) {
+  if (value === read(entry)) return;
+  // A pref saved with another type rejects the write until it is cleared.
+  try {
+    prefs[`set${kindOf(entry)}Pref`](entry.property, value);
+  } catch {
+    prefs.clearUserPref(entry.property);
+    prefs[`set${kindOf(entry)}Pref`](entry.property, value);
+  }
+  play(PLAYS[entry.property]);
+  if (entry.restart)
+    toast("Restart Zen to apply this change.", "Restart now", () =>
+      startup.quit(startup.eAttemptQuit | startup.eRestart),
+    );
+}
+
+const isModified = (entry) =>
+  prefs.prefHasUserValue(entry.property) && read(entry) !== entry.defaultValue;
+
+/* ------------------------------- Preview ------------------------------ */
+
+const preview = $("#preview");
+const previewTabs = [...preview.querySelectorAll(".tab")];
+const PLAYS = {
+  "nebula-tab-switch-animation": "switch",
+  "nebula-tab-loading-animation": "loading",
+  "nebula-urlbar-animation": "urlbar",
+  "nebula-default-sound-style": "sound",
+  "nebula-glow-gradient": "hover",
+  "nebula-hover-glow-still": "hover",
+  "var-nebula-glow-color-1": "hover",
+  "var-nebula-glow-color-2": "hover",
+  "var-nebula-glow-color-3": "hover",
+  "var-nebula-tabs-hover-light": "hover",
+  "var-nebula-tabs-hover-dark": "hover",
+};
+
+let playTimer;
+/** Shows, for a moment, something the preview does not show at rest. */
+function play(name) {
+  if (!name) return;
+  clearTimeout(playTimer);
+  if (name === "switch") {
+    // Start over, even while the last run is still going.
+    delete preview.dataset.play;
+    preview.getBoundingClientRect();
+  }
+  preview.dataset.play = name;
+  const hovered = previewTabs.find(
+    (tab) => !tab.matches(".essentials *, .pinned, .selected"),
+  );
+  for (const tab of previewTabs)
+    tab.classList.toggle("hovered", name === "hover" && tab === hovered);
+  playTimer = setTimeout(
+    () => {
+      delete preview.dataset.play;
+      hovered.classList.remove("hovered");
+    },
+    ["hover", "sound"].includes(name) ? 2500 : 1100,
+  );
+}
+
+previewTabs.forEach((tab, index) =>
+  tab.addEventListener("click", () => {
+    if (tab.matches(".selected")) return;
+    for (const other of previewTabs)
+      other.classList.toggle("selected", other === tab);
+    preview.style.setProperty("--tab", (index + 2) % previewTabs.length);
+    play("switch");
+  }),
+);
+preview.querySelector(".bar").addEventListener("click", () => play("urlbar"));
+// The scene is drawn 800px wide and scaled to the room the page gives it.
+new ResizeObserver(([{ contentRect }]) =>
+  preview.style.setProperty("--scale", contentRect.width / 800),
+).observe(preview);
+
+/* ------------------------------ Controls ------------------------------ */
+
+function toggle(entry, id) {
+  const input = el("input", { type: "checkbox", role: "switch", id });
+  input.addEventListener("change", () => write(entry, input.checked));
+  return { nodes: [input], sync: (value) => (input.checked = value) };
+}
+
+// Windows lists Segoe UI Variable by optical size only.
+const hasFont = (name) => fonts.has(name) || fonts.has(`${name} Text`);
+
+function dropdown(entry, id) {
+  // A font that is not installed silently falls back, so say so up front.
+  const missing = ({ label, value }) =>
+    entry.property === "nebula-ui-font" &&
+    !["browser", "system-ui"].includes(value) &&
+    !hasFont(label);
+  const select = el(
+    "select",
+    { id },
+    ...entry.options.map((option) =>
+      el(
+        "option",
+        { value: option.value },
+        option.label + (missing(option) ? " (not installed)" : ""),
+      ),
+    ),
+  );
+  select.addEventListener("change", () =>
+    write(entry, entry.options[select.selectedIndex].value),
+  );
+  return { nodes: [select], sync: (value) => (select.value = String(value)) };
+}
+
+/** A short list of choices, all in view. */
+function choices(entry, id) {
+  const swatches = ["nebula-glass-preset", "nebula-glow-gradient"];
+  const inputs = entry.options.map(({ value }, index) =>
+    el("input", {
+      type: "radio",
+      name: entry.property,
+      value,
+      id: index ? `${id}-${index}` : id,
+    }),
+  );
+  const group = el(
+    "div",
+    {
+      className: "choices",
+      role: "radiogroup",
+      "aria-labelledby": `${id}-name`,
+    },
+    ...entry.options.map(({ label }, index) =>
+      el(
+        "label",
+        {},
+        inputs[index],
+        ...(swatches.includes(entry.property)
+          ? [el("span", { className: "swatch" })]
+          : []),
+        label,
+      ),
+    ),
+  );
+  inputs.forEach((input, index) => {
+    input.addEventListener("change", () =>
+      write(entry, entry.options[index].value),
+    );
+  });
+  return {
+    nodes: [group],
+    sync: (value) =>
+      inputs.forEach((input, index) => {
+        input.checked = entry.options[index].value === value;
+      }),
+  };
+}
+
+/** A text field that saves valid values only and says why it refused one. */
+function textField(entry, id, { normalise = (v) => v, valid, hint }) {
+  validators.set(entry.property, valid);
+  const input = el("input", {
+    type: "text",
+    id,
+    spellcheck: false,
+    placeholder: entry.placeholder ?? "",
+  });
+  input.addEventListener("change", () => {
+    const value = normalise(input.value.trim()) || entry.defaultValue;
+    const ok = valid(value);
+    input.setCustomValidity(ok ? "" : hint);
+    input.reportValidity();
+    if (!ok) return;
+    write(entry, value);
+    input.value = value;
+  });
+  input.addEventListener("input", () => input.setCustomValidity(""));
+  return input;
+}
+
+function size(entry, id) {
+  const { min, max, unit, step = 1 } = entry;
+  const amount = (value) =>
+    new RegExp(`^(-?\\d*\\.?\\d+)${unit}$`).exec(value)?.[1];
+  const slider = el("input", {
+    type: "range",
+    min,
+    max,
+    step,
+    "aria-label": entry.label,
+  });
+  const text = textField(entry, id, {
+    normalise: (value) => (/^-?\d*\.?\d+$/.test(value) ? value + unit : value),
+    valid: (value) =>
+      (min < 0 || !value.startsWith("-")) &&
+      (unit === "%"
+        ? CSS.supports("filter", `saturate(${value})`)
+        : CSS.supports("outline-offset", value)),
+    hint: `Enter a size such as ${entry.defaultValue}`,
+  });
+  slider.addEventListener("input", () => {
+    text.value = slider.value + unit;
+    text.setCustomValidity("");
+    write(entry, text.value);
+  });
+  return {
+    nodes: [slider, text],
+    sync(value) {
+      if (document.activeElement !== text) text.value = value;
+      slider.value = amount(value) ?? amount(entry.defaultValue);
+    },
+  };
+}
+
+/** A whole number, with a slider and its unit. */
+function number(entry, id) {
+  const { min, max, step = 1, suffix } = entry;
+  const attributes = { min, max, step };
+  const slider = el("input", {
+    type: "range",
+    ...attributes,
+    "aria-label": entry.label,
+  });
+  const field = el("input", { type: "number", id, ...attributes, step: 1 });
+  slider.addEventListener("input", () => {
+    field.value = slider.value;
+    write(entry, slider.valueAsNumber);
+  });
+  field.addEventListener("change", () => {
+    const value = field.valueAsNumber;
+    field.valueAsNumber = Number.isNaN(value)
+      ? entry.defaultValue
+      : clamp(Math.round(value), min, max);
+    write(entry, field.valueAsNumber);
+  });
+  validators.set(entry.property, (value) => value >= min && value <= max);
+  return {
+    nodes: [slider, field, el("span", { className: "suffix" }, suffix)],
+    sync(value) {
+      if (document.activeElement !== field) field.value = value;
+      slider.value = value;
+    },
+  };
+}
+
+/** Any text, such as a list of sites. */
+function freeText(entry, id) {
+  const text = textField(entry, id, { valid: () => true });
+  return {
+    nodes: [text],
+    sync(value) {
+      if (document.activeElement !== text) text.value = value;
+    },
+  };
+}
+
+/* One picker for every color, opened beside the swatch that was pressed. The
+ * browser's own is the system dialog, which opens in the window's corner. */
+const picker = $("#picker");
+const pickerArea = $("#picker-area");
+const [pickerHue, pickerAlpha] = picker.querySelectorAll("input");
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+let picked; // { swatch, pick, h, s, v } while the picker is open
+
+function paintPicker() {
+  const { h, s, v } = picked;
+  const { style } = picker;
+  style.setProperty("--hue", h);
+  style.setProperty("--x", `${s * 100}%`);
+  style.setProperty("--y", `${(1 - v) * 100}%`);
+  style.setProperty("--solid", hsvToHex(picked));
+  pickerArea.setAttribute("aria-valuenow", Math.round(s * 100));
+  pickerArea.setAttribute(
+    "aria-valuetext",
+    `Saturation ${Math.round(s * 100)}%, brightness ${Math.round(v * 100)}%`,
+  );
+}
+
+function pickColor(change) {
+  Object.assign(picked, change);
+  paintPicker();
+  picked.pick(formatColor(hsvToHex(picked), pickerAlpha.value / 100));
+}
+
+/** Under the swatch, or above it when there is more room, always in view. */
+function placePicker() {
+  const at = picked.swatch.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = picker;
+  const { clientWidth, clientHeight } = document.documentElement;
+  const below = at.bottom + 8;
+  const top =
+    below + height + 8 > clientHeight && at.top > clientHeight - at.bottom
+      ? at.top - height - 8
+      : below;
+  picker.style.top = `${clamp(top, 8, Math.max(8, clientHeight - height - 8))}px`;
+  picker.style.left = `${clamp(at.left - 14, 8, Math.max(8, clientWidth - width - 8))}px`;
+}
+
+function openPicker(swatch, value, pick) {
+  if (picker.matches(":popover-open")) picker.hidePopover();
+  const { hex, alpha } = parseColor(canvas, value) ?? {
+    hex: "#808080",
+    alpha: 1,
+  };
+  picked = { swatch, pick, ...hexToHsv(hex) };
+  pickerHue.value = picked.h;
+  pickerAlpha.value = Math.round(alpha * 100);
+  paintPicker();
+  picker.showPopover({ source: swatch });
+  placePicker();
+  pickerArea.focus({ preventScroll: true });
+}
+
+function pickFromArea(event) {
+  const box = pickerArea.getBoundingClientRect();
+  pickColor({
+    s: clamp((event.clientX - box.left) / box.width, 0, 1),
+    v: 1 - clamp((event.clientY - box.top) / box.height, 0, 1),
+  });
+}
+pickerArea.addEventListener("pointerdown", (event) => {
+  if (event.button) return;
+  pickerArea.setPointerCapture(event.pointerId);
+  pickFromArea(event);
+});
+pickerArea.addEventListener("pointermove", (event) => {
+  if (pickerArea.hasPointerCapture(event.pointerId)) pickFromArea(event);
+});
+pickerArea.addEventListener("keydown", (event) => {
+  const [s, v] =
+    {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, 1],
+      ArrowDown: [0, -1],
+    }[event.key] ?? [];
+  if (s === undefined) return;
+  event.preventDefault();
+  const step = event.shiftKey ? 0.1 : 0.01;
+  pickColor({
+    s: clamp(picked.s + s * step, 0, 1),
+    v: clamp(picked.v + v * step, 0, 1),
+  });
+});
+pickerHue.addEventListener("input", () => pickColor({ h: +pickerHue.value }));
+pickerAlpha.addEventListener("input", () => pickColor({}));
+for (const type of ["scroll", "resize"])
+  window.addEventListener(
+    type,
+    () => picker.matches(":popover-open") && placePicker(),
+    { passive: true },
+  );
+
+function color(entry, id) {
+  const swatch = el("button", {
+    type: "button",
+    className: "well",
+    "aria-haspopup": "dialog",
+    "aria-label": `${entry.label}: pick a color`,
+  });
+  const text = textField(entry, id, {
+    valid: (value) => CSS.supports("color", value),
+    hint: "Enter a color such as #4f8cff or rgba(0, 0, 0, 0.4)",
+  });
+  // Pressing the swatch closes its open picker before the click arrives.
+  let closing = false;
+  swatch.addEventListener("pointerdown", () => {
+    closing = picker.matches(":popover-open") && picked.swatch === swatch;
+  });
+  swatch.addEventListener("click", () => {
+    if (closing) picker.hidePopover();
+    else
+      openPicker(swatch, read(entry), (value) => {
+        text.value = value;
+        text.setCustomValidity("");
+        write(entry, value);
+      });
+    closing = false;
+  });
+  return {
+    nodes: [swatch, text],
+    sync(value) {
+      if (document.activeElement !== text) text.value = value;
+      swatch.style.setProperty("--color", value);
+    },
+  };
+}
+
+/** A font name, with the installed fonts offered as suggestions. */
+const fontName = (entry, id) => {
+  const text = textField(entry, id, {
+    // Names such as 0xProto are only valid CSS in quotes.
+    normalise: (value) =>
+      fonts.has(value) && !CSS.supports("font-family", value)
+        ? `"${value}"`
+        : value,
+    valid: (value) => !value || CSS.supports("font-family", value),
+    hint: "Enter the name of a font installed on this computer",
+  });
+  text.setAttribute("list", "fonts");
+  return {
+    nodes: [
+      text,
+      el(
+        "datalist",
+        { id: "fonts" },
+        ...[...fonts].map((name) => el("option", { value: name })),
+      ),
+    ],
+    sync(value) {
+      if (document.activeElement !== text) text.value = value;
+    },
+  };
+};
+
+function control(entry, id) {
+  if (entry.type === "checkbox") return toggle(entry, id);
+  if (entry.type === "dropdown")
+    return entry.property.startsWith("nebula-ui-font")
+      ? dropdown(entry, id)
+      : choices(entry, id);
+  if (entry.value === "number") return number(entry, id);
+  if (entry.text) return freeText(entry, id);
+  if (entry.unit) return size(entry, id);
+  if (CSS.supports("color", entry.defaultValue)) return color(entry, id);
+  return fontName(entry, id);
+}
+
+/* -------------------------------- Rows -------------------------------- */
+
+const ICONS = "chrome://browser/skin/zen-icons";
+function icon(name) {
+  const node = el("i", { className: "icon" });
+  node.style.setProperty("--icon", `url("${ICONS}/${name}.svg")`);
+  return node;
+}
+
+const domId = (name) => name.replaceAll(".", "-");
+
+function row(entry, label = entry.label) {
+  const id = domId(entry.property);
+  const { nodes, sync } = control(entry, `${id}-input`);
+  const reset = el(
+    "button",
+    {
+      type: "button",
+      className: "reset",
+      title: "Reset to default",
+      "aria-label": `Reset ${entry.label}`,
+    },
+    "Reset",
+  );
+  reset.addEventListener("click", () => {
+    // A focused control keeps what is being typed, so take focus off it.
+    document.activeElement.blur();
+    prefs.clearUserPref(entry.property);
+    update();
+  });
+  // A group of choices is named as a whole; each choice has its own label.
+  const grouped = nodes[0].matches(".choices");
+  const node = el(
+    "div",
+    { id, className: "row", title: entry.property },
+    grouped
+      ? el("span", { className: "name", id: `${id}-input-name` }, label)
+      : el("label", { className: "name", htmlFor: `${id}-input` }, label),
+    el("div", { className: `control ${entry.type}` }, reset, ...nodes),
+  );
+  const update = () => {
+    sync(read(entry));
+    // Sine sets these for the browser window; the preview needs them here.
+    if (entry.property.startsWith("var-"))
+      document.documentElement.style.setProperty(
+        `--${entry.property}`,
+        read(entry),
+      );
+    // The field shows the saved value again, so an earlier refusal is moot.
+    if (!nodes.includes(document.activeElement))
+      node.querySelector(`#${id}-input`).setCustomValidity("");
+    reset.classList.toggle("shown", isModified(entry));
+    count();
+  };
+  fields.set(entry.property, { entry, update });
+  update();
+  return node;
+}
+
+function count() {
+  let changed = 0;
+  for (const { entry } of fields.values()) changed += isModified(entry);
+  $("#changed").textContent =
+    changed === 0
+      ? "Everything is at its default."
+      : changed === 1
+        ? "1 setting changed."
+        : `${changed} settings changed.`;
+  $("#reset-all").disabled = $("#export").disabled = !changed;
+}
+
+const NAV_ICONS = [
+  "palette",
+  "sidebar",
+  "window",
+  "sparkles",
+  "tab",
+  "video",
+  "trash",
+];
+const plain = (label) => label.replace(/^\P{L}+/u, "");
+
+/** Turns the flat manifest into groups > cards > rows. */
+function build(entries) {
+  let group, card;
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (entry.disabledOn?.includes(OS)) continue;
+    if (entry.type === "text" && !entry.id) {
+      const name = plain(entry.label);
+      group = el("section", { className: "group" }, el("h2", {}, name));
+      card = null;
+      $("#groups").append(group);
+      const button = el(
+        "button",
+        { type: "button" },
+        icon(NAV_ICONS[$("#nav").children.length]),
+        name,
+      );
+      const target = group;
+      button.addEventListener("click", () => show(target, button));
+      $("#nav").append(button);
+      if ($("#nav").children.length === 1) show(group, button);
+    } else if (entry.type === "separator") {
+      card = el(
+        "section",
+        { className: "card" },
+        el("h3", {}, plain(entry.label)),
+      );
+      group.append(card);
+    } else if (entry.type === "text") {
+      (card ?? $("#groups")).append(
+        el("p", { id: entry.id, className: "note" }, entry.label),
+      );
+    } else if (entry.property.endsWith("-light")) {
+      const dark = entries[++i];
+      card.append(
+        el(
+          "div",
+          { className: "pair" },
+          el(
+            "span",
+            { className: "name" },
+            entry.label.replace(/ in light mode$/, ""),
+          ),
+          el("div", {}, row(entry, "Light"), row(dark, "Dark")),
+        ),
+      );
+    } else card.append(row(entry));
+  }
+}
+
+function show(group, button) {
+  $("#search").value = "";
+  search();
+  for (const other of $("#groups").querySelectorAll(".group"))
+    other.classList.toggle("current", other === group);
+  for (const other of $("#nav").children)
+    other.setAttribute("aria-pressed", other === button);
+  scrollTo(0, 0);
+}
+
+function search() {
+  const query = $("#search").value.trim().toLowerCase();
+  document.body.classList.toggle("searching", !!query);
+  const matches = (node) => node.textContent.toLowerCase().includes(query);
+  // Rows are measured below, and nothing inside a hidden card has a size.
+  for (const node of document.querySelectorAll(".group, .card"))
+    node.hidden = false;
+  let found = false;
+  for (const card of document.querySelectorAll(".card")) {
+    const whole = matches(card.querySelector("h3"));
+    let any = false;
+    for (const item of card.querySelectorAll(":scope > .row, .pair, .note")) {
+      item.hidden = !(whole || matches(item));
+      // Rows hidden by a dependency do not count as results.
+      any ||= item.getClientRects().length > 0;
+    }
+    card.hidden = !!query && !any;
+    found ||= any;
+  }
+  for (const group of document.querySelectorAll(".group"))
+    group.hidden = !!query && !group.querySelector(".card:not([hidden])");
+  $("#empty").hidden = !query || found;
+}
+
+/* ----------------------- Export, import and reset ----------------------- */
+
+let toastTimer;
+function toast(message, action, run) {
+  const [text, button] = $("#toast").children;
+  text.textContent = message;
+  button.hidden = !action;
+  button.textContent = action ?? "";
+  button.onclick = run ?? null;
+  $("#toast").classList.add("shown");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(
+    () => $("#toast").classList.remove("shown"),
+    action ? 12000 : 4000,
+  );
+}
+
+function exportSettings() {
+  const saved = {};
+  for (const [name, { entry }] of fields)
+    if (isModified(entry)) saved[name] = read(entry);
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(saved, null, 2)], { type: "application/json" }),
+  );
+  el("a", { href: url, download: "arcturus-settings.json" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+async function importSettings(file) {
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+  } catch {}
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    toast("That file isn't an Arcturus settings file.");
+    return;
+  }
+  const usable = Object.entries(data).filter(([name, value]) => {
+    const entry = fields.get(name)?.entry;
+    return (
+      entry &&
+      typeof value === typeof entry.defaultValue &&
+      (!entry.options || entry.options.some((o) => o.value === value)) &&
+      (validators.get(name)?.(value) ?? true)
+    );
+  });
+  for (const [name, value] of usable) write(fields.get(name).entry, value);
+  const skipped = Object.keys(data).length - usable.length;
+  toast(
+    `Settings imported: ${usable.length}.` +
+      (skipped ? ` Skipped, not usable here: ${skipped}.` : ""),
+  );
+}
+
+function resetAll() {
+  for (const name of fields.keys()) prefs.clearUserPref(name);
+  for (const { update } of fields.values()) update();
+  toast("All settings are back to their defaults.");
+}
+
+/* -------------------------------- Start -------------------------------- */
+
+const [entries, theme, installed] = await Promise.all([
+  load("../../preferences.json"),
+  load("../../theme.json"),
+  Cc["@mozilla.org/gfx/fontenumerator;1"]
+    .createInstance(Ci.nsIFontEnumerator)
+    .EnumerateAllFontsAsync(),
+]);
+fonts = new Set(installed);
+$("#version").textContent = theme.version;
+build(entries);
+
+// Settings can also change in about:config or another window.
+const observer = {
+  observe: (_subject, _topic, name) => fields.get(name)?.update(),
+};
+for (const name of fields.keys()) prefs.addObserver(name, observer);
+addEventListener("unload", () => {
+  for (const name of fields.keys()) prefs.removeObserver(name, observer);
+});
+
+$("#search").addEventListener("input", search);
+$("#export").addEventListener("click", exportSettings);
+$("#import").addEventListener("click", () => $("#import-file").click());
+$("#import-file").addEventListener("change", ({ target }) => {
+  if (target.files[0]) importSettings(target.files[0]);
+  target.value = "";
+});
+$("#reset-all").addEventListener("click", () => $("#confirm").showModal());
+$("#confirm").addEventListener("close", ({ target }) => {
+  if (target.returnValue === "reset") resetAll();
+  target.returnValue = "";
+});
+
+// The page takes the accent color of the window it is in.
+const outside = window.browsingContext.topChromeWindow;
+if (outside) {
+  const accent = outside
+    .getComputedStyle(outside.document.documentElement)
+    .getPropertyValue("--zen-primary-color");
+  if (accent)
+    document.documentElement.style.setProperty("--zen-primary-color", accent);
+}

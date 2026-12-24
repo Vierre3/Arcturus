@@ -1,0 +1,218 @@
+/* Nebula Nova visual tokens. preferences.json owns editable defaults.
+ * --var-nebula-* values are supplied by Sine and validated by the core script.
+ * CSS fallbacks also support installations without the script. */
+
+:root {
+  /* Glass */
+  --nebula-glass: blur(var(--var-nebula-glass-blur, 32px))
+    saturate(var(--var-nebula-glass-saturation, 140%)) !important;
+  --nebula-color-glass: light-dark(
+    var(--var-nebula-color-glass-light, rgb(255 255 255 / 40%)),
+    var(--var-nebula-color-glass-dark, rgb(0 0 0 / 40%))
+  ) !important;
+
+  /* Glass is flat: one tint, one blur and one soft shadow. The blur is what
+   * costs, at much the same price for any radius, so blur only surfaces that
+   * float over the page or over other content, and never glass that lies on
+   * glass. */
+  --nebula-glass-shadow: 0 4px 14px var(--nebula-color-shadow) !important;
+
+  /* Custom hover glow. The first color closes the loop, so the sliding
+   * gradient repeats without a seam. */
+  --nebula-glow-custom: linear-gradient(
+    45deg,
+    var(--var-nebula-glow-color-1, #ff8a00),
+    var(--var-nebula-glow-color-2, #e52e71),
+    var(--var-nebula-glow-color-3, #00c9ff),
+    var(--var-nebula-glow-color-1, #ff8a00)
+  ) !important;
+
+  /* Layout */
+  /* Radius scale. Surfaces (tabs, cards, the URL bar, panels) use the
+   * configured radius. Controls nested in a surface subtract a 4px inset, and
+   * containers that pad surfaces by 2px add it, so nested corners stay
+   * concentric. Use these tokens instead of local offsets. */
+  --nebula-border-radius: var(--var-nebula-border-radius, 13px) !important;
+  --nebula-radius-outer: calc(var(--nebula-border-radius) + 2px) !important;
+  --nebula-radius-inner: max(
+    4px,
+    calc(var(--nebula-border-radius) - 4px)
+  ) !important;
+  --nebula-radius-small: max(
+    3px,
+    calc(var(--nebula-border-radius) / 2)
+  ) !important;
+  /* Floating panels (sidebar, Library, address bar, tab switcher) sit further
+   * out than the pages and previews in them, so their corners are rounder. */
+  --nebula-radius-panel: calc(
+    var(--nebula-border-radius) + var(--var-nebula-panel-extra-radius, 7px)
+  ) !important;
+  /* Page corners run parallel to the window's: its radius minus the gap to its
+   * edge. macOS draws the window corners, so Zen has no value to read. */
+  --zen-webview-border-radius: max(
+    5px,
+    var(--var-nebula-window-radius, 16px) - var(--zen-element-separation)
+  ) !important;
+  --nebula-essentials-width: var(
+    --var-nebula-essentials-width,
+    60px
+  ) !important;
+  --nebula-workspace-grayscale: var(
+    --var-nebula-workspace-grayscale,
+    100%
+  ) !important;
+  --nebula-active-tab-glow-color: var(
+    --var-nebula-active-tab-glow-color,
+    #00c9ff
+  ) !important;
+  --nebula-folder-color: var(--var-nebula-folder-color, #4f8cff) !important;
+  --nebula-media-player-offset: var(
+    --var-nebula-media-player-offset,
+    0px
+  ) !important;
+
+  /* Tint */
+  --nebula-ui-tint: light-dark(
+    var(--var-nebula-ui-tint-light, rgb(255 255 255 / 20%)),
+    var(--var-nebula-ui-tint-dark, rgb(0 0 0 / 20%))
+  ) !important;
+  --nebula-website-tint: light-dark(
+    var(--var-nebula-website-tint-light, rgb(255 255 255 / 0%)),
+    var(--var-nebula-website-tint-dark, rgb(0 0 0 / 0%))
+  ) !important;
+
+  /* Tab colors and shadows */
+  --nebula-color-min: light-dark(
+    var(--var-nebula-tabs-minimum-light, rgb(255 255 255 / 10%)),
+    var(--var-nebula-tabs-minimum-dark, rgb(0 0 0 / 20%))
+  ) !important;
+  --nebula-color: light-dark(
+    var(--var-nebula-tabs-default-light, rgb(255 255 255 / 25%)),
+    var(--var-nebula-tabs-default-dark, rgb(0 0 0 / 35%))
+  ) !important;
+  --nebula-color-hover: light-dark(
+    var(--var-nebula-tabs-hover-light, rgb(255 255 255 / 35%)),
+    var(--var-nebula-tabs-hover-dark, rgb(0 0 0 / 45%))
+  ) !important;
+  --nebula-color-selected: light-dark(
+    var(--var-nebula-tabs-selected-light, rgb(255 255 255 / 45%)),
+    var(--var-nebula-tabs-selected-dark, rgb(0 0 0 / 55%))
+  ) !important;
+  --nebula-color-shadow: light-dark(
+    var(--var-nebula-color-shadow-light, rgb(255 255 255 / 5.5%)),
+    var(--var-nebula-color-shadow-dark, rgb(0 0 0 / 55%))
+  ) !important;
+}
+
+/* Glass intensity presets. Balanced uses the Blur strength and Color boost
+ * settings above. Light and Strong replace them, and also the glass tint
+ * unless Customize colors is on. The core script mirrors these values for
+ * the transparent-page filter. */
+@media (-moz-pref("nebula-glass-preset", 1)) {
+  :root {
+    --nebula-glass: blur(14px) saturate(120%) !important;
+  }
+
+  @media not (-moz-pref("nebula-show-color-settings")) {
+    :root {
+      --nebula-color-glass: light-dark(
+        rgb(255 255 255 / 55%),
+        rgb(0 0 0 / 50%)
+      ) !important;
+    }
+  }
+}
+
+@media (-moz-pref("nebula-glass-preset", 3)) {
+  :root {
+    --nebula-glass: blur(56px) saturate(170%) !important;
+  }
+
+  @media not (-moz-pref("nebula-show-color-settings")) {
+    :root {
+      --nebula-color-glass: light-dark(
+        rgb(255 255 255 / 30%),
+        rgb(0 0 0 / 30%)
+      ) !important;
+    }
+  }
+}
+
+/* Filters for glass over see-through pages or window: a solid floor alone, or the
+ * floor and the glass blur in one. The script supplies the second from the
+ * blur settings. Zen marks light or dark on the root only for workspaces with
+ * their own color theme; the default theme follows the window scheme.
+ * These URLs resolve from the stylesheet that uses them, in modules/. */
+:root {
+  --nebula-glass-floor: url("../filters/glass-floor.svg#dark");
+  --nebula-glass-underlay: var(
+    --nebula-glass-underlay-dark,
+    url("../filters/glass-underlay.svg#dark")
+  );
+}
+
+:root[zen-should-be-dark-mode="false"] {
+  --nebula-glass-floor: url("../filters/glass-floor.svg#light");
+  --nebula-glass-underlay: var(
+    --nebula-glass-underlay-light,
+    url("../filters/glass-underlay.svg#light")
+  );
+}
+
+@media (-moz-pref("zen.view.window.scheme", 1)) or ((-moz-pref("zen.view.window.scheme", 2)) and (not (-moz-system-dark-theme))) {
+  :root:not([zen-should-be-dark-mode], [privatebrowsingmode="temporary"]) {
+    --nebula-glass-floor: url("../filters/glass-floor.svg#light");
+    --nebula-glass-underlay: var(
+      --nebula-glass-underlay-light,
+      url("../filters/glass-underlay.svg#light")
+    );
+  }
+}
+
+/* Opaque glass when blur is unwanted or cannot work: the OS asks for reduced
+ * transparency (Windows turns it on with Energy Saver), or Zen detected
+ * software rendering, which cannot blur the page behind the chrome. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --nebula-glass: none !important;
+    --nebula-glass-floor: none !important;
+    --nebula-glass-underlay: none !important;
+    --nebula-color-glass: light-dark(
+      rgb(242 242 242),
+      rgb(28 28 28)
+    ) !important;
+  }
+}
+
+/* Route Firefox and Zen radius tokens through the Nebula scale so native
+ * widgets (menus, panels, toolbar buttons, folders, the media player) follow
+ * the UI corner radius setting. Elements that redefine a token locally are
+ * listed so the override lands where the value is read. */
+:root {
+  /* superellipse(1) is a circular corner, matching Nebula's round tabs, and
+   * it neutralises Zen's squircle multipliers on radius values. */
+  --zen-squircle-value: 1 !important;
+  --border-radius-xsmall: var(--nebula-radius-small) !important;
+  --border-radius-small: var(--nebula-radius-inner) !important;
+  --border-radius-medium: var(--nebula-border-radius) !important;
+  --border-radius-large: var(--nebula-radius-outer) !important;
+  --button-border-radius: var(--nebula-radius-inner) !important;
+  --tab-border-radius: var(--nebula-border-radius) !important;
+}
+
+:root,
+.toolbarbutton-1,
+.urlbar-page-action,
+.identity-box-button,
+#urlbar {
+  --toolbarbutton-border-radius: var(--nebula-radius-inner) !important;
+}
+
+:root,
+menupopup,
+panel {
+  --popup-border-radius: var(--nebula-border-radius) !important;
+  --panel-border-radius: var(--nebula-border-radius) !important;
+  --panel-menuitem-border-radius: var(--nebula-radius-inner) !important;
+  --menuitem-border-radius: var(--nebula-radius-inner) !important;
+}

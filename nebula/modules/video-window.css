@@ -1,0 +1,151 @@
+/* -------------------------- VIDEO WINDOW -------------------------- */
+
+/* Picture in picture, laid out like Arc's: close and minimize, back to tab,
+   skip around play, and a progress bar. Everything scales with the window,
+   whose smallest size is set in js/pip.uc.js. */
+@media (-moz-pref("nebula-pip-controls")) {
+  @-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
+    #controls {
+      --small: clamp(16px, 13vmin, 26px);
+      --big: clamp(24px, 28vmin, 60px);
+      --edge: min(4vmin, 12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      isolation: isolate;
+    }
+
+    /* Dims the whole video behind the controls. */
+    #controls-bottom-gradient {
+      inset: calc(-1 * var(--resize-margin)) !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      background: rgb(0 0 0 / var(--var-nebula-pip-dim, 55%)) !important;
+      z-index: -1;
+    }
+
+    #controls .control-button {
+      width: var(--small) !important;
+      height: var(--small) !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: 0 !important;
+      border-radius: var(--var-nebula-pip-button-radius, 28%) !important;
+      background-color: transparent !important;
+      background-size: 75% !important;
+      fill: white !important;
+
+      &:hover:enabled { background-color: rgb(255 255 255 / 20%) !important; }
+      &::after { display: none !important; } /* js/pip.uc.js uses normal tooltips */
+    }
+
+    /* These icons have more or less empty space around them than the others: draw
+       them all about as big, and center the subtitles bubble without its tail. */
+    #controls #playbackRate { background-size: 90% !important; }
+    #controls #closed-caption { background-position: 50% 65% !important; }
+    #controls #fullscreen {
+      background-image: url("chrome://browser/skin/zen-icons/fullscreen.svg") !important;
+      background-size: 85% !important;
+    }
+    body:fullscreen #controls #fullscreen {
+      background-image: url("chrome://browser/skin/zen-icons/fullscreen-exit.svg") !important;
+    }
+
+    #close, #minimize, #unpip { top: var(--edge) !important; }
+    #close { left: var(--edge) !important; }
+    #minimize {
+      left: calc(var(--edge) * 2 + var(--small)) !important;
+      background-image: url("chrome://browser/skin/zen-icons/unpin.svg") !important;
+    }
+    #unpip { right: var(--edge) !important; }
+
+    .center-controls {
+      position: absolute;
+      inset: 0;
+      margin: auto !important;
+      width: max-content;
+      height: max-content;
+      display: flex !important;
+      align-items: center;
+      gap: 7vmin !important;
+
+      & #playpause {
+        width: var(--big) !important;
+        height: var(--big) !important;
+      }
+
+      & :is(#seekBackward, #seekForward) {
+        width: calc(var(--big) * 0.75) !important;
+        height: calc(var(--big) * 0.75) !important;
+        background-image: url("chrome://browser/skin/zen-icons/reload.svg") !important;
+        background-size: 90% !important;
+
+        &:not([hidden]) { display: block !important; }
+        &::before {
+          content: var(--nebula-pip-skip, "15");
+          display: block;
+          color: white;
+          font: 700 calc(var(--big) * 0.21) system-ui;
+          translate: 0 0.35em; /* the ring's center is below its arrow */
+        }
+      }
+
+      & #seekBackward,
+      & #seekBackward::before { scale: -1 1; }
+    }
+
+    /* One row: progress bar, time, then the sound and other buttons. */
+    #controls-bottom {
+      position: static !important;
+      display: flex;
+      align-items: center;
+      gap: var(--edge);
+      box-sizing: border-box;
+      padding: 0 var(--edge) calc(var(--edge) / 3);
+    }
+
+    .controls-bottom-upper {
+      flex: 1;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+    }
+
+    .scrubber-no-drag {
+      display: grid !important;
+      margin: 0 !important;
+    }
+
+    #scrubber {
+      margin: 0 !important;
+    }
+
+    #scrubber::-moz-range-thumb {
+      background-color: white !important;
+    }
+
+    .controls-bottom-lower,
+    .end-controls {
+      display: flex !important;
+      align-items: center;
+      gap: var(--edge) !important;
+      margin: 0 !important;
+    }
+
+    #timestamp {
+      width: auto !important;
+      font-size: 12px !important;
+      white-space: nowrap;
+    }
+  }
+}
+
+@media (-moz-pref("nebula-pip-square-corners")) {
+  @-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
+    html,
+    .player-holder {
+      border-radius: 0 !important;
+    }
+  }
+}
