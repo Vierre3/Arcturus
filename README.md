@@ -18,12 +18,12 @@
 1. Install [Sine](https://github.com/CosmoCreeper/Sine).
 2. If you have Nebula Nova, remove it: this mod already contains it. Your Nebula settings are kept.
 3. In `about:config`, set `sine.allow-unsafe-js` to `true`. Sine needs this to run the scripts of mods that are not in its store.
-4. In Zen, open **Settings → Cosine Mods** and install from `https://github.com/Vierre3/Arcturus`.
+4. In Zen, open **Settings → Sine Mods** (Cosine Mods in the Cosine version) and install from `https://github.com/Vierre3/Arcturus`.
 5. Restart Zen.
 
 ## Settings
 
-Open **Settings → Cosine Mods → Arcturus → ⚙**. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
+Open **Settings → Sine Mods → Arcturus → ⚙**. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
 
 The sidebar's window background needs compact mode with the sidebar on the left. Elsewhere, Nebula's glass is used.
 
