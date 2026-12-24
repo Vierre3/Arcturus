@@ -1401,6 +1401,7 @@
       this.mutationObserver = null;
       this.cardHeights = new Map();
       this.toolbarHeight = 0;
+      this.overflow = 0;
       this._frame = 0;
       this._schedule = () => {
         if (!this._frame && this.toolbar)
@@ -1435,6 +1436,13 @@
         attributes: true,
         attributeFilter: ["hidden"],
       });
+      // When the player opening makes the tab list overflow, Zen would scroll it
+      // to the selected tab, and the tabs would shift for as long as it is open.
+      const tabs = gBrowser.tabContainer;
+      tabs._handleTabSelect = (instant) => {
+        if (instant && this.overflow > 0) return;
+        Object.getPrototypeOf(tabs)._handleTabSelect.call(tabs, instant);
+      };
       // Stacked cards fold back without changing size.
       this.toolbar.addEventListener("mouseleave", this._schedule);
       this._observeCards();
@@ -1486,8 +1494,8 @@
     }
 
     /** How far the player reaches above its box: hovering opens the card and
-     * fans out the ones stacked behind it. The scroll-to-tab button moves up
-     * by as much. */
+     * fans out the ones stacked behind it. The tab list ends that much
+     * higher. */
     _syncOverflow() {
       const toolbar = this.toolbar;
       let height = 0;
@@ -1499,6 +1507,7 @@
           : Math.max(0, ...heights);
         height = Math.max(0, Math.round(height - this.toolbarHeight));
       }
+      this.overflow = height;
       document.documentElement.style.setProperty(
         "--nebula-media-player-overflow",
         `${height}px`,
@@ -1544,6 +1553,7 @@
       document.documentElement.style.removeProperty(
         "--nebula-media-player-overflow",
       );
+      if (this.toolbar) delete gBrowser.tabContainer._handleTabSelect;
       this.cardHeights.clear();
       this.toolbar = null;
     }

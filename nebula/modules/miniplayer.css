@@ -54,6 +54,19 @@
   margin-bottom: var(--nebula-media-player-offset) !important;
 }
 
+/* Hovering opens the player over the tabs. End the tab list where the player
+   starts: tabs do not stick out beside it, and Zen offers to scroll to the
+   selected tab when the player covers it. */
+zen-workspace {
+  height: calc(100% - var(--nebula-media-player-overflow, 0px)) !important;
+
+  @media not (prefers-reduced-motion: reduce) {
+    transition:
+      padding-top 0.1s,
+      height 0.2s ease-out !important;
+  }
+}
+
 /* Pinned extensions (Nebula's own, or SuperPins') fix the tab list at the
    sidebar's height minus 27px, so the player overflowed onto the workspace
    indicator. Leave room for the player, its offset, and the extensions row.

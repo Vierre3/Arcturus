@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.3 (2026-12-24)
+
+- When the media player opens over the tabs, the tab list ends where the player starts: tabs no longer stick out beside it, and the button that scrolls to the selected tab appears when the player covers that tab.
+
 ## Arcturus 1.0.2 (2026-12-24)
 
 - The picture-in-picture button on videos matches the video window's buttons and sits in the same spot on every player, halfway up the right side. Its position can be changed under Video window, or set back to Zen's own.
