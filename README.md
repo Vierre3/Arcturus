@@ -9,7 +9,7 @@
 - **Sidebar and Library** that show the window's own background, like the border around the page, so the page behind never changes their color.
 - **Tab switcher** with see-through previews, centered on the window, opened with Ctrl+Tab, Option+Tab or both. The number of tabs and their size are up to you.
 - **Video window** (picture in picture) laid out like Arc's, that opens in a corner and moves between corners with a two-finger swipe.
-- **Unused tabs** closed or unloaded after a time you choose. Off until you turn it on.
+- **Unused tabs** closed after 24 hours, or unloaded, or after another time you choose. Essentials, pinned tabs, and tabs in folders or containers are kept. You can turn it off under **Unused tabs**.
 - **Address** edited in place when you click it in the sidebar.
 - **Essentials** with a border in the icon's colors, and icons of even size that stay steady while pages load.
 

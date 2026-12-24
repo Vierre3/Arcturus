@@ -1327,7 +1327,7 @@
     "type": "checkbox",
     "property": "nebula-sweep-enabled",
     "label": "Clean up tabs that have not been used for a while",
-    "defaultValue": false,
+    "defaultValue": true,
     "margin": "12px 0"
   },
   {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.4 (2026-12-24)
+
+- Cleaning up unused tabs is on by default: tabs not used for 24 hours are closed. Turn it off or change it under Unused tabs.
+
 ## Arcturus 1.0.3 (2026-12-24)
 
 - When the media player opens over the tabs, the tab list ends where the player starts: tabs no longer stick out beside it, and the button that scrolls to the selected tab appears when the player covers that tab.
