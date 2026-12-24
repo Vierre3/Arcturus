@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.0.5 (2026-12-24)
+
+- A settings tab left on Sine Mods opens there again after a restart or a reload, instead of on the first page.
+- The picture-in-picture icon in the media player is level with the close icon and as high.
+
 ## Arcturus 1.0.4 (2026-12-24)
 
 - Cleaning up unused tabs is on by default: tabs not used for 24 hours are closed. Turn it off or change it under Unused tabs.

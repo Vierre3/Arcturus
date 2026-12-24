@@ -2501,9 +2501,24 @@
       if (!page || !NebulaSettingsPageModule.PAGE.test(doc.documentURI)) return;
       this._pages.add(page);
       page.addEventListener("click", this._onClick, true);
+      if (doc.documentURI.endsWith("#sineMods")) this._reopenSineMods(page);
       page.addEventListener("unload", () => this._pages.delete(page), {
         once: true,
       });
+    }
+
+    /**
+     * Settings opened at Sine's mods, as after a restart, look for that page
+     * before Sine has added it, and show the first page instead. Go there once
+     * it exists.
+     */
+    _reopenSineMods(page) {
+      const observer = new page.MutationObserver(() => {
+        if (!page.document.getElementById("sineInstalledGroup")) return;
+        observer.disconnect();
+        page.gotoPref("paneSineMods", "Initial");
+      });
+      observer.observe(page.document, { childList: true, subtree: true });
     }
 
     _onClick(event) {

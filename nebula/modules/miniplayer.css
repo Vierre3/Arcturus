@@ -225,9 +225,11 @@ zen-workspace {
   }
 }
 
-/* Zen looks for this icon in a folder that no longer has it. */
+/* Zen looks for this icon in a folder that no longer has it. The drawing is 13
+   of 16 units high and centered on 8, 8.5: frame it around that point, so it is
+   as high as the close icon (10 of 16) and level with it. */
 .zen-media-pip-button {
-  list-style-image: url("resource://content-accessible/media/picture-in-picture-open.svg") !important;
+  list-style-image: url("resource://content-accessible/media/picture-in-picture-open.svg#svgView(viewBox(-2.4,-1.9,20.8,20.8))") !important;
 }
 
 /* ------------------ Hover Animation for Info ------------------ */
