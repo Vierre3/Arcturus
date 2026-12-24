@@ -141,7 +141,7 @@
 
   @media not (-moz-pref("nebula-pip-controls")) {
     :is(.sineItemPreferenceDialogContent, #nebula-settings)
-      :is(#nebula-pip-skip, #var-nebula-pip-dim, #var-nebula-pip-button-radius, #nebula-pip-min-size) {
+      :is(#nebula-pip-skip, #var-nebula-pip-dim, #nebula-pip-min-size) {
       display: none !important;
     }
   }

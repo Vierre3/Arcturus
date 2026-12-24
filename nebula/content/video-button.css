@@ -1,0 +1,54 @@
+/* --------------- PICTURE-IN-PICTURE BUTTON ON VIDEOS --------------- */
+
+/* Firefox puts it at 70% of the video's height, or where its list of sites
+   says. Here it has one spot on every player: halfway up a side by default,
+   since players keep their own buttons at the top, bottom and center.
+   js/nebula.uc.js registers this sheet for every page, unless Zen's own button
+   is chosen, and sets the --nebula-pip-button and --var-nebula variables. */
+.controlsOverlay > #pictureInPictureToggle.pip-wrapper {
+  /* Both follow the video's width. */
+  --size: clamp(28px, 5%, 40px);
+  --edge: clamp(8px, 2%, 16px);
+
+  box-sizing: border-box !important;
+  inset: var(--nebula-pip-button-inset, 0 0 0 auto) !important;
+  translate: none !important;
+  width: var(--size) !important;
+  height: auto !important;
+  aspect-ratio: 1 !important;
+  margin: var(--nebula-pip-button-top, auto) var(--edge) auto !important;
+  border-radius: var(--var-nebula-pip-button-radius, 28%) !important;
+  background: rgb(0 0 0 / 35%) !important;
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  color: white !important;
+  transition:
+    opacity 0.2s,
+    background-color 0.1s !important;
+
+  &.hovering {
+    background-color: rgb(0 0 0 / 55%) !important;
+  }
+
+  /* The button itself has the background; this is only its click area. */
+  > .pip-small {
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    border: none !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  /* The large label shown until the button is first used. */
+  > .pip-expanded {
+    display: none !important;
+  }
+
+  > .pip-icon {
+    display: block !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    background-size: 55% !important;
+  }
+}

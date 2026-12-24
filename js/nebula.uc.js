@@ -226,7 +226,14 @@
       await this.ensureRuntimePrefs();
       if (this._destroyed) return;
       this.syncConfigVariables();
-      this.registerPdfViewerSheet();
+      this.registerPageSheet("better-pdf.css");
+      Nebula.watch(["nebula-pip-button-position"], () => {
+        this.syncConfigVariables();
+        this.registerPageSheet(
+          "video-button.css",
+          Nebula.getPref("nebula-pip-button-position") !== 0,
+        );
+      });
 
       // Compact mode is a root attribute. Observe only that attribute instead
       // of querying the whole browser for every DOM mutation.
@@ -446,6 +453,11 @@
         const customFont = this._configPrefs.find(
           (entry) => entry.property === "nebula-ui-font-custom",
         );
+        const radius = this._configPrefs.find(
+          (entry) => entry.property === "var-nebula-pip-button-radius",
+        );
+        // 1 right side, 2 left side, 3 top right, 4 top left, 0 Zen's own
+        const position = Nebula.getPref("nebula-pip-button-position");
         const sheets = Cc[
           "@mozilla.org/content/style-sheet-service;1"
         ].getService(Ci.nsIStyleSheetService);
@@ -463,6 +475,11 @@
           }
           html[mozdisallowselectionprint] {
             --nebula-ui-font-custom: ${customFont ? this.configCssValue(customFont) : "system-ui"} !important;
+          }
+          .controlsOverlay > #pictureInPictureToggle {
+            --var-nebula-pip-button-radius: ${radius ? this.configCssValue(radius) : "28%"};
+            --nebula-pip-button-inset: ${position === 2 || position === 4 ? "0 auto 0 0" : "0 0 0 auto"};
+            --nebula-pip-button-top: ${position >= 3 ? "var(--edge)" : "auto"};
           }`;
         const uri = services.io.newURI(
           `data:text/css;charset=utf-8,${encodeURIComponent(css)}`,
@@ -540,12 +557,12 @@
     }
 
     /**
-     * pdf.js runs in a web content process, where Firefox refuses Sine's
-     * userContent actor (it lacks safeForUntrustedWebProcess), so the PDF
-     * styles are registered globally instead. The sheet is shared by every
-     * window, so a closing window leaves it in place.
+     * Web pages, pdf.js included, run in content processes, where Firefox
+     * refuses Sine's userContent actor (it lacks safeForUntrustedWebProcess),
+     * so their styles are registered globally instead. The sheets are shared
+     * by every window, so a closing window leaves them in place.
      */
-    registerPdfViewerSheet() {
+    registerPageSheet(file, enabled = true) {
       try {
         const services = this._services();
         const chromeDir = services.dirsvc.get("UChrm", Ci.nsIFile).path;
@@ -557,18 +574,18 @@
               "arcturus",
               "nebula",
               "content",
-              "better-pdf.css",
+              file,
             ),
           ),
         );
         const sheets = Cc[
           "@mozilla.org/content/style-sheet-service;1"
         ].getService(Ci.nsIStyleSheetService);
-        if (!sheets.sheetRegistered(uri, sheets.USER_SHEET)) {
-          sheets.loadAndRegisterSheet(uri, sheets.USER_SHEET);
-        }
+        if (sheets.sheetRegistered(uri, sheets.USER_SHEET) === enabled) return;
+        if (enabled) sheets.loadAndRegisterSheet(uri, sheets.USER_SHEET);
+        else sheets.unregisterSheet(uri, sheets.USER_SHEET);
       } catch (err) {
-        Nebula.logger.warn(`[PDF] Could not register viewer styles: ${err}`);
+        Nebula.logger.warn(`Could not register ${file}: ${err}`);
       }
     }
 

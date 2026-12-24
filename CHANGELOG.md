@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.2 (2026-12-24)
+
+- The picture-in-picture button on videos matches the video window's buttons and sits in the same spot on every player, halfway up the right side. Its position can be changed under Video window, or set back to Zen's own.
+
 ## Arcturus 1.0.1 (2026-12-24)
 
 - The media player's picture-in-picture button shows its icon again.

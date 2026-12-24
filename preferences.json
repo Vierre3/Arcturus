@@ -1227,12 +1227,47 @@
   {
     "type": "string",
     "property": "var-nebula-pip-button-radius",
-    "label": "Roundness of the buttons' hover",
+    "label": "Roundness of the buttons",
     "defaultValue": "28%",
     "placeholder": "e.g. 28%",
     "min": 0,
     "max": 50,
     "unit": "%",
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "▶️ Button on videos"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-pip-button-position",
+    "label": "Position",
+    "value": "number",
+    "placeholder": false,
+    "defaultValue": 1,
+    "options": [
+      {
+        "value": 1,
+        "label": "Right side"
+      },
+      {
+        "value": 2,
+        "label": "Left side"
+      },
+      {
+        "value": 3,
+        "label": "Top right"
+      },
+      {
+        "value": 4,
+        "label": "Top left"
+      },
+      {
+        "value": 0,
+        "label": "Zen's own"
+      }
+    ],
     "margin": "12px 0"
   },
   {
