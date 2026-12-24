@@ -1,5 +1,11 @@
 # Changelog
 
+## Arcturus 1.0.1 (2026-12-24)
+
+- The media player's picture-in-picture button shows its icon again.
+- The button that scrolls to the selected tab stays above the media player when the player opens, instead of being hidden behind it.
+- The sidebar no longer jumps when the pointer leaves the media player.
+
 ## Arcturus 1.0.0 (2026-12-24)
 
 Based on Nebula Nova 4.3.0 by ItsTatsuya, modified under the GPL-3.0:

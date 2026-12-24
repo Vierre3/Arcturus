@@ -194,6 +194,7 @@
     .zen-media-playpause-button,
     .zen-media-nexttrack-button,
     .zen-media-previoustrack-button,
+    .zen-media-pip-button,
     .zen-media-close-button
   ) {
   border-radius: var(--nebula-radius-inner) !important;
@@ -209,6 +210,11 @@
     opacity: 0.8;
     transform: scale(1.11);
   }
+}
+
+/* Zen looks for this icon in a folder that no longer has it. */
+.zen-media-pip-button {
+  list-style-image: url("resource://content-accessible/media/picture-in-picture-open.svg") !important;
 }
 
 /* ------------------ Hover Animation for Info ------------------ */

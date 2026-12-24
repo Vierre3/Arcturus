@@ -701,4 +701,15 @@ tab-group[split-view-group]:has(.tabbrowser-tab[visuallyselected])
 zen-workspace .zen-workspace-scroll-to-tab {
   background: var(--nebula-color-selected) !important;
   backdrop-filter: var(--nebula-glass) !important;
+
+  /* Stay above the media player while hovering opens it over the tabs. */
+  &[direction="down"] {
+    bottom: calc(
+      var(--zen-scroll-to-tab-bottom, 0px) + 8px +
+        var(--nebula-media-player-overflow, 0px)
+    ) !important;
+    transition:
+      scale 0.15s ease-in-out,
+      bottom 0.2s ease-out !important;
+  }
 }

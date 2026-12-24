@@ -1418,7 +1418,7 @@
         attributes: true,
         attributeFilter: ["hidden"],
       });
-      // The card shrinks back after a hover; measure once it has.
+      // Stacked cards fold back without changing size.
       this.toolbar.addEventListener("mouseleave", this._schedule);
       this._observeCards();
     }
@@ -1443,24 +1443,49 @@
     _sync() {
       this._frame = 0;
       const toolbar = this.toolbar;
-      if (!toolbar || toolbar.hidden) return;
+      if (!toolbar) return;
+      this._syncOverflow();
+      if (toolbar.hidden) return;
       this._syncSpace();
-      // Hovering expands the card; the box must keep its collapsed height.
-      if (toolbar.matches(":hover")) return;
       const front =
         window.gZenMediaController?.frontCard?.element ??
         toolbar.querySelector(
           ".zen-media-card:not([hidden], [stacked-behind], [zen-removing])",
         );
       if (!front || front.hidden || front.hasAttribute("zen-removing")) return;
-      const height = this.cardHeights.get(front);
+      // The box keeps its collapsed height, so leave out the rows that hovering
+      // reveals, also while they are still closing.
+      let height = front.offsetHeight;
+      for (const row of front.querySelectorAll(".show-on-hover"))
+        height -= row.offsetHeight;
       // A collapsed sidebar can lay the card out at 0px; keep the last value.
       if (!(height > 0)) return;
       const current = parseFloat(
         toolbar.style.getPropertyValue("--zen-media-collapsed-height"),
       );
-      if (Math.abs(current - height) < 0.5) return;
+      // Whole pixels can be one off while the rows move.
+      if (Math.abs(current - height) <= 1) return;
       toolbar.style.setProperty("--zen-media-collapsed-height", `${height}px`);
+    }
+
+    /** How far the player reaches above its box: hovering opens the card and
+     * fans out the ones stacked behind it. The scroll-to-tab button moves up
+     * by as much. */
+    _syncOverflow() {
+      const toolbar = this.toolbar;
+      let height = 0;
+      if (!toolbar.hidden) {
+        const heights = [...this.cardHeights.values()].filter((h) => h > 0);
+        const gap = parseFloat(window.getComputedStyle(toolbar).rowGap) || 0;
+        height = toolbar.matches(":hover")
+          ? heights.reduce((sum, h) => sum + h + gap, -gap)
+          : Math.max(0, ...heights);
+        height = Math.max(0, Math.round(height - this.toolbarHeight));
+      }
+      document.documentElement.style.setProperty(
+        "--nebula-media-player-overflow",
+        `${height}px`,
+      );
     }
 
     /** Room the player takes in the sidebar, for layouts that fix the tab
@@ -1498,6 +1523,9 @@
       this.toolbar?.removeEventListener("mouseleave", this._schedule);
       document.documentElement.style.removeProperty(
         "--nebula-media-player-space",
+      );
+      document.documentElement.style.removeProperty(
+        "--nebula-media-player-overflow",
       );
       this.cardHeights.clear();
       this.toolbar = null;
