@@ -245,6 +245,7 @@ menupopup > .nebula-menu-anim {
 
 /* Transparent pages leave plain glass see-through; see sidebar.css. */
 @media (-moz-pref("browser.tabs.allow_transparent_browser")) {
+  #statuspanel-label,
   .zen-glance-sidebar-container toolbarbutton {
     backdrop-filter: var(--nebula-glass-underlay) !important;
   }
