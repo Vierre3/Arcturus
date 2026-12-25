@@ -204,10 +204,16 @@ browser[transparent="true"] {
   --zen-panel-translucent-background: var(--nebula-color-glass) !important;
 }
 
-/* The bookmark panel's Spaces field and list look like its other fields. */
+/* Fields in a panel are as round as the buttons beside them, and the
+ * bookmark panel's Spaces field and list look like its other fields. */
+panel input:not([type="checkbox"]),
 #editBMPanel_workspaceSummary,
 #editBMPanel_workspaceList {
   border-radius: var(--nebula-radius-inner) !important;
+}
+
+#editBMPanel_workspaceSummary,
+#editBMPanel_workspaceList {
   background-color: var(--input-background-color) !important;
 }
 

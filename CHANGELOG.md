@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.17 (2026-12-25)
+
+- Text fields in panels have the same corners as the buttons beside them.
+
 ## Arcturus 1.0.16 (2026-12-25)
 
 - The Spaces field and list of the bookmark panel look like its other fields.
