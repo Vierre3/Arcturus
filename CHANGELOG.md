@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.1.1 (2026-12-25)
+
+- With gray Essentials icons on, the open Essential gets its color back.
+
 ## Arcturus 1.1.0 (2026-12-25)
 
 - The styles and scripts are about 1,300 lines shorter, with the same look and the same settings.
