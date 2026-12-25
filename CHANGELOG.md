@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.12 (2026-12-25)
+
+- Zen's update card in the sidebar has the same background as the open address bar.
+
 ## Arcturus 1.0.11 (2026-12-25)
 
 - Notices ("New background tab opened!") are glass instead of a solid block of the workspace color.
