@@ -144,10 +144,26 @@ browser[transparent="true"] {
   padding: 4px 12px !important;
   font-size: 12.5px !important;
   border: none !important;
+  outline: none !important;
+}
+
+/* ------------------- FLOATING GLASS ------------------- */
+
+/* Link addresses and notices ("Link copied"). */
+#statuspanel-label,
+#zen-toast-container .zen-toast {
   background: var(--nebula-color-glass) !important;
   backdrop-filter: var(--nebula-glass) !important;
-  outline: none !important;
   box-shadow: var(--nebula-glass-shadow) !important;
+}
+
+#zen-toast-container .zen-toast {
+  color: light-dark(rgb(30 30 30), rgb(235 235 235)) !important;
+  border-radius: var(--nebula-border-radius) !important;
+
+  & toolbarbutton {
+    color: inherit !important;
+  }
 }
 
 /* ------------------- POPUP GLASS ------------------- */
@@ -246,6 +262,7 @@ menupopup > .nebula-menu-anim {
 /* Transparent pages leave plain glass see-through; see sidebar.css. */
 @media (-moz-pref("browser.tabs.allow_transparent_browser")) {
   #statuspanel-label,
+  #zen-toast-container .zen-toast,
   .zen-glance-sidebar-container toolbarbutton {
     backdrop-filter: var(--nebula-glass-underlay) !important;
   }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.11 (2026-12-25)
+
+- Notices ("New background tab opened!") are glass instead of a solid block of the workspace color.
+
 ## Arcturus 1.0.10 (2026-12-25)
 
 - The link address at the bottom of the page blurs what is behind it when transparent pages are on, like the other glass parts.
