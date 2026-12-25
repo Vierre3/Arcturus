@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.7 (2026-12-25)
+
+- The find bar stays inside its own page: in split view it no longer covers the sidebar and the other tab.
+
 ## Arcturus 1.0.6 (2026-12-24)
 
 - Settings left on Sine Mods no longer show the first page for an instant after a restart or a reload.

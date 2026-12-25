@@ -363,12 +363,13 @@ html[nebula-single-toolbar][nebula-compact-mode] #titlebar {
 }
 
 findbar {
-  position: fixed !important;
-  top: 30px !important;
-  right: 30px !important;
+  /* Inside its own page, so it never reaches the sidebar or a split tab. */
+  position: absolute !important;
+  grid-area: 1 / 1 / -1 / -1 !important;
+  inset: 30px 30px auto !important;
   height: 42px !important;
   z-index: 1000 !important;
-  min-width: 90% !important;
+  min-width: 0 !important;
   display: flex !important;
   border: none !important;
   align-items: center !important;
@@ -407,7 +408,7 @@ findbar[hidden] {
 
 .findbar-textbox {
   flex-grow: 1 !important;
-  min-width: 230px !important;
+  min-width: 100px !important;
   background: transparent !important;
   color: inherit !important;
   border: none !important;
