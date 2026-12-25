@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.9 (2026-12-25)
+
+- The Library's icons are drawn in the color of their label instead of disappearing on a sidebar of the workspace color. The selected one keeps that color inside.
+
 ## Arcturus 1.0.8 (2026-12-25)
 
 - The search icon in the address bar's results is no longer black on dark, and the small star marks are readable.

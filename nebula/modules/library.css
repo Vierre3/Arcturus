@@ -56,6 +56,18 @@ zen-library {
   right: var(--nebula-library-gap) !important;
 }
 
+/* Zen draws the section icons in the accent color, which disappears on a
+   sidebar of that same color. Their outline takes the color of their label;
+   the selected one keeps Zen's accent inside. */
+.zen-library-tab-icon-image {
+  --zen-library-tab-icon-stroke: currentColor !important;
+  --zen-library-tab-icon-fill: color-mix(
+    in srgb,
+    var(--zen-accent-button-color),
+    light-dark(white, black) 60%
+  ) !important;
+}
+
 /* Zen backs each space's card with a solid color, which sat on the glass as a
    black slab. The card's own tint is enough there. */
 :root #zen-library-content .zen-library-space > .zen-library-space-background {

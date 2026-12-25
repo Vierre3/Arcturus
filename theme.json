@@ -4,9 +4,9 @@
   "author": "Vierre3",
   "name": "Arcturus",
   "description": "Nebula Nova made to feel like Arc: see-through tab previews, corner video window, tab clean-up, and one settings page for all of it.",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "createdAt": "2026-12-24",
-  "updatedAt": "2026-12-25T21:00:40Z",
+  "updatedAt": "2026-12-25T21:01:40Z",
   "readme": "https://raw.githubusercontent.com/Vierre3/Arcturus/main/README.md",
   "style": {
     "chrome": "userChrome.css",
