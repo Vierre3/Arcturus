@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.16 (2026-12-25)
+
+- The Spaces field and list of the bookmark panel look like its other fields.
+
 ## Arcturus 1.0.15 (2026-12-25)
 
 - The glossy buttons in the site panel and in notices are flat like the rest.

@@ -204,6 +204,13 @@ browser[transparent="true"] {
   --zen-panel-translucent-background: var(--nebula-color-glass) !important;
 }
 
+/* The bookmark panel's Spaces field and list look like its other fields. */
+#editBMPanel_workspaceSummary,
+#editBMPanel_workspaceList {
+  border-radius: var(--nebula-radius-inner) !important;
+  background-color: var(--input-background-color) !important;
+}
+
 /* Windows draws the acrylic blur, shadow, and 8px corners; tint and outline
    it like the downloads preview. See NebulaPopupBlurModule. */
 @media (-moz-windows-mica-popups) {
