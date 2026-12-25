@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.1.3 (2026-12-26)
+
+- Workspace colors: the custom color row is tidy again. The color fills its rounded box, the number no longer touches its arrows, and everything has the same height.
+
 ## Arcturus 1.1.2 (2026-12-25)
 
 - The auto-update icon on the Sine Mods page is centered in its button.

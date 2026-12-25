@@ -28,6 +28,50 @@ browser[transparent="true"] {
   --zen-main-browser-background: transparent !important;
 }
 
+/* ---------------------- WORKSPACE COLORS: CUSTOM COLOR ---------------------- */
+
+/* Zen leaves this row uneven: a square color in a rounded box, the number
+ * against its arrows, and boxes of different heights. */
+#zen-theme-picker-color > hbox {
+  align-items: stretch;
+  gap: 8px;
+
+  > * {
+    box-sizing: border-box !important;
+    height: 34px !important;
+    margin: 0 !important;
+  }
+}
+
+#PanelUI-zen-gradient-generator-custom-input {
+  padding: 0 !important;
+
+  &::-moz-color-swatch {
+    border: none;
+    border-radius: inherit;
+  }
+}
+
+#PanelUI-zen-gradient-generator-custom-opacity {
+  flex-shrink: 0 !important;
+  max-width: 64px !important;
+  text-align: start !important;
+
+  &::-moz-number-spin-up,
+  &::-moz-number-spin-down {
+    appearance: none;
+    width: 14px;
+    height: 10px;
+    background: url("chrome://global/skin/icons/arrow-up-12.svg") center / 10px no-repeat;
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+
+  &::-moz-number-spin-down {
+    background-image: url("chrome://global/skin/icons/arrow-down-12.svg");
+  }
+}
+
 /* ---------------------- TABS: NO SHADOW ---------------------- */
 
 @media (-moz-pref("nebula-tabs-no-shadow")) or (-moz-pref("nebula-nogaps-mod")) {
