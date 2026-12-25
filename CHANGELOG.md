@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.8 (2026-12-25)
+
+- The search icon in the address bar's results is no longer black on dark, and the small star marks are readable.
+
 ## Arcturus 1.0.7 (2026-12-25)
 
 - The find bar stays inside its own page: in split view it no longer covers the sidebar and the other tab.

@@ -96,11 +96,9 @@
   background: none !important;
 }
 
-/* Invert search icon for dark mode */
-@media (prefers-color-scheme: dark) {
-  .urlbarView-favicon[src="chrome://global/skin/icons/search-glass.svg"] {
-    filter: invert(1);
-  }
+/* The star and other small marks follow the row's text, not the toolbar. */
+.urlbarView-type-icon {
+  fill: currentColor !important;
 }
 
 /* ------------------ Misc Styling ------------------ */
