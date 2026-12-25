@@ -197,6 +197,14 @@ browser[transparent="true"] {
   }
 }
 
+/* The buttons on a split tab sit in a window of their own, with nothing to
+ * blur, so they are solid like the suggestions below. */
+.zen-split-view-actions {
+  background: light-dark(#fafafa, #242424) !important;
+  color: light-dark(#1a1a1a, #f0f0f0) !important;
+  border-radius: var(--nebula-border-radius) !important;
+}
+
 /* ------------------- POPUP GLASS ------------------- */
 
 /* macOS blurs what is behind a panel; Zen's near-black tint hid it. */

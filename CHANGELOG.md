@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.18 (2026-12-25)
+
+- The buttons on a split tab are plain, with Nebula's corners, instead of a pill in the workspace color.
+
 ## Arcturus 1.0.17 (2026-12-25)
 
 - Text fields in panels have the same corners as the buttons beside them.
