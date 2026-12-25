@@ -8,6 +8,7 @@
   "createdAt": "2026-12-24",
   "updatedAt": "2026-12-25T23:42:05Z",
   "readme": "https://raw.githubusercontent.com/Vierre3/Arcturus/main/README.md",
+  "image": "https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/arcturus.png",
   "style": {
     "chrome": "userChrome.css",
     "content": "userContent.css"
