@@ -166,6 +166,26 @@ browser[transparent="true"] {
   }
 }
 
+/* Questions ("Leave this page?") use the open address bar's glass. Their text
+ * is a document of its own, which picks light or dark by itself. */
+:is(.content-prompt-dialog, #window-modal-dialog) .dialogBox {
+  background: none !important;
+  backdrop-filter: var(--nebula-glass) !important;
+  border-radius: var(--nebula-radius-panel) !important;
+}
+
+#commonDialogWindow[subdialog] {
+  background: light-dark(
+    var(--var-nebula-urlbar-light, rgb(255 255 255 / 70%)),
+    var(--var-nebula-urlbar-dark, rgb(70 70 70 / 85%))
+  ) !important;
+
+  /* The site's icon has a solid square of the old color behind it. */
+  & .titleIcon {
+    background-color: transparent !important;
+  }
+}
+
 /* ------------------- POPUP GLASS ------------------- */
 
 /* Windows draws the acrylic blur, shadow, and 8px corners; tint and outline
@@ -263,6 +283,7 @@ menupopup > .nebula-menu-anim {
 @media (-moz-pref("browser.tabs.allow_transparent_browser")) {
   #statuspanel-label,
   #zen-toast-container .zen-toast,
+  :is(.content-prompt-dialog, #window-modal-dialog) .dialogBox,
   .zen-glance-sidebar-container toolbarbutton {
     backdrop-filter: var(--nebula-glass-underlay) !important;
   }

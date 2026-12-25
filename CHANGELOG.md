@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.13 (2026-12-25)
+
+- Questions ("Leave this page?") have the address bar's glass and the corners of floating panels instead of a near-black box.
+
 ## Arcturus 1.0.12 (2026-12-25)
 
 - Zen's update card in the sidebar has the same background as the open address bar.
