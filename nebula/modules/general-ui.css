@@ -166,6 +166,17 @@ browser[transparent="true"] {
   }
 }
 
+/* Zen's glossy buttons (notices, site panel, calls) are flat like the rest. */
+.zen-raised-button::before {
+  border: none !important;
+  border-radius: var(--nebula-radius-inner) !important;
+  box-shadow: none !important;
+}
+
+.zen-raised-button:not(.active)::before {
+  background: color-mix(in srgb, currentcolor 10%, transparent) !important;
+}
+
 /* Questions ("Leave this page?") use the open address bar's glass. Their text
  * is a document of its own, which picks light or dark by itself. */
 :is(.content-prompt-dialog, #window-modal-dialog) .dialogBox {
