@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.1.2 (2026-12-25)
+
+- The auto-update icon on the Sine Mods page is centered in its button.
+
 ## Arcturus 1.1.1 (2026-12-25)
 
 - With gray Essentials icons on, the open Essential gets its color back.
