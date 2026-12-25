@@ -11,7 +11,7 @@
   /* Fixes the transparent dialogs. */
   .dialogFrame {
     background: var(--zen-dialog-background);
-    border-radius: 8px;
+    border-radius: var(--nebula-border-radius, 13px);
   }
 }
 
@@ -37,7 +37,7 @@
       rgb(255 255 255 / 25%),
       rgb(0 0 0 / 35%)
     ) !important;
-    border-radius: 13px !important;
+    border-radius: var(--nebula-border-radius, 13px) !important;
     border: none !important;
   }
 

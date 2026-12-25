@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.19 (2026-12-25)
+
+- Tables and dialogs on the settings and other built-in pages follow the corner radius setting.
+
 ## Arcturus 1.0.18 (2026-12-25)
 
 - The buttons on a split tab are plain, with Nebula's corners, instead of a pill in the workspace color.
