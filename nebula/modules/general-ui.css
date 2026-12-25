@@ -188,6 +188,11 @@ browser[transparent="true"] {
 
 /* ------------------- POPUP GLASS ------------------- */
 
+/* macOS blurs what is behind a panel; Zen's near-black tint hid it. */
+:root {
+  --zen-panel-translucent-background: var(--nebula-color-glass) !important;
+}
+
 /* Windows draws the acrylic blur, shadow, and 8px corners; tint and outline
    it like the downloads preview. See NebulaPopupBlurModule. */
 @media (-moz-windows-mica-popups) {

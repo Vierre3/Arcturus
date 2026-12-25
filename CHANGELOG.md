@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.0.14 (2026-12-25)
+
+- On macOS, the menu and the bookmark, site, theme, emoji and permission panels have Nebula's glass color instead of near-black.
+
 ## Arcturus 1.0.13 (2026-12-25)
 
 - Questions ("Leave this page?") have the address bar's glass and the corners of floating panels instead of a near-black box.
