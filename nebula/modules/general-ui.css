@@ -30,7 +30,7 @@ browser[transparent="true"] {
 
 /* ---------------------- TABS: NO SHADOW ---------------------- */
 
-@media (-moz-pref("nebula-tabs-no-shadow")) {
+@media (-moz-pref("nebula-tabs-no-shadow")) or (-moz-pref("nebula-nogaps-mod")) {
   hbox.browserSidebarContainer,
   #zen-tabbox-wrapper {
     box-shadow: none !important;
@@ -40,16 +40,7 @@ browser[transparent="true"] {
 /* ---------------------- NOGAPS MOD ---------------------- */
 
 @media (-moz-pref("nebula-nogaps-mod")) {
-  hbox.browserSidebarContainer,
-  #zen-tabbox-wrapper {
-    box-shadow: none !important;
-  }
-
-  :root[zen-single-toolbar="true"] .browserSidebarContainer {
-    border-top-left-radius: 0.1px !important;
-    border-top-right-radius: 0.1px !important;
-  }
-
+  :root[zen-single-toolbar="true"] .browserSidebarContainer,
   :root[zen-compact-mode="true"]:not([customizing]) .browserSidebarContainer {
     border-top-left-radius: 0.1px !important;
     border-top-right-radius: 0.1px !important;
@@ -153,7 +144,7 @@ browser[transparent="true"] {
 #statuspanel-label,
 #zen-toast-container .zen-toast {
   background: var(--nebula-color-glass) !important;
-  backdrop-filter: var(--nebula-glass) !important;
+  backdrop-filter: var(--nebula-glass-over-page) !important;
   box-shadow: var(--nebula-glass-shadow) !important;
 }
 
@@ -181,15 +172,12 @@ browser[transparent="true"] {
  * is a document of its own, which picks light or dark by itself. */
 :is(.content-prompt-dialog, #window-modal-dialog) .dialogBox {
   background: none !important;
-  backdrop-filter: var(--nebula-glass) !important;
+  backdrop-filter: var(--nebula-glass-over-page) !important;
   border-radius: var(--nebula-radius-panel) !important;
 }
 
 #commonDialogWindow[subdialog] {
-  background: light-dark(
-    var(--var-nebula-urlbar-light, rgb(255 255 255 / 70%)),
-    var(--var-nebula-urlbar-dark, rgb(70 70 70 / 85%))
-  ) !important;
+  background: var(--nebula-color-bar) !important;
 
   /* The site's icon has a solid square of the old color behind it. */
   & .titleIcon {
@@ -200,8 +188,8 @@ browser[transparent="true"] {
 /* The buttons on a split tab sit in a window of their own, with nothing to
  * blur, so they are solid like the suggestions below. */
 .zen-split-view-actions {
-  background: light-dark(#fafafa, #242424) !important;
-  color: light-dark(#1a1a1a, #f0f0f0) !important;
+  background: var(--nebula-color-solid) !important;
+  color: var(--nebula-color-solid-text) !important;
   border-radius: var(--nebula-border-radius) !important;
 }
 
@@ -245,8 +233,8 @@ panel input:not([type="checkbox"]),
  * logins, addresses and form entries on websites. Solid, since they lie on
  * other text, and in the color scheme of the page they belong to. */
 #PopupAutoComplete {
-  --panel-background-color: light-dark(#fafafa, #242424) !important;
-  --panel-text-color: light-dark(#1a1a1a, #f0f0f0) !important;
+  --panel-background-color: var(--nebula-color-solid) !important;
+  --panel-text-color: var(--nebula-color-solid-text) !important;
   --panel-border-color: light-dark(
     rgb(0 0 0 / 12%),
     rgb(255 255 255 / 14%)
@@ -302,7 +290,7 @@ menupopup > .nebula-menu-anim {
       rgb(20 20 20 / 55%)
     ) !important;
     color: light-dark(rgb(30 30 30), rgb(235 235 235)) !important;
-    backdrop-filter: var(--nebula-glass) !important;
+    backdrop-filter: var(--nebula-glass-over-page) !important;
     box-shadow:
       inset 0 0 0 1px var(--nebula-color),
       0 4px 14px var(--nebula-color-shadow) !important;
@@ -313,15 +301,5 @@ menupopup > .nebula-menu-anim {
         rgb(45 45 45 / 70%)
       ) !important;
     }
-  }
-}
-
-/* Transparent pages leave plain glass see-through; see sidebar.css. */
-@media (-moz-pref("browser.tabs.allow_transparent_browser")) {
-  #statuspanel-label,
-  #zen-toast-container .zen-toast,
-  :is(.content-prompt-dialog, #window-modal-dialog) .dialogBox,
-  .zen-glance-sidebar-container toolbarbutton {
-    backdrop-filter: var(--nebula-glass-underlay) !important;
   }
 }

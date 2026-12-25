@@ -12,11 +12,7 @@
   :root:is(#main-window, *)
     :is(*, #nebula-reduced-motion)::-moz-range-progress {
     animation: none !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    animation-play-state: paused !important;
     transition: none !important;
-    transition-delay: 0s !important;
     scroll-behavior: auto !important;
     will-change: auto !important;
   }
@@ -52,7 +48,6 @@
    * glance animations. Keep the tab deck's existing visibility handling. */
   :root:is(#main-window, *)
     :is(.browserSidebarContainer, #nebula-reduced-motion) {
-    animation: none !important;
     filter: none !important;
     transform: none !important;
   }

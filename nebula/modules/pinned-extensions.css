@@ -14,17 +14,14 @@
     margin-bottom: 8px !important;
   }
 
-  :root[nebula-single-toolbar] #tabbrowser-tabs {
-    min-width: 100% !important;
-    height: calc(100% - 27px) !important;
-    transform: translateY(-1px) !important;
-  }
-
-  :root[nebula-multi-toolbar] #tabbrowser-tabs,
-  :root[nebula-collapsed-toolbar] #tabbrowser-tabs {
+  :root #tabbrowser-tabs {
     min-width: 100% !important;
     height: calc(100% - 27px) !important;
     transform: translateY(2.5px) !important;
+  }
+
+  :root[zen-single-toolbar="true"] #tabbrowser-tabs {
+    transform: translateY(-1px) !important;
   }
 
   #TabsToolbar-customization-target {
@@ -47,14 +44,12 @@
     background-color: var(--nebula-color) !important;
     box-shadow: 0 0 3px transparent !important;
     border-radius: calc(var(--nebula-border-radius) - 0.5px) !important;
-    transition:
-      background-color 0.3s ease,
-      box-shadow 0.3s ease !important;
+    transition: var(--nebula-hover-transition) !important;
   }
 
   #TabsToolbar-customization-target .unified-extensions-item:hover {
     background-color: var(--nebula-color-hover) !important;
-    box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+    box-shadow: var(--nebula-hover-shadow) !important;
   }
 
   #TabsToolbar-customization-target
@@ -76,9 +71,7 @@
     margin: 0 !important;
     order: -1 !important;
     flex-grow: 1 !important;
-    transition:
-      background-color 0.3s ease,
-      box-shadow 0.3s ease !important;
+    transition: var(--nebula-hover-transition) !important;
   }
 
   #TabsToolbar-customization-target
@@ -108,12 +101,6 @@
     flex-basis: 100% !important;
   }
 
-  #TabsToolbar-customization-target toolbarbutton,
-  #TabsToolbar-customization-target stack {
-    --toolbarbutton-active-background: transparent !important;
-    --toolbarbutton-hover-background: transparent !important;
-  }
-
   #TabsToolbar-customization-target .toolbarbutton-badge {
     display: none !important;
   }
@@ -138,20 +125,11 @@
     content: "";
     position: absolute;
     inset: -0.1px;
-    background: linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--zen-primary-color) 5%, black),
-      color-mix(in srgb, var(--zen-primary-color) 30%, black),
-      color-mix(in srgb, var(--zen-primary-color) 75%, black),
-      color-mix(in srgb, var(--zen-primary-color) 100%, black),
-      color-mix(in srgb, var(--zen-primary-color) 50%, black),
-      color-mix(in srgb, var(--zen-primary-color) 15%, black)
-    );
+    background: var(--nebula-hover-glow);
     background-size: 200% 200%;
     border-radius: var(--nebula-radius-inner) !important;
     clip-path: inset(0 round var(--nebula-radius-inner));
-    animation: tab-hover-gradient 3.5s linear infinite;
-    animation-play-state: paused;
+    animation: tab-hover-gradient 3.5s linear infinite paused;
     opacity: 0;
     filter: blur(10px) brightness(0.6) contrast(120%);
     transition: opacity 0.4s ease-in-out;
@@ -181,48 +159,6 @@
   @media (-moz-pref("nebula-glow-gradient", 0)) {
     .unified-extensions-item::before {
       display: none;
-    }
-  }
-
-  @media (-moz-pref("nebula-glow-gradient", 2)) {
-    .unified-extensions-item::before {
-      background: linear-gradient(
-        45deg,
-        light-dark(#ddd, #fff),
-        light-dark(#eee, #ddd),
-        light-dark(#ddd, #bbb),
-        light-dark(#fff, #000),
-        light-dark(#eee, #ddd),
-        light-dark(#ddd, #fff)
-      );
-      background-size: 200% 200%;
-      animation: tab-hover-gradient 3.5s linear infinite;
-      animation-play-state: paused;
-    }
-  }
-
-  @media (-moz-pref("nebula-glow-gradient", 4)) {
-    .unified-extensions-item::before {
-      background: var(--nebula-glow-custom);
-      background-size: 200% 200%;
-      animation: tab-hover-gradient 3.5s linear infinite;
-      animation-play-state: paused;
-    }
-  }
-
-  @media (-moz-pref("nebula-glow-gradient", 3)) {
-    .unified-extensions-item::before {
-      background: linear-gradient(
-        45deg,
-        #ff8a00,
-        #e52e71,
-        #7f00ff,
-        #00c9ff,
-        #ff8a00
-      );
-      background-size: 200% 200%;
-      animation: tab-hover-gradient 3.5s linear infinite;
-      animation-play-state: paused;
     }
   }
 }

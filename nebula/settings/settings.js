@@ -217,6 +217,11 @@ function textField(entry, id, { normalise = (v) => v, valid, hint }) {
   return input;
 }
 
+/** Shows a saved value, unless the person is typing in the field. */
+function fill(field, value) {
+  if (document.activeElement !== field) field.value = value;
+}
+
 function size(entry, id) {
   const { min, max, unit, step = 1 } = entry;
   const amount = (value) =>
@@ -245,7 +250,7 @@ function size(entry, id) {
   return {
     nodes: [slider, text],
     sync(value) {
-      if (document.activeElement !== text) text.value = value;
+      fill(text, value);
       slider.value = amount(value) ?? amount(entry.defaultValue);
     },
   };
@@ -276,7 +281,7 @@ function number(entry, id) {
   return {
     nodes: [slider, field, el("span", { className: "suffix" }, suffix)],
     sync(value) {
-      if (document.activeElement !== field) field.value = value;
+      fill(field, value);
       slider.value = value;
     },
   };
@@ -288,7 +293,7 @@ function freeText(entry, id) {
   return {
     nodes: [text],
     sync(value) {
-      if (document.activeElement !== text) text.value = value;
+      fill(text, value);
     },
   };
 }
@@ -419,7 +424,7 @@ function color(entry, id) {
   return {
     nodes: [swatch, text],
     sync(value) {
-      if (document.activeElement !== text) text.value = value;
+      fill(text, value);
       swatch.style.setProperty("--color", value);
     },
   };
@@ -447,7 +452,7 @@ const fontName = (entry, id) => {
       ),
     ],
     sync(value) {
-      if (document.activeElement !== text) text.value = value;
+      fill(text, value);
     },
   };
 };
@@ -517,7 +522,6 @@ function row(entry, label = entry.label) {
     if (!nodes.includes(document.activeElement))
       node.querySelector(`#${id}-input`).setCustomValidity("");
     reset.classList.toggle("shown", isModified(entry));
-    count();
   };
   fields.set(entry.property, { entry, update });
   update();
@@ -703,10 +707,14 @@ const [entries, theme, installed] = await Promise.all([
 fonts = new Set(installed);
 $("#version").textContent = theme.version;
 build(entries);
+count();
 
 // Settings can also change in about:config or another window.
 const observer = {
-  observe: (_subject, _topic, name) => fields.get(name)?.update(),
+  observe(_subject, _topic, name) {
+    fields.get(name).update();
+    count();
+  },
 };
 for (const name of fields.keys()) prefs.addObserver(name, observer);
 addEventListener("unload", () => {

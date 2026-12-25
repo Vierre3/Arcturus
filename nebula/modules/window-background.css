@@ -43,12 +43,12 @@
       /* Open sidebar: move the hole under it. NebulaWindowBackgroundModule gives this transition
          the same speed and curve as Zen's slide. */
       &:where([zen-renaming-tab="true"]) #zen-tabbox-wrapper,
-      &:has(:where(#navigator-toolbox:is([zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup], [has-popup-menu], [movingtab], [zen-compact-mode-active]))) #zen-tabbox-wrapper {
+      & :where(#navigator-toolbox:is([zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup], [has-popup-menu], [movingtab], [zen-compact-mode-active]) ~ #zen-appcontent-wrapper) #zen-tabbox-wrapper {
         --l: var(--t);
       }
 
       /* While resizing, the hole follows the mouse without delay. */
-      &:has(#zen-sidebar-splitter[zen-resizing]) #zen-tabbox-wrapper {
+      & #navigator-toolbox:has(#zen-sidebar-splitter[zen-resizing]) ~ #zen-appcontent-wrapper #zen-tabbox-wrapper {
         transition: none !important;
       }
     }
@@ -66,13 +66,13 @@
 
     /* While the Library slides, --hole-left and --hole-right cover it and the
        sidebar it slides over (NebulaWindowBackgroundModule). */
-    &:has(zen-library[open]) #zen-tabbox-wrapper {
+    & zen-library[open] ~ #zen-appcontent-wrapper #zen-tabbox-wrapper {
       --l: var(--hole-left, var(--t));
       --r: var(--hole-right, calc(var(--l) + var(--zen-library-min-width)));
       transition: none;
     }
 
-    &:has(zen-library[open] .zen-library-tab[data-section="spaces"][active]) #zen-tabbox-wrapper {
+    & zen-library[open]:has(.zen-library-tab[data-section="spaces"][active]) ~ #zen-appcontent-wrapper #zen-tabbox-wrapper {
       --r: var(--hole-right, calc(var(--l) + 100% - 2 * var(--t)));
     }
   }

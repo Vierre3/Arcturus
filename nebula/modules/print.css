@@ -42,15 +42,9 @@ printpreview-pagination {
 @-moz-document url("chrome://global/content/print.html")
 {
   :root {
-    --nebula-print-control-radius: max(
-      4px,
-      calc(var(--nebula-border-radius) - 4px)
-    );
     --nebula-print-border: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 8%));
-    --button-border-radius: var(--nebula-print-control-radius) !important;
-    --border-radius-small: var(--nebula-print-control-radius) !important;
-    --border-radius-medium: var(--nebula-print-control-radius) !important;
-    --input-border-radius: var(--nebula-print-control-radius) !important;
+    --border-radius-medium: var(--nebula-radius-inner) !important;
+    --input-border-radius: var(--nebula-radius-inner) !important;
     --button-background-color: light-dark(
       rgb(255 255 255 / 44%),
       rgb(255 255 255 / 8%)
@@ -88,7 +82,7 @@ printpreview-pagination {
   select,
   input:is([type="number"], [type="text"]) {
     border: 1px solid var(--nebula-print-border) !important;
-    border-radius: var(--nebula-print-control-radius) !important;
+    border-radius: var(--nebula-radius-inner) !important;
   }
 
   .footer-container {
@@ -96,6 +90,6 @@ printpreview-pagination {
   }
 
   #button-container button {
-    border-radius: var(--nebula-print-control-radius) !important;
+    border-radius: var(--nebula-radius-inner) !important;
   }
 }

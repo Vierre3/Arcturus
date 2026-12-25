@@ -136,12 +136,8 @@ tab[label$=".pdf"] .tab-label-container {
 }
 
 /* Fade buttons in */
-.tabbrowser-tab[selected] .tab-close-button,
-.tabbrowser-tab[visuallyselected] .tab-close-button,
-.tabbrowser-tab:hover .tab-close-button,
-.tabbrowser-tab[selected] .tab-reset-button,
-.tabbrowser-tab[visuallyselected] .tab-reset-button,
-.tabbrowser-tab:hover .tab-reset-button {
+.tabbrowser-tab:is([selected], [visuallyselected], :hover)
+  :is(.tab-close-button, .tab-reset-button) {
   opacity: 0.4 !important;
 }
 
@@ -184,14 +180,14 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   /* ----- Hover state ----- */
   &:is([pinned], :not([pinned])):hover .tab-background {
     background-color: var(--nebula-color-hover) !important;
-    box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+    box-shadow: var(--nebula-hover-shadow) !important;
   }
 
   /* ----- Selected state ----- */
   &:is([pinned], :not([pinned])):is([selected], [visuallyselected])
     .tab-background {
     background-color: var(--nebula-color-selected) !important;
-    box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+    box-shadow: var(--nebula-hover-shadow) !important;
   }
 }
 
@@ -213,16 +209,14 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   border-radius: var(--nebula-border-radius) !important;
   background-color: transparent;
   box-shadow: 0 0 3px transparent !important;
-  transition:
-    background-color 0.3s ease,
-    box-shadow 0.3s ease !important;
+  transition: var(--nebula-hover-transition) !important;
   pointer-events: none;
   z-index: -1;
 }
 
 #tabs-newtab-button.toolbarbutton-1:hover::before {
   background-color: var(--nebula-color-hover) !important;
-  box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+  box-shadow: var(--nebula-hover-shadow) !important;
 }
 
 /* ------------------- Active Tab Glow ------------------- */
@@ -300,7 +294,7 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   position: relative !important;
   overflow: hidden !important;
   background-color: var(--nebula-color-selected) !important;
-  box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+  box-shadow: var(--nebula-hover-shadow) !important;
   transition: background-color 0.3s ease !important;
 }
 
@@ -319,81 +313,27 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   width: 300% !important;
   height: calc(100% - 6px);
 
-  /* Default gradient style (option 1) */
-  background-image: linear-gradient(
-    45deg,
-    color-mix(in srgb, var(--zen-primary-color) 5%, black),
-    color-mix(in srgb, var(--zen-primary-color) 30%, black),
-    color-mix(in srgb, var(--zen-primary-color) 75%, black),
-    color-mix(in srgb, var(--zen-primary-color) 100%, black),
-    color-mix(in srgb, var(--zen-primary-color) 50%, black),
-    color-mix(in srgb, var(--zen-primary-color) 15%, black)
-  );
+  background-image: var(--nebula-hover-glow);
   background-position: 0% 50%;
   background-size: calc(200% / 3) 200%;
   filter: blur(10px) brightness(1) contrast(120%);
   opacity: 0.3 !important;
-  animation: multiselect-glow-gradient 3.5s linear infinite;
+  animation: tab-hover-glide 3.5s linear infinite;
   transition: opacity 0.3s ease !important;
   pointer-events: none;
 }
 
 /* Collapsed toolbar state */
-html[nebula-collapsed-toolbar]
+html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   .tabbrowser-tab[multiselected]
   .tab-background::after {
   inset: 2px 6px;
   height: calc(100% - 4px);
 }
 
-/* Gradient Style Variations */
 @media (-moz-pref("nebula-glow-gradient", 0)) {
   .tabbrowser-tab[multiselected] .tab-background::after {
     display: none;
-  }
-}
-
-@media (-moz-pref("nebula-glow-gradient", 2)) {
-  .tabbrowser-tab[multiselected] .tab-background::after {
-    background-image: linear-gradient(
-      45deg,
-      light-dark(#ddd, #fff),
-      light-dark(#eee, #ddd),
-      light-dark(#ddd, #bbb),
-      light-dark(#fff, #000),
-      light-dark(#eee, #ddd),
-      light-dark(#ddd, #fff)
-    );
-  }
-}
-
-@media (-moz-pref("nebula-glow-gradient", 3)) {
-  .tabbrowser-tab[multiselected] .tab-background::after {
-    background-image: linear-gradient(
-      45deg,
-      #ff8a00,
-      #e52e71,
-      #7f00ff,
-      #00c9ff,
-      #ff8a00
-    );
-  }
-}
-
-@media (-moz-pref("nebula-glow-gradient", 4)) {
-  .tabbrowser-tab[multiselected] .tab-background::after {
-    background-image: var(--nebula-glow-custom);
-  }
-}
-
-/* Animation */
-@keyframes multiselect-glow-gradient {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(calc(-200% / 3));
   }
 }
 
@@ -402,8 +342,13 @@ html[nebula-collapsed-toolbar]
 .tabbrowser-tab {
   position: relative;
   overflow: hidden;
+}
 
-  /* One gradient definition shared by both glow layers below. */
+/* The hover gradient, for tabs, address bar rows and pinned extensions. Set
+ * here and not on :root, because Zen gives each space its own primary color. */
+.tabbrowser-tab,
+#urlbar-results > *,
+.unified-extensions-item {
   --nebula-hover-glow: linear-gradient(
     45deg,
     color-mix(in srgb, var(--zen-primary-color) 5%, black),
@@ -413,11 +358,8 @@ html[nebula-collapsed-toolbar]
     color-mix(in srgb, var(--zen-primary-color) 50%, black),
     color-mix(in srgb, var(--zen-primary-color) 15%, black)
   );
-}
 
-/* Gradient Style Variations */
-@media (-moz-pref("nebula-glow-gradient", 2)) {
-  .tabbrowser-tab {
+  @media (-moz-pref("nebula-glow-gradient", 2)) {
     --nebula-hover-glow: linear-gradient(
       45deg,
       light-dark(#ddd, #fff),
@@ -428,10 +370,8 @@ html[nebula-collapsed-toolbar]
       light-dark(#ddd, #fff)
     );
   }
-}
 
-@media (-moz-pref("nebula-glow-gradient", 3)) {
-  .tabbrowser-tab {
+  @media (-moz-pref("nebula-glow-gradient", 3)) {
     --nebula-hover-glow: linear-gradient(
       45deg,
       #ff8a00,
@@ -441,10 +381,8 @@ html[nebula-collapsed-toolbar]
       #ff8a00
     );
   }
-}
 
-@media (-moz-pref("nebula-glow-gradient", 4)) {
-  .tabbrowser-tab {
+  @media (-moz-pref("nebula-glow-gradient", 4)) {
     --nebula-hover-glow: var(--nebula-glow-custom);
   }
 }
@@ -522,7 +460,8 @@ html[nebula-collapsed-toolbar]
 }
 
 /* Collapsed toolbar state */
-html[nebula-collapsed-toolbar] .tabbrowser-tab::before {
+html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
+  .tabbrowser-tab::before {
   inset: 2px 6px;
 }
 
@@ -630,7 +569,7 @@ tab-group[split-view-group] .tab-group-container {
   /* Hover background */
   &:hover {
     background-color: var(--nebula-color-hover) !important;
-    box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+    box-shadow: var(--nebula-hover-shadow) !important;
   }
 
   /* Hide the left bar when hovered OR has a selected tab */
@@ -643,7 +582,7 @@ tab-group[split-view-group] .tab-group-container {
   /* Selected styling */
   &:has(> tab:is([visuallyselected], [multiselected])) {
     background-color: var(--nebula-color) !important;
-    box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+    box-shadow: var(--nebula-hover-shadow) !important;
   }
 
   /* Remove separators */

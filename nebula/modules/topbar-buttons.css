@@ -132,49 +132,26 @@
 /* ------------------ BUTTONS IN SINGLE TOOLBAR MODE ------------------ */
 html[zen-single-toolbar="true"] {
   /* Base styling */
-  #preferences-button,
-  #downloads-button,
-  #back-button,
-  #forward-button,
-  #reload-button,
-  #history-panelmenu,
-  #panic-button,
-  #new-tab-button,
-  #zen-create-new-button,
-  #bookmarks-menu-button {
-    border-radius: var(--nebula-radius-inner) !important;
-    transition: background-color 0.2s ease-in-out !important;
-  }
-
-  /* Hover background */
-  #preferences-button:hover,
-  #downloads-button:hover,
-  #back-button:hover,
-  #forward-button:hover,
-  #reload-button:hover,
-  #history-panelmenu:hover,
-  #panic-button:hover,
-  #new-tab-button:hover,
-  #zen-create-new-button:hover,
-  #bookmarks-menu-button:hover {
-    background-color: var(--toolbarbutton-hover-background) !important;
-  }
-
-  /* Clear background on icon hover */
   :is(
       #preferences-button,
-      #reload-button,
+      #downloads-button,
       #back-button,
       #forward-button,
+      #reload-button,
       #history-panelmenu,
       #panic-button,
       #new-tab-button,
       #zen-create-new-button,
       #bookmarks-menu-button
-    ):hover
-    .toolbarbutton-icon,
-  #downloads-button:hover .toolbarbutton-badge-stack {
-    background-color: transparent !important;
+    ) {
+    border-radius: var(--nebula-radius-inner) !important;
+    transition: background-color 0.2s ease-in-out !important;
+
+    &:hover,
+    &:hover .toolbarbutton-icon,
+    &:hover .toolbarbutton-badge-stack {
+      background-color: transparent !important;
+    }
   }
 
   /* Animation triggers */
@@ -219,17 +196,7 @@ html[zen-single-toolbar="true"] {
   }
 
   /* Button border radius */
-  #zen-sidebar-foot-buttons
-    .toolbarbutton-1
-    > :is(
-      .toolbarbutton-icon,
-      .toolbarbutton-text,
-      .toolbarbutton-badge-stack
-    ) {
-    border-radius: var(--nebula-radius-inner) !important;
-  }
-
-  #zen-sidebar-top-buttons-customization-target
+  :is(#zen-sidebar-foot-buttons, #zen-sidebar-top-buttons-customization-target)
     .toolbarbutton-1
     > :is(
       .toolbarbutton-icon,
@@ -241,7 +208,9 @@ html[zen-single-toolbar="true"] {
 }
 
 /* ------------------------- WINDOWS BUTTONS ------------------------- */
-.titlebar-close {
+.titlebar-close,
+.titlebar-min,
+.titlebar-max {
   transition: background-color 0.3s ease-out;
 }
 
@@ -251,11 +220,6 @@ html[zen-single-toolbar="true"] {
   @media not (prefers-contrast) {
     background-color: rgb(255 0 0 / 80%) !important;
   }
-}
-
-.titlebar-min,
-.titlebar-max {
-  transition: background-color 0.3s ease-out;
 }
 
 .titlebar-min:hover,
@@ -307,31 +271,18 @@ html[zen-single-toolbar="true"] {
     opacity: 1 !important;
   }
 
-  /* Hover colors */
-  .titlebar-min:hover {
+  /* Colors, on hover and while the window is in the background */
+  .titlebar-min:is(:hover, :-moz-window-inactive) {
     background-color: #fdc92d !important;
   }
 
-  .titlebar-max:hover,
+  .titlebar-max:is(:hover, :-moz-window-inactive),
   .titlebar-restore:hover {
     background-color: #28d33f !important;
   }
 
-  .titlebar-close:hover {
+  .titlebar-close:is(:hover, :-moz-window-inactive) {
     background-color: #fe6254 !important;
-  }
-
-  /* Inactive window colors */
-  .titlebar-close:not(:hover):-moz-window-inactive {
-    background-color: #fe6254 !important;
-  }
-
-  .titlebar-min:not(:hover):-moz-window-inactive {
-    background-color: #fdc92d !important;
-  }
-
-  .titlebar-max:not(:hover):-moz-window-inactive {
-    background-color: #28d33f !important;
   }
 
   /* Hide images inside buttons */
@@ -370,7 +321,6 @@ html[zen-single-toolbar="true"] {
   }
 
   .titlebar-close {
-    content: none !important;
     order: -1 !important;
   }
 }
@@ -379,27 +329,23 @@ html[zen-single-toolbar="true"] {
 @media (-moz-pref("nebula-macos-style-buttons")) {
   @media not all and (-moz-pref("zen.view.experimental-force-window-controls-left")) {
     /* Default (left side) */
-    html[nebula-compact-mode] .titlebar-buttonbox-container {
-      order: 1 !important;
-      margin-right: 8px !important;
-      margin-top: 1px !important;
-    }
-
-    :root:not([nebula-compact-mode]) .titlebar-buttonbox-container {
+    :root .titlebar-buttonbox-container {
       order: 1 !important;
       margin-right: 8px !important;
       margin-top: 0 !important;
     }
 
+    :root[zen-compact-mode="true"] .titlebar-buttonbox-container {
+      margin-top: 1px !important;
+    }
+
     .titlebar-close {
-      content: none !important;
       order: 1 !important;
     }
 
     /* Right side variant */
-    :root[zen-right-side="true"]:not([nebula-compact-mode])
+    :root[zen-right-side="true"]:not([zen-compact-mode="true"])
       .titlebar-buttonbox-container {
-      order: 1 !important; /* example: different order */
       margin-right: 0 !important;
       margin-top: -3px !important;
       margin-left: 4px !important;

@@ -97,10 +97,6 @@
       .tab-icon-overlay {
       margin: 0 !important;
       transform: translate(6.9px, -6.9px) scale(0.69) !important;
-    }
-
-    .tabbrowser-tab:is([soundplaying], [muted], [activemedia-blocked])
-      .tab-icon-overlay {
       transition:
         opacity 0.25s ease-in,
         transform 0.25s ease-in !important;

@@ -17,6 +17,17 @@
    * glass. */
   --nebula-glass-shadow: 0 4px 14px var(--nebula-color-shadow) !important;
 
+  /* The open address bar, and other surfaces that must not take the workspace
+   * color. */
+  --nebula-color-bar: light-dark(
+    var(--var-nebula-urlbar-light, rgb(255 255 255 / 70%)),
+    var(--var-nebula-urlbar-dark, rgb(70 70 70 / 85%))
+  ) !important;
+
+  /* Solid surfaces, for lists that lie on other text. */
+  --nebula-color-solid: light-dark(#fafafa, #242424) !important;
+  --nebula-color-solid-text: light-dark(#1a1a1a, #f0f0f0) !important;
+
   /* Custom hover glow. The first color closes the loop, so the sliding
    * gradient repeats without a seam. */
   --nebula-glow-custom: linear-gradient(
@@ -102,6 +113,11 @@
     var(--var-nebula-color-shadow-light, rgb(255 255 255 / 5.5%)),
     var(--var-nebula-color-shadow-dark, rgb(0 0 0 / 55%))
   ) !important;
+
+  /* Buttons and tabs, hovered or selected. */
+  --nebula-hover-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+  --nebula-hover-transition:
+    background-color 0.3s ease, box-shadow 0.3s ease !important;
 }
 
 /* Glass intensity presets. Balanced uses the Blur strength and Color boost
@@ -166,6 +182,18 @@
       --nebula-glass-underlay-light,
       url("../filters/glass-underlay.svg#light")
     );
+  }
+}
+
+/* Glass over the page. Plain blur leaves sharp text showing through see-through
+ * pages, so those get the floor as well. */
+:root {
+  --nebula-glass-over-page: var(--nebula-glass);
+}
+
+@media (-moz-pref("browser.tabs.allow_transparent_browser")) {
+  :root {
+    --nebula-glass-over-page: var(--nebula-glass-underlay);
   }
 }
 

@@ -6,16 +6,14 @@
   background-color: var(--nebula-color) !important;
   border-radius: var(--nebula-border-radius) !important;
   box-shadow: 0 0 3px transparent !important;
-  transition:
-    background-color 0.3s ease,
-    box-shadow 0.3s ease !important;
+  transition: var(--nebula-hover-transition) !important;
 }
 
 .zen-workspace-creation-name-wrapper:hover,
 .zen-workspace-creation-profile-wrapper:hover,
 .zen-workspace-creation-edit-theme-button:hover {
   background-color: var(--nebula-color-hover) !important;
-  box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+  box-shadow: var(--nebula-hover-shadow) !important;
 }
 
 button.zen-workspace-creation-profile,
@@ -41,14 +39,12 @@ button.zen-workspace-creation-profile,
 .zen-current-workspace-indicator::before {
   border-radius: var(--nebula-border-radius) !important;
   box-shadow: 0 0 3px transparent !important;
-  transition:
-    background-color 0.3s ease,
-    box-shadow 0.3s ease !important;
+  transition: var(--nebula-hover-transition) !important;
 }
 
 .zen-current-workspace-indicator:hover::before {
   background-color: var(--nebula-color) !important;
-  box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+  box-shadow: var(--nebula-hover-shadow) !important;
   z-index: -1 !important;
 }
 
@@ -121,24 +117,6 @@ button.zen-workspace-creation-profile,
 
 @media not ((-moz-pref("nebula-workspace-style", 0)) or
  (-moz-pref("nebula-workspace-style", 2))) {
-  #zen-workspaces-button {
-    background-color: var(--nebula-color-min) !important;
-    box-shadow: 0 2px 12px rgb(0 0 0 / 0%) !important;
-  }
-
-  #zen-workspaces-button:hover {
-    background-color: var(--nebula-color-hover) !important;
-    box-shadow: 0 2px 12px var(--nebula-color-shadow) !important;
-  }
-
-  #zen-workspaces-button .subviewbutton {
-    --toolbarbutton-hover-background: color-mix(
-      in srgb,
-      var(--zen-branding-bg-reverse) 10%,
-      transparent 90%
-    ) !important;
-  }
-
   #zen-workspaces-button .subviewbutton:hover {
     background-color: light-dark(
       rgb(255 255 255 / 0%),
@@ -195,8 +173,6 @@ button.zen-workspace-creation-profile,
     background-color: transparent !important;
     box-shadow: none !important;
     animation: none !important;
-
-    --toolbarbutton-hover-background: unset !important;
   }
 
   #zen-workspaces-button .subviewbutton:hover {
@@ -216,11 +192,8 @@ button.zen-workspace-creation-profile,
   }
 
   #zen-workspaces-button .subviewbutton[active] {
-    background-color: transparent !important;
-    box-shadow: none !important;
     overflow: unset !important;
     position: static !important;
-    animation: none !important;
     color: inherit !important;
   }
 
@@ -231,9 +204,6 @@ button.zen-workspace-creation-profile,
     transform: scale(1.15) !important;
     opacity: 0.9 !important;
     z-index: 2 !important;
-    transition:
-      transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-      opacity 0.3s ease-out;
   }
 
   #zen-workspaces-button
@@ -245,9 +215,6 @@ button.zen-workspace-creation-profile,
     transform: scale(1) !important;
     opacity: 0.85 !important;
     z-index: 1 !important;
-    transition:
-      transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-      opacity 0.3s ease-out;
   }
 
   #zen-workspaces-button .subviewbutton[active]:hover {
@@ -285,9 +252,9 @@ button.zen-workspace-creation-profile,
   }
 }
 
-/* ------------------------ Style 2 (With Background) ------------------------ */
+/* ---------------------- Styles 1 & 2 (With Background) --------------------- */
 
-@media (-moz-pref("nebula-workspace-style", 2)) {
+@media not (-moz-pref("nebula-workspace-style", 0)) {
   #zen-workspaces-button {
     background-color: var(--nebula-color-min) !important;
     box-shadow: 0 2px 12px rgb(0 0 0 / 0%) !important;

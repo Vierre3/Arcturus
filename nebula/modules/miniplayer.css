@@ -269,10 +269,7 @@ zen-workspace {
 /* Zen's own notices in the sidebar ("Update Complete!") use the open address
  * bar's surface: a tint of the workspace color blends into the sidebar. */
 :root {
-  --zen-sidebar-notification-bg: light-dark(
-    var(--var-nebula-urlbar-light, rgb(255 255 255 / 70%)),
-    var(--var-nebula-urlbar-dark, rgb(70 70 70 / 85%))
-  ) !important;
+  --zen-sidebar-notification-bg: var(--nebula-color-bar) !important;
   --zen-sidebar-notification-outline: none !important;
   --zen-sidebar-notification-shadow: var(--nebula-glass-shadow) !important;
 }

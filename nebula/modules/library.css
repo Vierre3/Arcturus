@@ -96,6 +96,9 @@ zen-library {
 }
 
 /* Zen hardcodes these corners; map them onto the radius scale. */
+.zen-library-search-box,
+.zen-library-filter-button,
+.zen-library-filter-done,
 .zen-library-tab::before,
 .zen-library-row,
 .zen-library-boost-row,
@@ -154,15 +157,6 @@ zen-library {
 
 .zen-library-space-icon:hover {
   background: var(--nebula-color-hover) !important;
-}
-
-/* The search and filter pills head the panel like the URL bar. */
-:is(
-  .zen-library-search-box,
-  .zen-library-filter-button,
-  .zen-library-filter-done
-) {
-  border-radius: var(--nebula-border-radius) !important;
 }
 
 .zen-library-search-results[scrolled] {

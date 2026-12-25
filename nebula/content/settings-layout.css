@@ -192,14 +192,6 @@
     margin-top: var(--nebula-settings-group-margin, 12px) !important;
   }
 
-  /* Groups that hold a ready-made card use that card. */
-  setting-group > moz-fieldset {
-    --nebula-settings-card-surface: light-dark(
-      rgb(255 255 255 / 60%),
-      rgb(255 255 255 / 6%)
-    );
-  }
-
   /* ------------------------------ Rows ------------------------------ */
 
   setting-group > moz-card > moz-fieldset > setting-control:not([hidden]) {

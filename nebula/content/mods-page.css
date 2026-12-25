@@ -1,51 +1,35 @@
 /* Sine's page uses the same cards as Zen's own settings pages. */
 @-moz-document url-prefix("about:preferences") {
   :root {
-    --nebula-mods-radius: var(--nebula-settings-radius);
-    --nebula-mods-control-radius: var(--nebula-mods-radius);
     --nebula-mods-marketplace-inset: 2px;
-    --nebula-mods-section-surface: light-dark(
-      rgb(255 255 255 / 28%),
-      rgb(0 0 0 / 25%)
-    );
-    --nebula-mods-card-surface: light-dark(
-      rgb(255 255 255 / 60%),
-      rgb(255 255 255 / 6%)
-    );
-    --nebula-mods-card-border: light-dark(
-      rgb(0 0 0 / 10%),
-      rgb(255 255 255 / 12%)
-    );
   }
 
   #sineInstalledGroup,
   #sineInstallationGroup {
     box-sizing: border-box !important;
     padding: var(--nebula-settings-section-padding) !important;
-    background: var(--nebula-mods-section-surface) !important;
+    background: var(--nebula-settings-section-surface) !important;
     border: var(--nebula-settings-border-width) solid
-      var(--nebula-mods-card-border) !important;
+      var(--nebula-settings-line) !important;
     border-radius: var(--nebula-settings-radius) !important;
-    corner-shape: round !important;
   }
 
   /* Sine draws the dialog edge, header rule and separators at 30% white (plus
    * an inset <hr>), which reads as a heavy outline on glass. Use the same
    * hairline as the cards. */
   .sineItemPreferenceDialog {
-    border: 1px solid var(--nebula-mods-card-border) !important;
-    border-radius: var(--nebula-mods-radius) !important;
-    corner-shape: round !important;
+    border: 1px solid var(--nebula-settings-line) !important;
+    border-radius: var(--nebula-settings-radius) !important;
     box-shadow: 0 16px 48px -12px rgb(0 0 0 / 45%) !important;
   }
 
   .sineItemPreferenceDialogTopBar {
-    border-bottom-color: var(--nebula-mods-card-border) !important;
+    border-bottom-color: var(--nebula-settings-line) !important;
   }
 
   .sineItemPreferenceDialogContent hr {
     border: none !important;
-    border-top: 1px solid var(--nebula-mods-card-border) !important;
+    border-top: 1px solid var(--nebula-settings-line) !important;
     background: none !important;
     height: 0 !important;
   }
@@ -84,8 +68,8 @@
   .sineItemPreferenceDialog menupopup.in-menulist {
     --panel-background-color: var(--nebula-settings-popup) !important;
     --panel-text-color: light-dark(#15151a, #f4f4f6) !important;
-    --panel-border-color: var(--nebula-mods-card-border) !important;
-    --panel-border-radius: var(--nebula-mods-control-radius) !important;
+    --panel-border-color: var(--nebula-settings-line) !important;
+    --panel-border-radius: var(--nebula-settings-radius) !important;
   }
 
   .sineItemPreferenceDialog menupopup.in-menulist::part(content) {
@@ -117,10 +101,9 @@
   #sineInstallationList .sineInstallationItem {
     box-sizing: border-box !important;
     padding: 14px !important;
-    background: var(--nebula-mods-card-surface) !important;
-    border: 1px solid var(--nebula-mods-card-border) !important;
-    border-radius: var(--nebula-mods-radius) !important;
-    corner-shape: round !important;
+    background: var(--nebula-settings-card-surface) !important;
+    border: 1px solid var(--nebula-settings-line) !important;
+    border-radius: var(--nebula-settings-radius) !important;
     box-shadow: none !important;
   }
 
@@ -132,7 +115,7 @@
     /* The grid adds another 2px of inset inside the section's content edge. */
     border-radius: max(
       0px,
-      calc(var(--nebula-mods-radius) - var(--nebula-mods-marketplace-inset))
+      calc(var(--nebula-settings-radius) - var(--nebula-mods-marketplace-inset))
     ) !important;
   }
 
@@ -156,8 +139,7 @@
   .sineItemPreferenceDialog :is(button, input, menulist),
   .sineCKSOption-input,
   #navigation-container button {
-    border-radius: var(--nebula-mods-control-radius) !important;
-    corner-shape: round !important;
+    border-radius: var(--nebula-settings-radius) !important;
   }
 
   :is(#sineInstalledGroup, #sineInstallationGroup) button,

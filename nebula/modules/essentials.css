@@ -9,7 +9,7 @@
 
   &:hover .tab-background {
     background-color: var(--nebula-color-hover) !important;
-    box-shadow: 0 0 3px var(--nebula-color-shadow) !important;
+    box-shadow: var(--nebula-hover-shadow) !important;
   }
 
   @media (-moz-pref("zen.theme.essentials-favicon-bg")) {

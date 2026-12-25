@@ -29,14 +29,9 @@
     );
 
     /* Menus lie on other text, so they are solid. */
-    --nebula-settings-popup: light-dark(#fafafa, #242424);
+    --nebula-settings-popup: var(--nebula-color-solid);
 
     /* Native shadow components also read these tokens. Superellipse(1) is round. */
-    --nebula-mods-section-surface: var(
-      --nebula-settings-section-surface
-    ) !important;
-    --nebula-mods-card-surface: var(--nebula-settings-card-surface) !important;
-    --nebula-mods-card-border: var(--nebula-settings-line) !important;
     --background-color-box: var(--nebula-settings-card-surface) !important;
     /* Dialogs read --background-color-box by default, which made them as
      * see-through as a card (6% in dark mode). They get a frosted surface. */

@@ -1,155 +1,140 @@
 /* Which settings show, in Sine's dialog and on Nebula's settings page. */
 @-moz-document url-prefix("about:preferences"), url-prefix("chrome://sine/content/arcturus/")
 {
-  /* Sine checks a setting's conditions before its row is in the dialog, so
-   * conditional rows would show on first open. Rows that depend on another
-   * Nebula setting are hidden here, for Sine's dialog and for Nebula's own
-   * settings page; the queries update as settings change. */
-  @media (-moz-pref("nebula-ui-font-custom-enable")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings) #nebula-ui-font {
-      display: none !important;
+  :is(.sineItemPreferenceDialogContent, #nebula-settings) {
+    /* Sine checks a setting's conditions before its row is in the dialog, so
+     * conditional rows would show on first open. Rows that depend on another
+     * Nebula setting are hidden here, for Sine's dialog and for Nebula's own
+     * settings page; the queries update as settings change. */
+    @media (-moz-pref("nebula-ui-font-custom-enable")) {
+      #nebula-ui-font {
+        display: none !important;
+      }
     }
-  }
 
-  @media not (-moz-pref("nebula-ui-font-custom-enable")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    @media not (-moz-pref("nebula-ui-font-custom-enable")) {
       #nebula-ui-font-custom {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  /* Every light/dark string setting is a color; they stay collapsed until
-   * "Customize colors" is on. Saved colors still apply while hidden. */
-  @media not (-moz-pref("nebula-show-color-settings")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    /* Every light/dark string setting is a color; they stay collapsed until
+     * "Customize colors" is on. Saved colors still apply while hidden. */
+    @media not (-moz-pref("nebula-show-color-settings")) {
       :is(
-        [id^="var-nebula-"]:is([id$="-light"], [id$="-dark"]),
-        #nebula-website-tint-note,
-        .pair
-      ) {
-      display: none !important;
+          [id^="var-nebula-"]:is([id$="-light"], [id$="-dark"]),
+          #nebula-website-tint-note,
+          .pair
+        ) {
+        display: none !important;
+      }
     }
-  }
 
-  /* Single toolbar has no bar under the address bar to reveal bookmarks
-   * from, so auto-hide is off there. Show a note in place of the choice. */
-  @media (-moz-pref("zen.view.use-single-toolbar")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    /* Single toolbar has no bar under the address bar to reveal bookmarks
+     * from, so auto-hide is off there. Show a note in place of the choice. */
+    @media (-moz-pref("zen.view.use-single-toolbar")) {
       #nebula-bookmarks-autohide {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  @media not (-moz-pref("zen.view.use-single-toolbar")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    @media not (-moz-pref("zen.view.use-single-toolbar")) {
       #nebula-bookmarks-single-toolbar-note {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  /* Light and Strong set their own blur; the fields tune Balanced only. */
-  @media not (-moz-pref("nebula-glass-preset", 2)) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    /* Light and Strong set their own blur; the fields tune Balanced only. */
+    @media not (-moz-pref("nebula-glass-preset", 2)) {
       :is(#var-nebula-glass-blur, #var-nebula-glass-saturation) {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  /* Sine skips scripts of mods installed outside its store unless unsafe
-   * JS is allowed. Explain why script features do nothing in that case. */
-  @media (-moz-pref("sine.allow-unsafe-js")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings) #nebula-js-note {
-      display: none !important;
+    /* Sine skips scripts of mods installed outside its store unless unsafe
+     * JS is allowed. Explain why script features do nothing in that case. */
+    @media (-moz-pref("sine.allow-unsafe-js")) {
+      #nebula-js-note {
+        display: none !important;
+      }
     }
-  }
 
-  /* The custom gradient's colors only matter with the Custom glow. */
-  @media not (-moz-pref("nebula-glow-gradient", 4)) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    /* The custom gradient's colors only matter with the Custom glow. */
+    @media not (-moz-pref("nebula-glow-gradient", 4)) {
       [id^="var-nebula-glow-color-"] {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  /* The glow style only matters while the selected tab has a glow. */
-  @media (-moz-pref("nebula-active-tab-glow", 0)) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    /* The glow style only matters while the selected tab has a glow. */
+    @media (-moz-pref("nebula-active-tab-glow", 0)) {
       #nebula-active-tab-glow-style {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  /* The selected tab's glow color only matters with its Custom color. */
-  @media not (-moz-pref("nebula-active-tab-glow", 3)) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    /* The selected tab's glow color only matters with its Custom color. */
+    @media not (-moz-pref("nebula-active-tab-glow", 3)) {
       #var-nebula-active-tab-glow-color {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  /* The folder color only matters with its Custom color. */
-  @media not (-moz-pref("nebula-folder-color", 1)) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    /* The folder color only matters with its Custom color. */
+    @media not (-moz-pref("nebula-folder-color", 1)) {
       #var-nebula-folder-color {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  @media (-moz-pref("nebula-glow-gradient", 0)) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    @media (-moz-pref("nebula-glow-gradient", 0)) {
       #nebula-hover-glow-still {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  @media not (-moz-pref("nebula-media-background-enabled")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    @media not (-moz-pref("nebula-media-background-enabled")) {
       #nebula-media-background-style {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  /* Rows that only matter while the setting above them is on. */
+    /* Rows that only matter while the setting above them is on. */
 
-  @media not (-moz-pref("nebula-steady-icons")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
-      :is(#nebula-icon-wait) {
-      display: none !important;
+    @media not (-moz-pref("nebula-steady-icons")) {
+      #nebula-icon-wait {
+        display: none !important;
+      }
     }
-  }
 
-  @media not (-moz-pref("nebula-essentials-border")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
-      :is(#var-nebula-essentials-border-width) {
-      display: none !important;
+    @media not (-moz-pref("nebula-essentials-border")) {
+      #var-nebula-essentials-border-width {
+        display: none !important;
+      }
     }
-  }
 
-  @media (-moz-pref("nebula-essentials-border")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
-      :is(#zen-theme-essentials-favicon-bg) {
-      display: none !important;
+    @media (-moz-pref("nebula-essentials-border")) {
+      #zen-theme-essentials-favicon-bg {
+        display: none !important;
+      }
     }
-  }
 
-  @media not (-moz-pref("nebula-switcher-transparent")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
-      :is(#var-nebula-switcher-tint) {
-      display: none !important;
+    @media not (-moz-pref("nebula-switcher-transparent")) {
+      #var-nebula-switcher-tint {
+        display: none !important;
+      }
     }
-  }
 
-  @media not (-moz-pref("nebula-pip-controls")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    @media not (-moz-pref("nebula-pip-controls")) {
       :is(#nebula-pip-skip, #var-nebula-pip-dim, #nebula-pip-min-size) {
-      display: none !important;
+        display: none !important;
+      }
     }
-  }
 
-  @media not (-moz-pref("nebula-sweep-enabled")) {
-    :is(.sineItemPreferenceDialogContent, #nebula-settings)
+    @media not (-moz-pref("nebula-sweep-enabled")) {
       :is(#nebula-sweep-action, #nebula-sweep-hours, #nebula-sweep-interval, #nebula-sweep-keep-folders, #nebula-sweep-keep-containers, #nebula-sweep-keep-audible, #nebula-sweep-keep-sites) {
-      display: none !important;
+        display: none !important;
+      }
     }
   }
 }
