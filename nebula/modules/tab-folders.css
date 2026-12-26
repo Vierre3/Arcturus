@@ -24,7 +24,7 @@
 
 /* Folder icons in the workspace color, or the custom one. Zen draws them from
  * these three tokens, with a near-white outline in dark mode and a near-white
- * front in light mode; here both look the same. */
+ * front in light mode; here the outline is only a bit lighter with light text. */
 :root,
 zen-folder {
   --nebula-folder-base: var(--zen-primary-color);
@@ -34,10 +34,9 @@ zen-folder {
     var(--nebula-folder-base) 65%,
     black
   ) !important;
-  --zen-folder-stroke: color-mix(
-    in srgb,
-    var(--nebula-folder-base) 57%,
-    black
+  --zen-folder-stroke: light-dark(
+    color-mix(in srgb, var(--nebula-folder-base) 45%, black),
+    color-mix(in srgb, var(--nebula-folder-base) 57%, black)
   ) !important;
 
   @media (-moz-pref("nebula-folder-color", 1)) {

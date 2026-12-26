@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.3.13 (2026-12-26)
+
+- Folder icons follow the text color: a lighter outline with light text, a darker one with dark text.
+
 ## Arcturus 1.3.12 (2026-12-26)
 
 - On macOS, the close, minimize and full screen buttons line up with the other icons at the top of the sidebar.
