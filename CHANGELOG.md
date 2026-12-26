@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.3.7 (2026-12-26)
+
+- New setting, Tab text: follow the theme, or keep the sidebar text light or dark in both themes.
+
 ## Arcturus 1.3.6 (2026-12-26)
 
 - Folder icons use your workspace color, with a darker shade of it as the outline, in both themes.

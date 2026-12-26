@@ -535,6 +535,29 @@
     "margin": "16px 0 12px"
   },
   {
+    "type": "dropdown",
+    "property": "nebula-tab-text",
+    "label": "Tab text",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Follow the theme",
+        "value": 0
+      },
+      {
+        "label": "Light",
+        "value": 1
+      },
+      {
+        "label": "Dark",
+        "value": 2
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
     "type": "checkbox",
     "property": "nebula-pinned-tabs-bg",
     "label": "Remove pinned tab backgrounds",
