@@ -17,6 +17,7 @@
 @import url("modules/tab-folders.css");
 @import url("modules/tab-switcher.css");
 @import url("modules/workspace-buttons.css");
+@import url("modules/empty-page.css");
 
 /* config import */
 @import url("config.css");

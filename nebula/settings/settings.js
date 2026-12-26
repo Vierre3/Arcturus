@@ -544,6 +544,7 @@ const NAV_ICONS = [
   "palette",
   "sidebar",
   "window",
+  "home",
   "sparkles",
   "tab",
   "video",

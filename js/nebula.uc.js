@@ -1911,6 +1911,151 @@
     }
   }
 
+  // ========== NebulaEmptyPageModule ==========
+  /**
+   * Shows the time, a greeting and the weather on Zen's empty page. The
+   * weather comes from Open-Meteo, and only once a city is set.
+   */
+  class NebulaEmptyPageModule {
+    static WEATHER_AGE = 15 * 60_000;
+    // Open-Meteo's codes, up to and including the first number.
+    static WEATHER = [
+      [0, "Clear", "sunny", "night-clear"],
+      [1, "Mostly clear", "mostly-sunny", "night-mostly-clear"],
+      [2, "Partly cloudy", "partly-sunny", "night-mostly-clear"],
+      [3, "Cloudy", "cloudy"],
+      [48, "Fog", "fog"],
+      [55, "Drizzle", "showers"],
+      [57, "Freezing drizzle", "freezing-rain"],
+      [65, "Rain", "rain"],
+      [67, "Freezing rain", "freezing-rain"],
+      [77, "Snow", "snow"],
+      [82, "Showers", "showers"],
+      [86, "Snow showers", "flurries"],
+      [99, "Thunderstorm", "thunderstorms"],
+    ];
+
+    async init() {
+      await Nebula.ready;
+      const part = (name) => {
+        const node = document.createElementNS(
+          "http://www.w3.org/1999/xhtml",
+          "div",
+        );
+        node.id = `nebula-greeting${name}`;
+        return node;
+      };
+      this.box = part("");
+      this.time = part("-time");
+      this.text = part("-text");
+      this.weather = part("-weather");
+      this.box.append(this.time, this.text, this.weather);
+      document.getElementById("tabbrowser-tabbox").append(this.box);
+
+      this.observer = new MutationObserver(() => this.update());
+      this.observer.observe(document.documentElement, {
+        attributeFilter: ["zen-has-empty-tab"],
+      });
+      Nebula.watch(
+        ["nebula-empty-time", "nebula-empty-time-format", "nebula-empty-text"],
+        () => this.update(),
+      );
+      Nebula.watch(["nebula-empty-city", "nebula-empty-unit"], () => {
+        this.loaded = 0;
+        this.weather.replaceChildren();
+        this.update();
+      });
+    }
+
+    /** Runs when the empty page opens, then every minute while it is open. */
+    update() {
+      clearTimeout(this.timer);
+      const root = document.documentElement;
+      if (root.getAttribute("zen-has-empty-tab") !== "true") return;
+      const now = new Date();
+      const hour = now.getHours();
+      const hourCycle = [undefined, "h12", "h23"][
+        Nebula.getPref("nebula-empty-time-format")
+      ];
+      this.time.textContent = Nebula.getPref("nebula-empty-time")
+        ? new Services.intl.DateTimeFormat(undefined, {
+            hour: "numeric",
+            minute: "2-digit",
+            hourCycle,
+          }).format(now)
+        : "";
+      const part =
+        hour < 5 || hour >= 18 ? "evening" : hour < 12 ? "morning" : "afternoon";
+      this.text.textContent = Nebula.getPref("nebula-empty-text")
+        ? `Good ${part}`
+        : "";
+      this.loadWeather();
+      this.timer = setTimeout(
+        () => this.update(),
+        60_000 - (Date.now() % 60_000),
+      );
+    }
+
+    async loadWeather() {
+      const city = Nebula.getPref("nebula-empty-city").trim();
+      const { WEATHER, WEATHER_AGE } = NebulaEmptyPageModule;
+      if (!city || Date.now() - this.loaded < WEATHER_AGE) return;
+      const started = (this.loaded = Date.now());
+      const get = async (url, query) => {
+        const response = await fetch(`${url}?${new URLSearchParams(query)}`, {
+          credentials: "omit",
+        });
+        if (!response.ok) throw new Error(`${response.status}`);
+        return response.json();
+      };
+      try {
+        const { results } = await get(
+          "https://geocoding-api.open-meteo.com/v1/search",
+          { name: city, count: 1 },
+        );
+        if (!results) throw new Error("no city with this name");
+        const { current, daily } = await get(
+          "https://api.open-meteo.com/v1/forecast",
+          {
+            latitude: results[0].latitude,
+            longitude: results[0].longitude,
+            current: "temperature_2m,weather_code,is_day",
+            daily: "temperature_2m_max,temperature_2m_min",
+            temperature_unit: ["celsius", "fahrenheit"][
+              Nebula.getPref("nebula-empty-unit")
+            ],
+            timezone: "auto",
+            forecast_days: 1,
+          },
+        );
+        if (started !== this.loaded) return; // the settings changed meanwhile
+        const [, label, day, night = day] = WEATHER.find(
+          ([code]) => current.weather_code <= code,
+        );
+        const degrees = (value) => `${Math.round(value)}°`;
+        const icon = document.createElementNS(
+          "http://www.w3.org/1999/xhtml",
+          "img",
+        );
+        icon.src = `chrome://browser/skin/weather/${current.is_day ? day : night}.svg`;
+        icon.alt = "";
+        this.weather.replaceChildren(
+          icon,
+          `${degrees(current.temperature_2m)}, ${label.toLowerCase()}. High ${degrees(daily.temperature_2m_max[0])}, low ${degrees(daily.temperature_2m_min[0])}`,
+        );
+      } catch (err) {
+        if (started === this.loaded) this.weather.replaceChildren();
+        Nebula.logger.warn(`[EmptyPage] No weather for "${city}": ${err}`);
+      }
+    }
+
+    destroy() {
+      clearTimeout(this.timer);
+      this.observer?.disconnect();
+      this.box?.remove();
+    }
+  }
+
   // ========== NebulaSettingsPageModule ==========
   /**
    * Opens Nebula's own settings page from its settings button in Sine's mod
@@ -2018,6 +2163,7 @@
     NebulaTabSweeperModule,
     NebulaSearchSuggestionsModule,
     NebulaPopupBlurModule,
+    NebulaEmptyPageModule,
     NebulaSettingsPageModule,
   ])
     Nebula.register(ModuleClass);

@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.2.0 (2026-12-26)
+
+- The empty page shows the time, a greeting and the weather. Choose what it shows, its size and the time format in the new **Empty page** settings. The weather is off until you enter a city there, and comes from open-meteo.com.
+
 ## Arcturus 1.1.3 (2026-12-26)
 
 - Workspace colors: the custom color row is tidy again. The color fills its rounded box, the number no longer touches its arrows, and everything has the same height.

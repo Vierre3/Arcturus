@@ -1,0 +1,58 @@
+/* ---------------------- GREETING ON THE EMPTY PAGE ---------------------- */
+
+/* Time, greeting and weather, filled in by NebulaEmptyPageModule. It ends
+   above the place where Zen opens the address bar on an empty page. */
+#nebula-greeting {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 28%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 0.4em;
+  font-size: calc(1.4 * var(--var-nebula-greeting-size, 100%));
+  line-height: 1.2;
+  color: var(--toolbox-textcolor);
+  pointer-events: none;
+
+  :root:not([zen-has-empty-tab="true"]) & {
+    display: none;
+  }
+
+  & > :empty {
+    display: none;
+  }
+}
+
+#nebula-greeting-time {
+  font-size: 3.6em;
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+#nebula-greeting-text {
+  font-size: 1.3em;
+}
+
+#nebula-greeting-weather {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+
+  & img {
+    width: 1.5em;
+    height: 1.5em;
+
+    /* The icons have a light and a dark version; match Zen's text color. */
+    :root[zen-should-be-dark-mode="true"] & {
+      color-scheme: dark;
+    }
+
+    :root[zen-should-be-dark-mode="false"] & {
+      color-scheme: light;
+    }
+  }
+}

@@ -859,6 +859,102 @@
   },
   {
     "type": "text",
+    "label": "🏠 Empty page",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "👋 Greeting"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-empty-time",
+    "label": "Show the time",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-empty-time-format",
+    "label": "Time format",
+    "value": "number",
+    "placeholder": false,
+    "defaultValue": 0,
+    "options": [
+      {
+        "value": 0,
+        "label": "System"
+      },
+      {
+        "value": 1,
+        "label": "12 hours"
+      },
+      {
+        "value": 2,
+        "label": "24 hours"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-empty-text",
+    "label": "Show a greeting",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-greeting-size",
+    "label": "Size",
+    "defaultValue": "100%",
+    "placeholder": "e.g. 100%",
+    "min": 60,
+    "max": 160,
+    "unit": "%",
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🌤️ Weather"
+  },
+  {
+    "type": "string",
+    "text": true,
+    "property": "nebula-empty-city",
+    "label": "City",
+    "defaultValue": "",
+    "placeholder": "e.g. Paris",
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-empty-unit",
+    "label": "Temperature",
+    "value": "number",
+    "placeholder": false,
+    "defaultValue": 0,
+    "options": [
+      {
+        "value": 0,
+        "label": "Celsius"
+      },
+      {
+        "value": 1,
+        "label": "Fahrenheit"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "id": "nebula-empty-note",
+    "label": "The weather comes from open-meteo.com, which receives the city you enter. Leave it empty for no weather.",
+    "size": "12px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
     "label": "🎬 Motion and media",
     "margin": "24px 0 12px",
     "size": "20px"

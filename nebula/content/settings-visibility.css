@@ -119,6 +119,12 @@
       }
     }
 
+    @media not (-moz-pref("nebula-empty-time")) {
+      #nebula-empty-time-format {
+        display: none !important;
+      }
+    }
+
     @media not (-moz-pref("nebula-switcher-transparent")) {
       #var-nebula-switcher-tint {
         display: none !important;
