@@ -10,24 +10,24 @@
 
 It installs with [Sine](https://github.com/CosmoCreeper/Sine), and one settings page covers everything, with no CSS to write. It is based on [Nebula Nova](https://github.com/ItsTatsuya/Nebula-Nova).
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/arcturus.webp" alt="Zen Browser with the Arcturus theme: a floating glass sidebar with a music player over a photo of a red sandstone canyon" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/arcturus.webp?v=1.3.7" alt="Zen Browser with the Arcturus theme: a floating glass sidebar with a music player over a photo of a red sandstone canyon" width="100%"></p>
 
 ## It takes your colors
 
-The window, the sidebar and the empty page all follow the color of your workspace. You choose how much of your desktop shows through, from very clear to solid. The light and dark themes change the text and the panels, and leave your color as it is.
+The window, the sidebar and the empty page all follow the color of your workspace. You choose how much of your desktop shows through, from very clear to solid. The light and dark themes change the text and the panels, and leave your color as it is. Tab names follow the theme, or stay light or dark if you prefer.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png?v=1.3.5" alt="Arcturus theme for Zen Browser in blue, very see-through" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png?v=1.3.5" alt="Arcturus theme for Zen Browser in green, a little less see-through" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png?v=1.3.5" alt="Arcturus theme for Zen Browser in orange with the light theme, more solid" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png?v=1.3.5" alt="Arcturus theme for Zen Browser in pink with the light theme, fully solid" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png?v=1.3.7" alt="Arcturus theme for Zen Browser in blue, very see-through" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png?v=1.3.7" alt="Arcturus theme for Zen Browser in green, a little less see-through" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png?v=1.3.7" alt="Arcturus theme for Zen Browser in orange with the light theme, more solid" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png?v=1.3.7" alt="Arcturus theme for Zen Browser in pink with the light theme, fully solid" width="49%">
 </p>
 
 ## Switch tabs with previews
 
 Hold Option or Ctrl and press Tab to go through your recent tabs. The previews sit on see-through glass in the middle of the window, and you choose the shortcut, how many tabs it shows and how big they are.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/tab-switcher.png" alt="The Arcturus tab switcher in Zen Browser: five page previews on glass over the page" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/tab-switcher.png?v=1.3.7" alt="The Arcturus tab switcher in Zen Browser: five page previews on glass over the page" width="100%"></p>
 
 ## Search from one bar
 
@@ -35,13 +35,13 @@ Type, and the bar itself tells you what Enter does: **Search with Google**, or w
 
 Under it are your past searches, pages you have visited and your open tabs, including those in other workspaces.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.3.4" alt="The Arcturus address bar in Zen Browser: Search with Google written after the text, YouTube on the right, and past searches, a visited page and open tabs listed under it" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.3.7" alt="The Arcturus address bar in Zen Browser: Search with Google written after the text, YouTube on the right, and past searches, a visited page and open tabs listed under it" width="100%"></p>
 
 ## Screenshots with the right corners
 
 Pick a card, a video or a picture with Zen's screenshot tool, and it is saved with its own rounded corners, without the page showing behind them. The outline follows that shape before and after you pick it, and the tool has the same glass as everything else.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/screenshot-tool.png?v=1.3.1" alt="Zen Browser's screenshot tool with the Arcturus theme: a rounded picture outlined along its corners, with Copy and Download buttons in glass" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/screenshot-tool.png?v=1.3.7" alt="Zen Browser's screenshot tool with the Arcturus theme: a rounded picture outlined along its corners, with Copy and Download buttons in glass" width="100%"></p>
 
 ## Picture in picture like Arc's
 
@@ -79,7 +79,7 @@ Videos pop out in a clean window with the controls laid out like Arc's: 15 secon
 
 ## Settings
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png?v=1.3.3" alt="The Arcturus settings page in Zen Browser: the menu on the left, the sidebar and tab settings, and a live preview beside them" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png?v=1.3.7" alt="The Arcturus settings page in Zen Browser: the menu on the left, the sidebar and tab settings, and a live preview beside them" width="100%"></p>
 
 Open **Settings → Sine Mods → Arcturus → ⚙**. Over 100 options are sorted by what they change: appearance, tabs and sidebar, address bar, tab switcher, unused tabs, window and toolbar, media and video, and the empty page. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
 
