@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.2.3 (2026-12-26)
+
+- The Arcturus settings page has a logo in your workspace color, and its tab has the same icon as Zen's settings.
+
 ## Arcturus 1.2.2 (2026-12-26)
 
 - The Arcturus settings page now fits Zen's own settings: a menu on the left, the search box on top, and Zen's colors, cards and accent. The live preview stays beside the settings.

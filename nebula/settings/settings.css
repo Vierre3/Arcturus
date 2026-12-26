@@ -126,7 +126,33 @@ header {
   display: flex;
   gap: 8px;
   align-items: baseline;
-  padding-inline: 12px;
+  padding-inline: 8px 12px;
+
+  /* Centered over the menu's icons, as the logo in Zen's settings. It keeps
+   * the workspace color's hue, at a lightness its star stands out on. */
+  & .logo {
+    --hue: var(--window-color, var(--accent));
+
+    align-self: center;
+    width: var(--page-nav-heading-logo-size);
+    border-radius: 6.5px;
+    background: linear-gradient(
+      135deg,
+      oklch(from var(--hue) 0.36 c h),
+      oklch(from var(--hue) 0.68 c h)
+    );
+
+    & path {
+      fill: none;
+      stroke: rgb(255 255 255 / 60%);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+    }
+
+    & circle {
+      fill: #fff;
+    }
+  }
 
   & h1 {
     font-size: var(--font-size-xlarge);

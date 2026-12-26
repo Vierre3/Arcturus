@@ -740,12 +740,16 @@ $("#confirm").addEventListener("close", ({ target }) => {
   target.returnValue = "";
 });
 
-// The "Zen color" choices show the color of the window the page is in.
-const outside = window.browsingContext.topChromeWindow;
-if (outside) {
-  const accent = outside
+// The logo and the "Zen color" choices show the color of the window the page
+// is in. It may have changed whenever the page is back in use.
+function takeWindowColor() {
+  const outside = window.browsingContext.topChromeWindow;
+  if (!outside) return;
+  const color = outside
     .getComputedStyle(outside.document.documentElement)
     .getPropertyValue("--zen-primary-color");
-  if (accent)
-    document.documentElement.style.setProperty("--window-color", accent);
+  if (color) document.documentElement.style.setProperty("--window-color", color);
 }
+takeWindowColor();
+window.addEventListener("focus", takeWindowColor);
+document.addEventListener("visibilitychange", takeWindowColor);
