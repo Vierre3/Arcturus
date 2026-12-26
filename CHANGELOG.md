@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.2.5 (2026-12-26)
+
+- After an update, Sine's popup asks for a restart only when one is needed. Otherwise it says that Arcturus has been updated.
+- An update no longer starts the script a second time on top of the running one, and the settings page shows its new style right away.
+
 ## Arcturus 1.2.4 (2026-12-26)
 
 - Sine's popups, such as the one asking for a restart after a mod update, have the same glass look as Zen's own notices.

@@ -211,10 +211,11 @@ browser[transparent="true"] {
 }
 
 .sineToast {
+  padding: 10px 16px !important;
   font-size: 14px;
 
   &:has(button) {
-    padding: 10px 10px 10px 16px !important;
+    padding-right: 10px !important;
   }
 
   & button {

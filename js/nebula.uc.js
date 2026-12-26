@@ -2148,6 +2148,74 @@
     }
   }
 
+  // ========== NebulaUpdateNoticeModule ==========
+  /**
+   * Sine asks for a restart after every update of a mod with scripts. Styles
+   * and the settings page are in use right away, so its notice asks only when
+   * this script or the list of settings changed, or another mod with scripts
+   * was updated too.
+   */
+  class NebulaUpdateNoticeModule {
+    async init() {
+      // Sine would run this script again on top of itself after an update.
+      window.addUnloadListener?.(null);
+      const before = await this.read();
+      await Nebula.ready;
+      // Sine adds the box for its notices a moment after this script starts.
+      const watchBox = () => {
+        const box = document.querySelector(".sineToastManager");
+        if (box) this.observer.observe(box, { childList: true });
+      };
+      this.observer = new MutationObserver(async () => {
+        watchBox();
+        const notice = document.querySelector('.sineToast[data-id="2"]');
+        if (!notice || notice === this.notice) return;
+        this.notice = notice;
+        // The settings page would keep its old styles.
+        ChromeUtils.clearResourceCache({ types: ["stylesheet"] });
+        if ((await this.read()) !== before) return;
+        const [title, description] = notice.querySelectorAll("span");
+        this.write(title, "Arcturus has been updated.");
+        this.write(description, "The new version is ready, no restart needed.");
+        notice.querySelector("button")?.remove();
+      });
+      this.observer.observe(document.body, { childList: true });
+      watchBox();
+    }
+
+    /** Everything that needs a restart when it changes. */
+    async read() {
+      const mods = PathUtils.join(
+        Services.dirsvc.get("UChrm", Ci.nsIFile).path,
+        "sine-mods",
+      );
+      const { arcturus, ...others } = await IOUtils.readJSON(
+        PathUtils.join(mods, "mods.json"),
+      );
+      return JSON.stringify([
+        await IOUtils.readUTF8(
+          PathUtils.join(mods, "arcturus", "js", "nebula.uc.js"),
+        ),
+        await IOUtils.readUTF8(
+          PathUtils.join(mods, "arcturus", "preferences.json"),
+        ),
+        Object.values(others)
+          .filter((mod) => mod.scripts)
+          .map((mod) => [mod.id, mod.updatedAt]),
+      ]);
+    }
+
+    write(span, text) {
+      span.removeAttribute("data-l10n-id");
+      span.removeAttribute("data-l10n-args");
+      span.textContent = text;
+    }
+
+    destroy() {
+      this.observer?.disconnect();
+    }
+  }
+
   for (const ModuleClass of [
     NebulaPolyfillModule,
     NebulaGradientSliderModule,
@@ -2164,6 +2232,7 @@
     NebulaPopupBlurModule,
     NebulaEmptyPageModule,
     NebulaSettingsPageModule,
+    NebulaUpdateNoticeModule,
   ])
     Nebula.register(ModuleClass);
 
