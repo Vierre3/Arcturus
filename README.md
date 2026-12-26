@@ -43,11 +43,13 @@ Pick a card, a video or a picture with Zen's screenshot tool, and it is saved wi
 
 <p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/screenshot-tool.png?v=1.3.12" alt="Zen Browser's screenshot tool with the Arcturus theme: a rounded picture outlined along its corners, with Copy and Download buttons in glass" width="100%"></p>
 
-## Picture in picture like Arc's
+## Media player and picture in picture
 
-Videos pop out in a clean window with the controls laid out like Arc's: 15 second jumps, volume, speed, captions and full screen. It opens in a corner, and a two-finger swipe moves it to another one.
+While you are on another tab, the media player at the bottom of the sidebar shows what is playing. Point at it to see the title and the timeline, or to pop the video out.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/picture-in-picture.png?v=1.3.14" alt="The Arcturus picture in picture window in Zen Browser, with play, 15 second jumps, the timeline, volume, speed, captions and full screen" width="75%"></p>
+The video opens in a clean window in a corner, with the controls laid out like Arc's: 15 second jumps, volume, speed, captions and full screen. A two-finger swipe moves it to another corner.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/picture-in-picture.png?v=1.4.3" alt="The media player in the Arcturus sidebar in Zen Browser, and the same video popped out in picture in picture, with play, 15 second jumps, the timeline, volume, speed, captions and full screen" width="100%"></p>
 
 ## Everything it adds to Nebula Nova
 
