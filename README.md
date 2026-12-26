@@ -10,7 +10,7 @@
 
 It installs with [Sine](https://github.com/CosmoCreeper/Sine), and one settings page covers everything, with no CSS to write. It is based on [Nebula Nova](https://github.com/ItsTatsuya/Nebula-Nova).
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/arcturus.webp?v=1.3.12" alt="Zen Browser with the Arcturus theme: a floating glass sidebar with a music player over a photo of a red sandstone canyon" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/arcturus.webp?v=1.4.3" alt="Zen Browser with the Arcturus theme: a floating glass sidebar over a photo of a red sandstone canyon" width="100%"></p>
 
 ## It takes your colors
 
@@ -18,7 +18,7 @@ The window, the sidebar and the empty page all follow the color of your workspac
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png?v=1.3.12" alt="Arcturus theme for Zen Browser in blue, very see-through" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png?v=1.3.12" alt="Arcturus theme for Zen Browser in green, a little less see-through" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png?v=1.4.3" alt="Arcturus theme for Zen Browser in green, a little less see-through" width="49%">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png?v=1.3.14" alt="Arcturus theme for Zen Browser in orange with the light theme, more solid" width="49%">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png?v=1.3.14" alt="Arcturus theme for Zen Browser in pink with the light theme, fully solid" width="49%">
 </p>
