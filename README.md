@@ -14,13 +14,13 @@ It installs with [Sine](https://github.com/CosmoCreeper/Sine), and one settings 
 
 ## It takes your colors
 
-The window, the sidebar and the empty page all follow the color of your workspace, and let your desktop show through.
+The window, the sidebar and the empty page all follow the color of your workspace. You choose how much of your desktop shows through, from very clear to solid. The light and dark themes change the text and the panels, and leave your color as it is.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png" alt="Arcturus theme for Zen Browser in blue: the empty page with the time and weather, and a closed folder in the sidebar" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png" alt="Arcturus theme for Zen Browser in green: an open folder and the music player in the glass sidebar" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png?v=1.3.4" alt="Arcturus theme for Zen Browser in orange: new tab search, a wide sidebar and a small picture in picture window" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png" alt="Arcturus theme for Zen Browser in pink: the workspace color panel, a wide sidebar and a large picture in picture window with all its controls" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png?v=1.3.5" alt="Arcturus theme for Zen Browser in blue, very see-through" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png?v=1.3.5" alt="Arcturus theme for Zen Browser in green, a little less see-through" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png?v=1.3.5" alt="Arcturus theme for Zen Browser in orange with the light theme, more solid" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png?v=1.3.5" alt="Arcturus theme for Zen Browser in pink with the light theme, fully solid" width="49%">
 </p>
 
 ## Switch tabs with previews
@@ -43,6 +43,12 @@ Pick a card, a video or a picture with Zen's screenshot tool, and it is saved wi
 
 <p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/screenshot-tool.png?v=1.3.1" alt="Zen Browser's screenshot tool with the Arcturus theme: a rounded picture outlined along its corners, with Copy and Download buttons in glass" width="100%"></p>
 
+## Picture in picture like Arc's
+
+Videos pop out in a clean window with the controls laid out like Arc's: 15 second jumps, volume, speed, captions and full screen. It opens in a corner, and a two-finger swipe moves it to another one.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/picture-in-picture.png" alt="The Arcturus picture in picture window in Zen Browser, with play, 15 second jumps, the timeline, volume, speed, captions and full screen" width="75%"></p>
+
 ## Everything it adds to Nebula Nova
 
 **Look**
@@ -61,7 +67,7 @@ Pick a card, a video or a picture with Zen's screenshot tool, and it is saved wi
 
 - **Address bar** that searches the web or the site you are on, and is edited in place when you click it in the sidebar.
 - **Screenshots** cut to the shape of what you pick.
-- **Picture in picture** laid out like Arc's, in a video window that opens in a corner and moves between corners with a two-finger swipe.
+- **Picture in picture** laid out like Arc's, moved between corners with a swipe.
 
 ## Install on Zen Browser
 
