@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.4.4 (2026-12-26)
+
+- The tab switcher no longer has a pale ring between its panel and its shadow.
+
 ## Arcturus 1.4.3 (2026-12-26)
 
 - A link's address no longer stays on screen after you close what the link opened, such as an issue in a GitHub project.

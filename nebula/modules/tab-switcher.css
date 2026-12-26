@@ -11,6 +11,8 @@
   --panel-border-radius: var(--nebula-switcher-radius) !important;
   /* Same space above and below the selected preview as at its sides. */
   --panel-padding: 13px 10px !important;
+  /* No gap between the panel and its shadow. */
+  --panel-box-shadow-margin: 0px !important;
 
   border-radius: var(--nebula-switcher-radius) !important;
   scale: var(--nebula-switcher-scale, 0.7) !important;
