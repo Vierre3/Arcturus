@@ -724,6 +724,38 @@
     }
   }
 
+  // ========== NebulaThemeModule ==========
+  /** Zen fades workspace colors to white in light mode, and picks light or dark
+   * tab names from the color. Here the color stays the same in both modes, and
+   * the names follow the mode. */
+  class NebulaThemeModule {
+    async init() {
+      await window.gZenWorkspaces?.promiseInitialized;
+      const picker = window.gZenThemePicker;
+      if (!picker?.promiseInitialized || window.Nebula === undefined) return;
+      this.picker = picker;
+      Object.defineProperty(picker, "underlay", {
+        value: [19, 19, 19],
+        configurable: true,
+      });
+      picker.shouldBeDarkMode = () => picker.isDarkMode;
+      this.refresh();
+    }
+
+    refresh() {
+      for (const { uuid } of gZenWorkspaces.getWorkspaces())
+        this.picker.invalidateGradientCache(uuid);
+      this.picker.onWorkspaceChange(gZenWorkspaces.getActiveWorkspace());
+    }
+
+    destroy() {
+      if (!this.picker) return;
+      delete this.picker.underlay;
+      delete this.picker.shouldBeDarkMode;
+      if (!window.closed) this.refresh();
+    }
+  }
+
   // ========== NebulaMediaCoverArtModule ==========
   class NebulaMediaCoverArtModule {
     constructor() {
@@ -2461,6 +2493,7 @@
   for (const ModuleClass of [
     NebulaPolyfillModule,
     NebulaGradientSliderModule,
+    NebulaThemeModule,
     NebulaMediaCoverArtModule,
     NebulaMediaHeightModule,
     NebulaMenuModule,

@@ -356,8 +356,8 @@
     "type": "string",
     "property": "var-nebula-color-glass-light",
     "label": "Glass in light mode",
-    "defaultValue": "rgba(255,255,255,0.4)",
-    "placeholder": "rgba(255,255,255,0.4)",
+    "defaultValue": "rgba(190, 194, 203, 0.62)",
+    "placeholder": "rgba(190, 194, 203, 0.62)",
     "margin": "12px 0"
   },
   {
@@ -427,8 +427,8 @@
     "type": "string",
     "property": "var-nebula-urlbar-light",
     "label": "Open address bar in light mode",
-    "defaultValue": "rgba(255, 255, 255, 0.7)",
-    "placeholder": "rgba(255, 255, 255, 0.7)",
+    "defaultValue": "rgba(205, 208, 215, 0.7)",
+    "placeholder": "rgba(205, 208, 215, 0.7)",
     "margin": "12px 0"
   },
   {

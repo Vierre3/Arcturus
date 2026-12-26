@@ -7,7 +7,7 @@
   --nebula-glass: blur(var(--var-nebula-glass-blur, 32px))
     saturate(var(--var-nebula-glass-saturation, 140%)) !important;
   --nebula-color-glass: light-dark(
-    var(--var-nebula-color-glass-light, rgb(255 255 255 / 40%)),
+    var(--var-nebula-color-glass-light, rgb(190 194 203 / 62%)),
     var(--var-nebula-color-glass-dark, rgb(0 0 0 / 40%))
   ) !important;
 
@@ -20,7 +20,7 @@
   /* The open address bar, and other surfaces that must not take the workspace
    * color. */
   --nebula-color-bar: light-dark(
-    var(--var-nebula-urlbar-light, rgb(255 255 255 / 70%)),
+    var(--var-nebula-urlbar-light, rgb(205 208 215 / 70%)),
     var(--var-nebula-urlbar-dark, rgb(50 50 50 / 70%))
   ) !important;
 
@@ -132,7 +132,7 @@
   @media not (-moz-pref("nebula-show-color-settings")) {
     :root {
       --nebula-color-glass: light-dark(
-        rgb(255 255 255 / 55%),
+        rgb(190 194 203 / 75%),
         rgb(0 0 0 / 50%)
       ) !important;
     }
@@ -147,7 +147,7 @@
   @media not (-moz-pref("nebula-show-color-settings")) {
     :root {
       --nebula-color-glass: light-dark(
-        rgb(255 255 255 / 30%),
+        rgb(190 194 203 / 45%),
         rgb(0 0 0 / 30%)
       ) !important;
     }

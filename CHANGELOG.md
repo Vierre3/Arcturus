@@ -1,5 +1,11 @@
 # Changelog
 
+## Arcturus 1.3.5 (2026-12-26)
+
+- The light theme keeps your workspace color as strong as the dark theme does, instead of fading it to white.
+- Tab names follow the theme: dark in the light theme, light in the dark theme.
+- In the light theme, menus, panels, the find bar and the open address bar are a light cool gray instead of white, and the tab switcher's names are dark.
+
 ## Arcturus 1.3.4 (2026-12-26)
 
 - In dark mode, the open address bar is clearer glass, closer to the panels. Page questions and Zen's notices in the sidebar use the same glass.
