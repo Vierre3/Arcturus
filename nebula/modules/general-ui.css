@@ -28,6 +28,13 @@ browser[transparent="true"] {
   --zen-main-browser-background: transparent !important;
 }
 
+/* ---------------------- WORKSPACE COLORS: SLIDER ---------------------- */
+
+/* Zen drops the gradient while the wave is flat, so none of it looks light. */
+#PanelUI-zen-gradient-slider-wave path {
+  stroke: url(#PanelUI-zen-gradient-generator-slider-wave-gradient) !important;
+}
+
 /* ---------------------- WORKSPACE COLORS: CUSTOM COLOR ---------------------- */
 
 /* Zen leaves this row uneven: a square color in a rounded box, the number

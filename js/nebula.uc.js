@@ -706,7 +706,9 @@
   }
 
   // ========== NebulaGradientSliderModule ==========
-  /** Lets the color opacity slider reach 0, and marks the window when it does. */
+  /** Lets the color opacity slider reach 0, and marks the window when it does.
+   * Zen may have read the old minimum by then and light the wave up to the wrong
+   * place, so the light part is set from the slider each time Zen draws it. */
   class NebulaGradientSliderModule {
     init() {
       const slider = document.getElementById(
@@ -721,6 +723,24 @@
         );
       slider.addEventListener("input", sync);
       sync();
+
+      const gradient = document.getElementById(
+        "PanelUI-zen-gradient-generator-slider-wave-gradient",
+      );
+      // In the wave's own coordinates (its two ends), as a gradient sized by the
+      // shape is not painted once the wave is a flat line.
+      gradient.setAttribute("gradientUnits", "userSpaceOnUse");
+      gradient.setAttribute("x1", 51);
+      gradient.setAttribute("x2", 367);
+      const [, light, dim] = gradient.children;
+      const observer = new MutationObserver(() => draw());
+      const draw = () => {
+        for (const stop of [light, dim])
+          stop.setAttribute("offset", slider.value / slider.max);
+        observer.takeRecords();
+      };
+      observer.observe(light, { attributeFilter: ["offset"] });
+      draw();
     }
   }
 

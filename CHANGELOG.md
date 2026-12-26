@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.3.8 (2026-12-26)
+
+- The transparency slider in the theme panel lights the wave up to the handle, whatever loads first.
+
 ## Arcturus 1.3.7 (2026-12-26)
 
 - New setting, Tab text: follow the theme, or keep the sidebar text light or dark in both themes.
