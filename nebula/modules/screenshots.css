@@ -10,12 +10,6 @@ screenshots-buttons {
 
   top: calc(var(--zen-element-separation) * 2) !important;
   inset-inline-end: calc(var(--zen-element-separation) * 2) !important;
-  color-scheme: var(--nebula-window-scheme) !important;
-  color: light-dark(rgb(30 30 30), rgb(235 235 235)) !important;
-  background: var(--nebula-glass-panel) !important;
-  backdrop-filter: var(--nebula-glass-over-page) !important;
-  border-radius: var(--nebula-border-radius) !important;
-  box-shadow: var(--nebula-glass-shadow) !important;
 }
 
 screenshots-buttons[mode="screenshots"] {
@@ -54,7 +48,6 @@ screenshots-buttons[mode="screenshots"] {
 
 @-moz-document url-prefix("chrome://browser/content/screenshots/screenshots-preview.html") {
   :root {
-    --button-border-radius: var(--nebula-radius-inner) !important;
     --button-background-color: color-mix(
       in srgb,
       currentcolor 10%,
@@ -70,14 +63,7 @@ screenshots-buttons[mode="screenshots"] {
       --button-background-color-hover
     ) !important;
     --button-text-color-primary: currentcolor !important;
-    --button-text-color-primary-hover: currentcolor !important;
-    --button-border-color-primary: transparent !important;
-    --button-border-color-primary-hover: transparent !important;
 
-    background: none !important;
-  }
-
-  body {
     background: none !important;
   }
 

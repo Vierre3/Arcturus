@@ -540,16 +540,17 @@ function count() {
   $("#reset-all").disabled = $("#export").disabled = !changed;
 }
 
-const NAV_ICONS = [
-  "palette",
-  "sidebar",
-  "window",
-  "home",
-  "sparkles",
-  "tab",
-  "video",
-  "trash",
-];
+const NAV_ICONS = {
+  Appearance: "palette",
+  "Tabs and sidebar": "sidebar",
+  "Address bar": "search-glass",
+  "Tab switcher": "duplicate-tab",
+  "Unused tabs": "trash",
+  "Window and toolbar": "window",
+  "Media and video": "video",
+  Screenshots: "screenshot",
+  "Empty page": "home",
+};
 const plain = (label) => label.replace(/^\P{L}+/u, "");
 
 /** Turns the flat manifest into groups > cards > rows. */
@@ -560,7 +561,7 @@ function build(entries) {
     if (entry.disabledOn?.includes(OS)) continue;
     if (entry.type === "text" && !entry.id) {
       const name = plain(entry.label);
-      const glyph = NAV_ICONS[$("#nav").children.length];
+      const glyph = NAV_ICONS[name];
       group = el(
         "section",
         { className: "group" },
@@ -626,7 +627,9 @@ function search() {
     node.hidden = false;
   let found = false;
   for (const card of document.querySelectorAll(".card")) {
-    const whole = matches(card.querySelector("h3"));
+    const page = card.parentElement.querySelector("h2").textContent;
+    const whole =
+      matches(card.querySelector("h3")) || page.toLowerCase().startsWith(query);
     let any = false;
     for (const item of card.querySelectorAll(":scope > .row, .pair, .note")) {
       item.hidden = !(whole || matches(item));

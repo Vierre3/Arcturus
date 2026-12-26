@@ -38,6 +38,10 @@ function findCorners({ content }, region) {
   const { document, scrollX, scrollY } = content;
 
   const near = (a, b) => Math.abs(a - b) <= 1;
+  const pixels = (value, side) =>
+    value.endsWith("%")
+      ? (parseFloat(value) / 100) * side
+      : parseFloat(value) || 0;
   const corners = [
     ["TopLeft", "left", "top"],
     ["TopRight", "right", "top"],
@@ -50,14 +54,19 @@ function findCorners({ content }, region) {
       const box = element.getBoundingClientRect();
       const left = box.left + scrollX;
       const top = box.top + scrollY;
-      const sides = { left, top, right: left + box.width, bottom: top + box.height };
-      const touched = corners.map(
-        ([, x, y]) => near(sides[x], region[x]) && near(sides[y], region[y]),
-      );
+      const right = left + box.width;
+      const bottom = top + box.height;
+      // This runs for the whole page as the mouse moves: most stop here.
       if (
-        touched.some((touches, i) => touches && !radii[i]) &&
+        (near(left, region.left) || near(right, region.right)) &&
+        (near(top, region.top) || near(bottom, region.bottom)) &&
         element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
       ) {
+        const sides = { left, top, right, bottom };
+        const touched = corners.map(
+          ([, x, y], i) =>
+            !radii[i] && near(sides[x], region[x]) && near(sides[y], region[y]),
+        );
         const style = content.getComputedStyle(element);
         const paints =
           style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
@@ -68,10 +77,6 @@ function findCorners({ content }, region) {
         const inside =
           box.width <= region.right - region.left + 2 &&
           box.height <= region.bottom - region.top + 2;
-        const pixels = (value, side) =>
-          value.endsWith("%")
-            ? (parseFloat(value) / 100) * side
-            : parseFloat(value) || 0;
         const own = corners.map(([corner]) => {
           const [x, y = x] = style[`border${corner}Radius`].split(" ");
           return { x: pixels(x, box.width), y: pixels(y, box.height) };
@@ -84,7 +89,7 @@ function findCorners({ content }, region) {
           box.height / Math.max(b.y + c.y, a.y + d.y),
         );
         own.forEach(({ x, y }, i) => {
-          if (!touched[i] || radii[i]) return;
+          if (!touched[i]) return;
           // A square corner counts only if it is drawn by the selection itself.
           if (x && y ? paints || clips : paints && inside)
             radii[i] = { x: x * shrink, y: y * shrink };
@@ -126,13 +131,12 @@ async function toolStyle({ documentGlobal: window }) {
  * Runs in the page: gives the outlines of the screenshot tool, while hovering
  * and once selected, the corners that the picture will have, or Zen's own.
  */
-const matchOutlines = `function ({ content }, wanted) {
-  const findCorners = ${findCorners};
+function matchOutlines({ content }, wanted) {
   const { overlay } = content.windowGlobalChild.getActor("ScreenshotsComponent");
   const round = (outline, { dimensions }) => {
     const radii = findCorners({ content }, dimensions);
-    const list = (axis) => radii.map((radius) => radius[axis] + "px").join(" ");
-    outline.style.borderRadius = radii ? list("x") + " / " + list("y") : "0";
+    const list = (axis) => radii.map((radius) => `${radius[axis]}px`).join(" ");
+    outline.style.borderRadius = radii ? `${list("x")} / ${list("y")}` : "0";
   };
   // The page keeps its overlay from one screenshot to the next.
   delete overlay.drawHoverElementRegion;
@@ -147,7 +151,7 @@ const matchOutlines = `function ({ content }, wanted) {
     drawSelectionContainer.call(this);
     if (this.state === "selected") round(this.highlightEl, this.selectionRegion);
   };
-}`;
+}
 
 const wanted = () =>
   Services.prefs.getBoolPref("nebula-screenshot-shape", true);
@@ -179,6 +183,10 @@ ScreenshotsUtils.createCanvas = async function (region, browser) {
 ScreenshotsUtils.setPerBrowserState = function (browser, state) {
   setPerBrowserState.call(this, browser, state);
   if (state.overlayState !== "crosshairs") return;
-  runInPage(browser, matchOutlines, wanted());
+  runInPage(
+    browser,
+    `(...args) => { ${findCorners} (${matchOutlines})(...args); }`,
+    wanted(),
+  );
   toolStyle(browser).then((css) => runInPage(browser, styleTool, css));
 };

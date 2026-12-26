@@ -1895,6 +1895,7 @@
    * Firefox offers the search of the site you are on in the address bar. This
    * shows it as a tag in the bar, searches in the page itself where it can, so
    * the site swaps its content as with its own search bar, and lets Enter use it.
+   * The web search that Enter does otherwise is written in the bar too.
    */
   class NebulaSiteSearchModule {
     async init() {
@@ -1903,49 +1904,56 @@
         ChromeUtils.importESModule(
           "moz-src:///browser/components/urlbar/ActionsProviderContextualSearch.sys.mjs",
         );
-      const module = this;
       this.addTag();
       this.moveByRow();
       const { pickElement } = gURLBar;
-      gURLBar.pickElement = async function (element, event) {
-        const result = this.view.getResultFromElement(element);
+      gURLBar.pickElement = async (element, event) => {
         const modified =
           event?.altKey || event?.ctrlKey || event?.metaKey || event?.shiftKey;
         const enter =
           event?.key === "Enter" &&
           !modified &&
-          result?.heuristic &&
-          result.payload.engine &&
-          !this.searchMode &&
-          this.controller.userSelectionBehavior === "none" &&
-          Nebula.getPref("nebula-site-search-enter");
+          gURLBar.controller.userSelectionBehavior === "none" &&
+          this.entersSite(gURLBar.view.getResultFromElement(element));
         if (enter || element?.closest('[data-action="contextual-search"]')) {
-          const searchString = this.value.trim();
+          const searchString = gURLBar.value.trim();
           const query = {
             searchString,
             trimmedSearchString: searchString,
-            isPrivate: this.isPrivate,
+            isPrivate: gURLBar.isPrivate,
           };
-          const controller = { browserWindow: window, input: this };
-          const where = this.controller.whereToOpen(event);
+          const where = gURLBar.controller.whereToOpen(event);
+          // Firefox would load the results over the page.
+          const openLinkIn = async (url, _where, options) => {
+            if (modified || !(await this.searchInPage(url, searchString)))
+              window.openLinkIn(url, where, options);
+          };
+          const browserWindow = new Proxy(window, {
+            get: (target, key) =>
+              key === "openLinkIn" ? openLinkIn : target[key],
+          });
+          const controller = { browserWindow, input: gURLBar };
           const [offer] = (await provider.queryActions(query, controller)) ?? [];
           if (offer?.key === "contextual-search") {
-            this.view.close();
-            this.handleRevert();
+            gURLBar.view.close();
+            gURLBar.handleRevert();
             gBrowser.selectedBrowser.focus();
-            // Firefox would load the results over the page.
-            const { openLinkIn } = window;
-            window.openLinkIn = async (url, _where, options) => {
-              window.openLinkIn = openLinkIn;
-              if (modified || !(await module.searchInPage(url, searchString)))
-                openLinkIn(url, where, options);
-            };
             await provider.pickAction(query, controller, "urlbar");
             return;
           }
         }
-        pickElement.call(this, element, event);
+        pickElement.call(gURLBar, element, event);
       };
+    }
+
+    /** Whether Enter on this result, a web search, goes to the site instead. */
+    entersSite(result) {
+      return !!(
+        result?.heuristic &&
+        result.payload.engine &&
+        !gURLBar.searchMode &&
+        Nebula.getPref("nebula-site-search-enter")
+      );
     }
 
     get offer() {
@@ -1954,7 +1962,7 @@
       );
     }
 
-    /** Stands for the site's row, which urlbar.css hides, in the bar itself. */
+    /** Stand for the two searches' rows, which urlbar.css hides, in the bar. */
     addTag() {
       const { view } = gURLBar;
       const tag = (this.tag = document.createElement("div"));
@@ -1968,6 +1976,9 @@
         gURLBar.pickElement(this.offer, event),
       );
       document.getElementById("zen-site-search-hint").after(tag);
+      const web = (this.web = document.createElement("span"));
+      web.id = "nebula-web-search";
+      gURLBar.querySelector(".urlbar-input-box").after(web);
 
       const { onQueryResults } = view;
       view.onQueryResults = (context) => {
@@ -1982,13 +1993,17 @@
             ).l10nArgs.engine;
         }
         const [first] = context.results;
+        const engine = first?.heuristic && first.payload.engine;
+        if (engine)
+          document.l10n.setAttributes(
+            web,
+            "urlbar-result-action-search-w-engine",
+            { engine },
+          );
+        gURLBar.toggleAttribute("nebula-searches-web", !!engine);
         gURLBar.toggleAttribute(
           "nebula-enter-searches-site",
-          !!offer &&
-            first.heuristic &&
-            !!first.payload.engine &&
-            !gURLBar.searchMode &&
-            Nebula.getPref("nebula-site-search-enter"),
+          !!offer && this.entersSite(first),
         );
       };
     }
@@ -2112,6 +2127,7 @@
       delete gURLBar.view.selectBy;
       gURLBar.removeEventListener("keydown", this.onKey, true);
       this.tag?.remove();
+      this.web?.remove();
     }
   }
 

@@ -64,21 +64,6 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-window-background",
-    "label": "Sidebar and Library match the window border (compact mode, sidebar on the left)",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "zen.view.grey-out-inactive-windows",
-    "label": "Gray out the window when it is not in use",
-    "defaultValue": false,
-    "setDefault": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
     "property": "nebula-blur-popups",
     "label": "Blur menus and popups (Windows 11)",
     "defaultValue": true,
@@ -271,6 +256,92 @@
   },
   {
     "type": "separator",
+    "label": "🔭 Animations",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-tab-switch-animation",
+    "label": "Switching tabs",
+    "value": "number",
+    "defaultValue": 4,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "None",
+        "value": 0
+      },
+      {
+        "label": "Default",
+        "value": 1
+      },
+      {
+        "label": "Smooth bounce",
+        "value": 2
+      },
+      {
+        "label": "Bounce up",
+        "value": 3
+      },
+      {
+        "label": "Crossfade",
+        "value": 4
+      },
+      {
+        "label": "Zoom out",
+        "value": 5
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-tab-loading-animation",
+    "label": "Page loading",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "None",
+        "value": 0
+      },
+      {
+        "label": "Default",
+        "value": 1
+      },
+      {
+        "label": "Strong blur",
+        "value": 2
+      },
+      {
+        "label": "Blur and shrink",
+        "value": 3
+      },
+      {
+        "label": "Grayscale",
+        "value": 4
+      },
+      {
+        "label": "Grayscale and blur",
+        "value": 5
+      },
+      {
+        "label": "Classic blur",
+        "value": 6
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-disable-menu-animations",
+    "label": "Turn off menu animations",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
     "label": "🖌️ Colors",
     "margin": "16px 0 12px"
   },
@@ -440,7 +511,102 @@
   },
   {
     "type": "separator",
-    "label": "🛸 Tab style",
+    "label": "🧱 Sidebar",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-window-background",
+    "label": "Sidebar and Library match the window border (compact mode, sidebar on the left)",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "zen.view.compact.toolbar-flash-popup",
+    "label": "Show the hidden sidebar for a moment when the tab changes",
+    "defaultValue": false,
+    "setDefault": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🛸 Tabs",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-pinned-tabs-bg",
+    "label": "Remove pinned tab backgrounds",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-disable-container-styling",
+    "label": "Turn off container tab colors",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-default-sound-style",
+    "label": "Sound indicator on tabs",
+    "value": "number",
+    "defaultValue": 2,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Zen default",
+        "value": 0
+      },
+      {
+        "label": "Animated bars",
+        "value": 1
+      },
+      {
+        "label": "Floating",
+        "value": 2
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🌐 Tab icons",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "browser.tabs.fadeOutExplicitlyUnloadedTabs",
+    "label": "Fade the icons of unloaded tabs",
+    "defaultValue": false,
+    "setDefault": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-steady-icons",
+    "label": "Keep tab icons steady while pages load",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "nebula-icon-wait",
+    "label": "Wait for a site's final icon",
+    "defaultValue": 600,
+    "placeholder": "600",
+    "min": 0,
+    "max": 3000,
+    "suffix": "ms",
+    "step": 100,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🌈 Glow",
     "margin": "16px 0 12px"
   },
   {
@@ -564,91 +730,6 @@
     "margin": "12px 0"
   },
   {
-    "type": "checkbox",
-    "property": "nebula-pinned-tabs-bg",
-    "label": "Remove pinned tab backgrounds",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "browser.tabs.fadeOutExplicitlyUnloadedTabs",
-    "label": "Fade the icons of unloaded tabs",
-    "defaultValue": false,
-    "setDefault": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-steady-icons",
-    "label": "Keep tab icons steady while pages load",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "string",
-    "value": "number",
-    "property": "nebula-icon-wait",
-    "label": "Wait for a site's final icon",
-    "defaultValue": 600,
-    "placeholder": "600",
-    "min": 0,
-    "max": 3000,
-    "suffix": "ms",
-    "step": 100,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "zen.view.compact.toolbar-flash-popup",
-    "label": "Show the hidden sidebar for a moment when the tab changes",
-    "defaultValue": false,
-    "setDefault": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-disable-container-styling",
-    "label": "Turn off container tab colors",
-    "defaultValue": false,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-folder-styling",
-    "label": "Restyle Zen folders",
-    "defaultValue": false,
-    "margin": "12px 0"
-  },
-  {
-    "type": "dropdown",
-    "property": "nebula-folder-color",
-    "label": "Folder color",
-    "value": "number",
-    "defaultValue": 0,
-    "placeholder": false,
-    "options": [
-      {
-        "label": "Zen color",
-        "value": 0
-      },
-      {
-        "label": "Custom color",
-        "value": 1
-      }
-    ],
-    "margin": "12px 0"
-  },
-  {
-    "type": "string",
-    "property": "var-nebula-folder-color",
-    "label": "Custom folder color",
-    "defaultValue": "#4f8cff",
-    "placeholder": "#4f8cff",
-    "border": "value",
-    "margin": "12px 0"
-  },
-  {
     "type": "separator",
     "label": "⭐ Essentials",
     "margin": "16px 0 12px"
@@ -710,6 +791,46 @@
   },
   {
     "type": "separator",
+    "label": "📁 Folders",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-folder-styling",
+    "label": "Restyle Zen folders",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-folder-color",
+    "label": "Folder color",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Zen color",
+        "value": 0
+      },
+      {
+        "label": "Custom color",
+        "value": 1
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-folder-color",
+    "label": "Custom folder color",
+    "defaultValue": "#4f8cff",
+    "placeholder": "#4f8cff",
+    "border": "value",
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
     "label": "☄️ Workspaces",
     "margin": "16px 0 12px"
   },
@@ -767,40 +888,14 @@
   },
   {
     "type": "text",
-    "label": "🧭 Toolbar",
+    "label": "🔎 Address bar",
     "margin": "24px 0 12px",
     "size": "20px"
   },
   {
     "type": "separator",
-    "label": "🪟 Window controls",
+    "label": "🔍 Searching",
     "margin": "16px 0 12px"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-macos-style-buttons",
-    "label": "Use macOS-style window buttons",
-    "defaultValue": false,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "zen.view.experimental-force-window-controls-left",
-    "label": "Put window buttons on the left",
-    "defaultValue": false,
-    "margin": "12px 0"
-  },
-  {
-    "type": "separator",
-    "label": "🔎 Address bar and toolbar",
-    "margin": "16px 0 12px"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-urlbar-inline",
-    "label": "Edit the address in place when clicking it in the sidebar",
-    "defaultValue": true,
-    "margin": "12px 0"
   },
   {
     "type": "checkbox",
@@ -825,232 +920,15 @@
     "margin": "12px 0"
   },
   {
-    "type": "checkbox",
-    "property": "nebula-turn-off-zen-menu-icon",
-    "label": "Use the standard menu icon instead of the Zen logo",
-    "defaultValue": false,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-pinned-extensions-mod",
-    "label": "Restyle pinned extensions (see the README for setup)",
-    "defaultValue": false,
-    "margin": "12px 0"
-  },
-  {
-    "type": "dropdown",
-    "property": "nebula-bookmarks-autohide",
-    "label": "Bookmarks toolbar",
-    "value": "number",
-    "defaultValue": 0,
-    "placeholder": false,
-    "options": [
-      {
-        "label": "Always visible",
-        "value": 0
-      },
-      {
-        "label": "Show on toolbar hover",
-        "value": 1
-      },
-      {
-        "label": "Show while typing in the address bar",
-        "value": 2
-      },
-      {
-        "label": "Show on hover or while typing",
-        "value": 3
-      }
-    ],
-    "margin": "12px 0"
-  },
-  {
-    "id": "nebula-bookmarks-single-toolbar-note",
-    "type": "text",
-    "label": "Bookmarks toolbar auto-hide needs Zen's Multiple toolbars or Collapsed sidebar layout. With Single toolbar, the bookmarks toolbar stays visible.",
-    "margin": "12px 0",
-    "size": "12px"
-  },
-  {
-    "type": "text",
-    "label": "🏠 Empty page",
-    "size": "20px"
-  },
-  {
     "type": "separator",
-    "label": "👋 Greeting"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-empty-time",
-    "label": "Show the time",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "dropdown",
-    "property": "nebula-empty-time-format",
-    "label": "Time format",
-    "value": "number",
-    "placeholder": false,
-    "defaultValue": 0,
-    "options": [
-      {
-        "value": 0,
-        "label": "System"
-      },
-      {
-        "value": 1,
-        "label": "12 hours"
-      },
-      {
-        "value": 2,
-        "label": "24 hours"
-      }
-    ],
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-empty-text",
-    "label": "Show a greeting",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "string",
-    "property": "var-nebula-greeting-size",
-    "label": "Size",
-    "defaultValue": "100%",
-    "placeholder": "e.g. 100%",
-    "min": 60,
-    "max": 160,
-    "unit": "%",
-    "margin": "12px 0"
-  },
-  {
-    "type": "separator",
-    "label": "🌤️ Weather"
-  },
-  {
-    "type": "string",
-    "text": true,
-    "property": "nebula-empty-city",
-    "label": "City",
-    "defaultValue": "",
-    "placeholder": "e.g. Paris",
-    "margin": "12px 0"
-  },
-  {
-    "type": "dropdown",
-    "property": "nebula-empty-unit",
-    "label": "Temperature",
-    "value": "number",
-    "placeholder": false,
-    "defaultValue": 0,
-    "options": [
-      {
-        "value": 0,
-        "label": "Celsius"
-      },
-      {
-        "value": 1,
-        "label": "Fahrenheit"
-      }
-    ],
-    "margin": "12px 0"
-  },
-  {
-    "type": "text",
-    "id": "nebula-empty-note",
-    "label": "The weather comes from open-meteo.com, which receives the city you enter. Leave it empty for no weather.",
-    "size": "12px",
-    "margin": "12px 0"
-  },
-  {
-    "type": "text",
-    "label": "🎬 Motion and media",
-    "margin": "24px 0 12px",
-    "size": "20px"
-  },
-  {
-    "type": "separator",
-    "label": "🔭 Animations",
+    "label": "🪄 Opening",
     "margin": "16px 0 12px"
   },
   {
-    "type": "dropdown",
-    "property": "nebula-tab-switch-animation",
-    "label": "Switching tabs",
-    "value": "number",
-    "defaultValue": 4,
-    "placeholder": false,
-    "options": [
-      {
-        "label": "None",
-        "value": 0
-      },
-      {
-        "label": "Default",
-        "value": 1
-      },
-      {
-        "label": "Smooth bounce",
-        "value": 2
-      },
-      {
-        "label": "Bounce up",
-        "value": 3
-      },
-      {
-        "label": "Crossfade",
-        "value": 4
-      },
-      {
-        "label": "Zoom out",
-        "value": 5
-      }
-    ],
-    "margin": "12px 0"
-  },
-  {
-    "type": "dropdown",
-    "property": "nebula-tab-loading-animation",
-    "label": "Page loading",
-    "value": "number",
-    "defaultValue": 0,
-    "placeholder": false,
-    "options": [
-      {
-        "label": "None",
-        "value": 0
-      },
-      {
-        "label": "Default",
-        "value": 1
-      },
-      {
-        "label": "Strong blur",
-        "value": 2
-      },
-      {
-        "label": "Blur and shrink",
-        "value": 3
-      },
-      {
-        "label": "Grayscale",
-        "value": 4
-      },
-      {
-        "label": "Grayscale and blur",
-        "value": 5
-      },
-      {
-        "label": "Classic blur",
-        "value": 6
-      }
-    ],
+    "type": "checkbox",
+    "property": "nebula-urlbar-inline",
+    "label": "Edit the address in place when clicking it in the sidebar",
+    "defaultValue": true,
     "margin": "12px 0"
   },
   {
@@ -1066,7 +944,7 @@
         "value": 0
       },
       {
-        "label": "Dim and zoom (default)",
+        "label": "Dim and zoom",
         "value": 1
       },
       {
@@ -1085,103 +963,15 @@
     "margin": "12px 0"
   },
   {
-    "type": "checkbox",
-    "property": "nebula-disable-menu-animations",
-    "label": "Turn off menu animations",
-    "defaultValue": false,
-    "margin": "12px 0"
-  },
-  {
-    "type": "separator",
-    "label": "🎵 Media",
-    "margin": "16px 0 12px"
-  },
-  {
-    "type": "dropdown",
-    "property": "nebula-default-sound-style",
-    "label": "Sound indicator on tabs",
-    "value": "number",
-    "defaultValue": 2,
-    "placeholder": false,
-    "options": [
-      {
-        "label": "Zen default",
-        "value": 0
-      },
-      {
-        "label": "Animated bars",
-        "value": 1
-      },
-      {
-        "label": "Floating",
-        "value": 2
-      }
-    ],
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-media-background-enabled",
-    "label": "Show artwork behind the media player",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "dropdown",
-    "property": "nebula-media-background-style",
-    "label": "Artwork style",
-    "defaultValue": "blur",
-    "placeholder": false,
-    "options": [
-      {
-        "label": "Blurred",
-        "value": "blur"
-      },
-      {
-        "label": "Thumbnail",
-        "value": "thumbnail"
-      }
-    ],
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-media-dot",
-    "label": "Always show the dot on the player's time bar",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "string",
-    "property": "var-nebula-media-player-offset",
-    "label": "Raise the media player by",
-    "defaultValue": "0px",
-    "placeholder": "e.g. 25px",
-    "min": -20,
-    "max": 80,
-    "unit": "px",
-    "margin": "12px 0"
-  },
-  {
-    "type": "separator",
-    "label": "📸 Screenshots",
-    "margin": "16px 0 12px"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-screenshot-shape",
-    "label": "Cut a selected element to its rounded corners",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
     "type": "text",
     "label": "🔀 Tab switcher",
+    "margin": "24px 0 12px",
     "size": "20px"
   },
   {
     "type": "separator",
-    "label": "⌨️ Shortcut"
+    "label": "⌨️ Shortcut",
+    "margin": "16px 0 12px"
   },
   {
     "type": "dropdown",
@@ -1230,7 +1020,8 @@
   },
   {
     "type": "separator",
-    "label": "🖼️ Previews"
+    "label": "🖼️ Previews",
+    "margin": "16px 0 12px"
   },
   {
     "type": "string",
@@ -1295,12 +1086,287 @@
   },
   {
     "type": "text",
-    "label": "📺 Video window",
+    "label": "🧹 Unused tabs",
+    "margin": "24px 0 12px",
     "size": "20px"
   },
   {
     "type": "separator",
-    "label": "🎛️ Controls"
+    "label": "⏳ Clean up",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-sweep-enabled",
+    "label": "Clean up tabs that have not been used for a while",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-sweep-action",
+    "label": "What to do with them",
+    "value": "number",
+    "placeholder": false,
+    "defaultValue": 0,
+    "options": [
+      {
+        "value": 0,
+        "label": "Close"
+      },
+      {
+        "value": 1,
+        "label": "Unload from memory"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "nebula-sweep-hours",
+    "label": "After",
+    "defaultValue": 24,
+    "placeholder": "24",
+    "min": 1,
+    "max": 336,
+    "suffix": "h",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "value": "number",
+    "property": "nebula-sweep-interval",
+    "label": "Check every",
+    "defaultValue": 5,
+    "placeholder": "5",
+    "min": 1,
+    "max": 120,
+    "suffix": "min",
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🛟 Always keep",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "text",
+    "id": "nebula-sweep-note",
+    "label": "Essentials, pinned tabs, split views, open tabs and pages with unsaved changes are always kept.",
+    "size": "12px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-sweep-keep-folders",
+    "label": "Tabs in folders",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-sweep-keep-containers",
+    "label": "Tabs in containers",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-sweep-keep-audible",
+    "label": "Tabs playing sound or sharing",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "text": true,
+    "property": "nebula-sweep-keep-sites",
+    "label": "Tabs from these sites",
+    "defaultValue": "",
+    "placeholder": "e.g. github.com, notion.so",
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "label": "🧭 Window and toolbar",
+    "margin": "24px 0 12px",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "🪟 Window",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-macos-style-buttons",
+    "label": "Use macOS-style window buttons",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "zen.view.experimental-force-window-controls-left",
+    "label": "Put window buttons on the left",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "zen.view.grey-out-inactive-windows",
+    "label": "Gray out the window when it is not in use",
+    "defaultValue": false,
+    "setDefault": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🧰 Toolbar",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-turn-off-zen-menu-icon",
+    "label": "Use the standard menu icon instead of the Zen logo",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-pinned-extensions-mod",
+    "label": "Restyle pinned extensions (see the README for setup)",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-bookmarks-autohide",
+    "label": "Bookmarks toolbar",
+    "value": "number",
+    "defaultValue": 0,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Always visible",
+        "value": 0
+      },
+      {
+        "label": "Show on toolbar hover",
+        "value": 1
+      },
+      {
+        "label": "Show while typing in the address bar",
+        "value": 2
+      },
+      {
+        "label": "Show on hover or while typing",
+        "value": 3
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "id": "nebula-bookmarks-single-toolbar-note",
+    "type": "text",
+    "label": "Bookmarks toolbar auto-hide needs Zen's Multiple toolbars or Collapsed sidebar layout. With Single toolbar, the bookmarks toolbar stays visible.",
+    "margin": "12px 0",
+    "size": "12px"
+  },
+  {
+    "type": "text",
+    "label": "🎬 Media and video",
+    "margin": "24px 0 12px",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "🎵 Media player",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-media-background-enabled",
+    "label": "Show artwork behind the media player",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-media-background-style",
+    "label": "Artwork style",
+    "defaultValue": "blur",
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Blurred",
+        "value": "blur"
+      },
+      {
+        "label": "Thumbnail",
+        "value": "thumbnail"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-media-dot",
+    "label": "Always show the dot on the player's time bar",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-nebula-media-player-offset",
+    "label": "Raise the media player by",
+    "defaultValue": "0px",
+    "placeholder": "e.g. 25px",
+    "min": -20,
+    "max": 80,
+    "unit": "px",
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "▶️ Button on videos",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-pip-button-position",
+    "label": "Position",
+    "value": "number",
+    "placeholder": false,
+    "defaultValue": 1,
+    "options": [
+      {
+        "value": 1,
+        "label": "Right side"
+      },
+      {
+        "value": 2,
+        "label": "Left side"
+      },
+      {
+        "value": 3,
+        "label": "Top right"
+      },
+      {
+        "value": 4,
+        "label": "Top left"
+      },
+      {
+        "value": 0,
+        "label": "Zen's own"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "🎛️ Video window controls",
+    "margin": "16px 0 12px"
   },
   {
     "type": "checkbox",
@@ -1360,42 +1426,8 @@
   },
   {
     "type": "separator",
-    "label": "▶️ Button on videos"
-  },
-  {
-    "type": "dropdown",
-    "property": "nebula-pip-button-position",
-    "label": "Position",
-    "value": "number",
-    "placeholder": false,
-    "defaultValue": 1,
-    "options": [
-      {
-        "value": 1,
-        "label": "Right side"
-      },
-      {
-        "value": 2,
-        "label": "Left side"
-      },
-      {
-        "value": 3,
-        "label": "Top right"
-      },
-      {
-        "value": 4,
-        "label": "Top left"
-      },
-      {
-        "value": 0,
-        "label": "Zen's own"
-      }
-    ],
-    "margin": "12px 0"
-  },
-  {
-    "type": "separator",
-    "label": "🪟 Window"
+    "label": "📺 Video window",
+    "margin": "16px 0 12px"
   },
   {
     "type": "checkbox",
@@ -1433,108 +1465,125 @@
   {
     "type": "text",
     "id": "nebula-pip-note",
-    "label": "Changes here apply the next time a video window opens.",
+    "label": "Changes to the video window apply the next time it opens.",
     "size": "12px",
     "margin": "12px 0"
   },
   {
     "type": "text",
-    "label": "🧹 Unused tabs",
+    "label": "📸 Screenshots",
+    "margin": "24px 0 12px",
     "size": "20px"
   },
   {
     "type": "separator",
-    "label": "⏳ Clean up"
+    "label": "✂️ Selected element",
+    "margin": "16px 0 12px"
   },
   {
     "type": "checkbox",
-    "property": "nebula-sweep-enabled",
-    "label": "Clean up tabs that have not been used for a while",
+    "property": "nebula-screenshot-shape",
+    "label": "Cut a selected element to its rounded corners",
+    "defaultValue": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "label": "🏠 Empty page",
+    "margin": "24px 0 12px",
+    "size": "20px"
+  },
+  {
+    "type": "separator",
+    "label": "👋 Greeting",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-empty-time",
+    "label": "Show the time",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "dropdown",
-    "property": "nebula-sweep-action",
-    "label": "What to do with them",
+    "property": "nebula-empty-time-format",
+    "label": "Time format",
     "value": "number",
     "placeholder": false,
     "defaultValue": 0,
     "options": [
       {
         "value": 0,
-        "label": "Close"
+        "label": "System"
       },
       {
         "value": 1,
-        "label": "Unload from memory"
+        "label": "12 hours"
+      },
+      {
+        "value": 2,
+        "label": "24 hours"
       }
     ],
     "margin": "12px 0"
   },
   {
-    "type": "string",
-    "value": "number",
-    "property": "nebula-sweep-hours",
-    "label": "After",
-    "defaultValue": 24,
-    "placeholder": "24",
-    "min": 1,
-    "max": 336,
-    "suffix": "h",
+    "type": "checkbox",
+    "property": "nebula-empty-text",
+    "label": "Show a greeting",
+    "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "string",
-    "value": "number",
-    "property": "nebula-sweep-interval",
-    "label": "Check every",
-    "defaultValue": 5,
-    "placeholder": "5",
-    "min": 1,
-    "max": 120,
-    "suffix": "min",
+    "property": "var-nebula-greeting-size",
+    "label": "Size",
+    "defaultValue": "100%",
+    "placeholder": "e.g. 100%",
+    "min": 60,
+    "max": 160,
+    "unit": "%",
     "margin": "12px 0"
   },
   {
     "type": "separator",
-    "label": "🛟 Always keep"
-  },
-  {
-    "type": "text",
-    "id": "nebula-sweep-note",
-    "label": "Essentials, pinned tabs, split views, open tabs and pages with unsaved changes are always kept.",
-    "size": "12px",
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-sweep-keep-folders",
-    "label": "Tabs in folders",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-sweep-keep-containers",
-    "label": "Tabs in containers",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-sweep-keep-audible",
-    "label": "Tabs playing sound or sharing",
-    "defaultValue": true,
-    "margin": "12px 0"
+    "label": "🌤️ Weather",
+    "margin": "16px 0 12px"
   },
   {
     "type": "string",
     "text": true,
-    "property": "nebula-sweep-keep-sites",
-    "label": "Tabs from these sites",
+    "property": "nebula-empty-city",
+    "label": "City",
     "defaultValue": "",
-    "placeholder": "e.g. github.com, notion.so",
+    "placeholder": "e.g. Paris",
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "nebula-empty-unit",
+    "label": "Temperature",
+    "value": "number",
+    "placeholder": false,
+    "defaultValue": 0,
+    "options": [
+      {
+        "value": 0,
+        "label": "Celsius"
+      },
+      {
+        "value": 1,
+        "label": "Fahrenheit"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "text",
+    "id": "nebula-empty-note",
+    "label": "The weather comes from open-meteo.com, which receives the city you enter. Leave it empty for no weather.",
+    "size": "12px",
     "margin": "12px 0"
   }
 ]

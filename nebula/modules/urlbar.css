@@ -66,8 +66,16 @@
 
 /* ------------------ Results Rows Styling ------------------ */
 
-/* Highlight selected row */
+/* Highlight selected row. Zen puts its icon and shortcut on a light square, in
+ * a dark workspace color; here they are like the row's text. */
 .urlbarView-row[selected] {
+  --zen-selected-color: currentcolor !important;
+  --zen-urlbar-selected-favicon-background: color-mix(
+    in srgb,
+    currentcolor 10%,
+    transparent
+  ) !important;
+
   background-color: light-dark(
     rgb(100 100 100 / 100%),
     rgb(255 255 255 / 10%)
@@ -79,9 +87,59 @@
   border-radius: var(--nebula-radius-inner) !important;
 }
 
-/* The search of the site you are on: a tag in the bar instead of a row. */
+/* What Enter does, dimmed after the typed text, and the search of the site you
+ * are on, a tag at the end. Both are in the bar instead of in rows. */
 .urlbarView-row:has([data-action="contextual-search"]) {
   display: none !important;
+}
+
+#urlbar[nebula-searches-web][zen-floating-urlbar="true"] {
+  & #urlbar-results > .urlbarView-row:first-child {
+    display: none !important;
+  }
+
+  /* No line and empty space under the bar when it holds all there is. */
+  & .urlbarView:not(
+      :has(
+        .urlbarView-row:nth-child(n + 2):not([dynamicType="actions"]),
+        [data-action]:not([data-action="contextual-search"])
+      )
+    ) {
+    display: none !important;
+  }
+
+  &:not([nebula-enter-searches-site]):has(
+      .urlbarView-row:first-child[selected]
+    ) {
+    & #nebula-web-search {
+      display: block;
+    }
+
+    /* As wide as the text, for the words to follow it, and the first to shrink
+     * when it is long. */
+    & .urlbar-input-box {
+      flex: 0 99 auto !important;
+    }
+
+    & #urlbar-input {
+      field-sizing: content;
+      flex: 0 1 auto !important;
+    }
+  }
+}
+
+#nebula-web-search {
+  display: none;
+  flex: 1 1 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.5;
+  pointer-events: none;
+
+  &::before {
+    content: "— ";
+  }
 }
 
 #nebula-site-search {
@@ -119,16 +177,6 @@
     background-color: light-dark(rgb(100 100 100), rgb(255 255 255 / 10%));
     color: rgb(235 235 235);
     opacity: 1;
-  }
-}
-
-/* Enter goes to that tag, so the web search is not the one to mark. */
-#urlbar[nebula-enter-searches-site] .urlbarView-row[selected] {
-  background: none !important;
-
-  & *,
-  & *::before {
-    color: light-dark(rgb(30 30 30), rgb(235 235 235)) !important;
   }
 }
 

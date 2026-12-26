@@ -22,7 +22,6 @@
 /* ------------------ Copy and Download ------------------ */
 
 #buttons-container {
-  padding: 4px;
   border-radius: var(--nebula-border-radius);
 }
 
@@ -48,7 +47,6 @@
 }
 
 #buttons-container #cancel {
-  width: 32px;
   padding: 0;
 }
 
@@ -96,7 +94,6 @@
     box-sizing: border-box;
     width: auto;
     height: 40px;
-    min-height: 0;
     margin: 0;
     padding: 0 16px;
     border-radius: var(--nebula-border-radius);

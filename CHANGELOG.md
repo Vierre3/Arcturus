@@ -1,5 +1,13 @@
 # Changelog
 
+## Arcturus 1.3.0 (2026-12-26)
+
+- The web search that Enter does ("Search with Google") is written in the address bar after your text, instead of in a row under it. Tab goes to the search of the site you are on.
+- In the address bar, the highlighted row's icon and shortcut follow its text color.
+- The settings are regrouped, with pages for the address bar and for screenshots, and their search finds pages by name.
+- Typing a search engine's name shows its row again.
+- Simpler and faster code for the address bar and the screenshot tool.
+
 ## Arcturus 1.2.10 (2026-12-26)
 
 - The screenshot tool cuts a selected element to its rounded corners, exactly as its outline shows. It can be turned off in the settings.
