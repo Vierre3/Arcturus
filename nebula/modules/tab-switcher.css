@@ -8,7 +8,6 @@
     var(--nebula-radius-panel) / var(--nebula-switcher-scale, 0.7)
   );
   --panel-background-color: var(--nebula-color-glass) !important;
-  --panel-text-color: var(--nebula-color-text) !important;
   --panel-border-radius: var(--nebula-switcher-radius) !important;
   /* Same space above and below the selected preview as at its sides. */
   --panel-padding: 13px 10px !important;

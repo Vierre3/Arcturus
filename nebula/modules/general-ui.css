@@ -39,7 +39,7 @@ browser[transparent="true"] {
 @media (-moz-pref("nebula-tab-text", 1)) {
   #navigator-toolbox
     .toolbarbutton-1:not(#zen-media-controls-toolbar *) {
-    --toolbarbutton-icon-fill: rgb(255 255 255 / 70%) !important;
+    --toolbarbutton-icon-fill: var(--toolbox-textcolor) !important;
   }
 }
 

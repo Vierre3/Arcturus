@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.4.1 (2026-12-26)
+
+- Simpler code for the text and folder colors, the tab switcher and the theme panel.
+- The transparency slider can no longer freeze Zen when the mod loads twice in a window.
+
 ## Arcturus 1.4.0 (2026-12-26)
 
 - In compact mode, the sidebar and the Library show the window's own background on the right side too, and when the sidebar only shows icons.

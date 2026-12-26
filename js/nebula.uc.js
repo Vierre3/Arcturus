@@ -733,13 +733,14 @@
       gradient.setAttribute("x1", 51);
       gradient.setAttribute("x2", 367);
       const [, light, dim] = gradient.children;
-      const observer = new MutationObserver(() => draw());
       const draw = () => {
-        for (const stop of [light, dim])
-          stop.setAttribute("offset", slider.value / slider.max);
-        observer.takeRecords();
+        const offset = String(slider.value / slider.max);
+        if (light.getAttribute("offset") === offset) return;
+        for (const stop of [light, dim]) stop.setAttribute("offset", offset);
       };
-      observer.observe(light, { attributeFilter: ["offset"] });
+      new MutationObserver(draw).observe(light, {
+        attributeFilter: ["offset"],
+      });
       draw();
     }
   }
@@ -790,10 +791,7 @@
       const label = document.createXULElement("label");
       label.textContent = "Text and icons";
       this.buttons = ["Auto", "Light", "Dark"].map((name, i) => {
-        const button = document.createElementNS(
-          "http://www.w3.org/1999/xhtml",
-          "button",
-        );
+        const button = document.createElement("button");
         button.textContent = name;
         button.addEventListener("click", () =>
           Services.prefs.setIntPref("nebula-tab-text", i),
