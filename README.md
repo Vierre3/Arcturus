@@ -27,7 +27,7 @@ The window, the sidebar and the empty page all follow the color of your workspac
 
 Hold Option or Ctrl and press Tab to go through your recent tabs. The previews sit on see-through glass in the middle of the window, and you choose the shortcut, how many tabs it shows and how big they are.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/tab-switcher.png?v=1.3.12" alt="The Arcturus tab switcher in Zen Browser: five page previews on glass over the page" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/tab-switcher.png?v=1.4.4" alt="The Arcturus tab switcher in Zen Browser: five page previews on glass over the page" width="100%"></p>
 
 ## Search from one bar
 
