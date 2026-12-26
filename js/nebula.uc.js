@@ -326,7 +326,6 @@
             url("chrome://browser/content/places/bookmarksSidebar.xhtml"),
             url("chrome://browser/content/places/historySidebar.xhtml"),
             url("chrome://global/content/pictureinpicture/player.xhtml"),
-            url-prefix("about:preferences"),
             url-prefix("chrome://sine/content/arcturus/") {
             :root, :root#main-window { ${declarations} ${this._underlayDeclarations()} }
           }

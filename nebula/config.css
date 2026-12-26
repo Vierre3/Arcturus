@@ -215,32 +215,35 @@
 /* Route Firefox and Zen radius tokens through the Nebula scale so native
  * widgets (menus, panels, toolbar buttons, folders, the media player) follow
  * the UI corner radius setting. Elements that redefine a token locally are
- * listed so the override lands where the value is read. */
-:root {
-  /* superellipse(1) is a circular corner, matching Nebula's round tabs, and
-   * it neutralises Zen's squircle multipliers on radius values. */
-  --zen-squircle-value: 1 !important;
-  --border-radius-xsmall: var(--nebula-radius-small) !important;
-  --border-radius-small: var(--nebula-radius-inner) !important;
-  --border-radius-medium: var(--nebula-border-radius) !important;
-  --border-radius-large: var(--nebula-radius-outer) !important;
-  --button-border-radius: var(--nebula-radius-inner) !important;
-  --tab-border-radius: var(--nebula-border-radius) !important;
-}
+ * listed so the override lands where the value is read.
+ * Zen's own settings keep Zen's corners. */
+@-moz-document regexp("(?!about:(preferences|settings)).*") {
+  :root {
+    /* superellipse(1) is a circular corner, matching Nebula's round tabs, and
+     * it neutralises Zen's squircle multipliers on radius values. */
+    --zen-squircle-value: 1 !important;
+    --border-radius-xsmall: var(--nebula-radius-small) !important;
+    --border-radius-small: var(--nebula-radius-inner) !important;
+    --border-radius-medium: var(--nebula-border-radius) !important;
+    --border-radius-large: var(--nebula-radius-outer) !important;
+    --button-border-radius: var(--nebula-radius-inner) !important;
+    --tab-border-radius: var(--nebula-border-radius) !important;
+  }
 
-:root,
-.toolbarbutton-1,
-.urlbar-page-action,
-.identity-box-button,
-#urlbar {
-  --toolbarbutton-border-radius: var(--nebula-radius-inner) !important;
-}
+  :root,
+  .toolbarbutton-1,
+  .urlbar-page-action,
+  .identity-box-button,
+  #urlbar {
+    --toolbarbutton-border-radius: var(--nebula-radius-inner) !important;
+  }
 
-:root,
-menupopup,
-panel {
-  --popup-border-radius: var(--nebula-border-radius) !important;
-  --panel-border-radius: var(--nebula-border-radius) !important;
-  --panel-menuitem-border-radius: var(--nebula-radius-inner) !important;
-  --menuitem-border-radius: var(--nebula-radius-inner) !important;
+  :root,
+  menupopup,
+  panel {
+    --popup-border-radius: var(--nebula-border-radius) !important;
+    --panel-border-radius: var(--nebula-border-radius) !important;
+    --panel-menuitem-border-radius: var(--nebula-radius-inner) !important;
+    --menuitem-border-radius: var(--nebula-radius-inner) !important;
+  }
 }

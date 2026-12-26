@@ -2,7 +2,7 @@
 
 :root {
   --page: light-dark(#dcdcdc, #1e1e1e);
-  /* The same glass card as on Zen's settings pages; see settings-page.css. */
+  /* A faint sheen over a see-through backing. */
   --card:
     linear-gradient(
       light-dark(rgb(255 255 255 / 40%), rgb(255 255 255 / 9%)),

@@ -1,23 +1,6 @@
-/* Settings page (about:settings is an alias of about:preferences). */
-@-moz-document url-prefix("about:preferences"), url-prefix("about:settings") {
-  :root {
-    --zen-colors-tertiary: transparent !important;
-  }
+/* Transparent backgrounds for about: pages. Zen's own settings keep Zen's look. */
 
-  #preferences-root {
-    background-color: transparent !important;
-  }
-
-  /* Fixes the transparent dialogs. */
-  .dialogFrame {
-    background: var(--zen-dialog-background);
-    border-radius: var(--nebula-border-radius, 13px);
-  }
-}
-
-/* ---------------- Transparent backgrounds for all about: pages ---------------- */
-
-@-moz-document url-prefix("about:") {
+@-moz-document regexp("about:(?!preferences|settings).*") {
   /* General page background */
   html,
   body,
@@ -67,10 +50,9 @@
 
 /* Honor reduced motion on Nebula's about: page transitions. */
 @media (prefers-reduced-motion: reduce) {
-  @-moz-document url-prefix("about:") {
+  @-moz-document regexp("about:(?!preferences|settings).*") {
     .top-sites-list,
-    .personalizeButtonWrapper,
-    #search-container {
+    .personalizeButtonWrapper {
       transition: none !important;
     }
   }

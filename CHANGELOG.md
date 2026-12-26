@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.2.1 (2026-12-26)
+
+- Zen's settings pages, Sine Mods included, keep Zen's own look. Arcturus no longer restyles them; its own settings page stays the same.
+
 ## Arcturus 1.2.0 (2026-12-26)
 
 - The empty page shows the time, a greeting and the weather. Choose what it shows, its size and the time format in the new **Empty page** settings. The weather is off until you enter a city there, and comes from open-meteo.com.

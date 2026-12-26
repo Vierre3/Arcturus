@@ -144,3 +144,11 @@
     }
   }
 }
+
+@-moz-document url-prefix("about:preferences")
+{
+  /* Sine draws this icon one unit of its 32-unit frame too far up and left. */
+  .updates-container .auto-update-toggle::before {
+    translate: calc(100% / 32) calc(100% / 32);
+  }
+}
