@@ -62,9 +62,11 @@
     }
   }
 
-  /* Firefox nudges the icons 6px to the right. */
+  /* Firefox nudges the icons 6px to the right. They sit a bit lower here, over
+   * the preview's edge, without moving the title. */
   & .ctrlTab-favicon {
     margin-inline: 0 !important;
+    translate: 0 20%;
     zoom: calc(0.7 / var(--nebula-switcher-scale, 0.7));
   }
 
