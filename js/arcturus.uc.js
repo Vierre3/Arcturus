@@ -1852,20 +1852,41 @@
   }
 
   // ========== ArcturusPinnedTabsModule ==========
-  /** Zen reads this option before mods run, so the waiting tabs are woken here. */
+  /**
+   * Loads the pinned tabs left waiting at startup, as they become visible: a
+   * workspace's when it opens, a folder's when it unfolds. Zen reads its own
+   * option before mods run, so the tabs are woken here.
+   */
   class ArcturusPinnedTabsModule {
     async init() {
       await Arcturus.ready;
       await SessionStore.promiseAllWindowsRestored;
       // Later windows would wake tabs that were unloaded since.
-      const first = Services.wm.getEnumerator("navigator:browser").getNext();
-      if (
-        window !== first ||
-        Arcturus.getPref("browser.sessionstore.restore_pinned_tabs_on_demand")
-      )
+      if (window !== Services.wm.getEnumerator("navigator:browser").getNext())
         return;
-      for (const tab of gZenWorkspaces.allStoredTabs)
-        if (tab.pinned) gBrowser.insertBrowser(tab);
+      const onClick = "browser.sessionstore.restore_pinned_tabs_on_demand";
+      const otherSpaces = "arcturus-load-other-workspaces";
+      const closedFolders = "arcturus-load-closed-folders";
+      let waiting = gZenWorkspaces.allStoredTabs.filter(
+        (tab) => tab.pinned && tab.hasAttribute("pending"),
+      );
+      const load = () => {
+        if (Arcturus.getPref(onClick)) return;
+        const anySpace = Arcturus.getPref(otherSpaces);
+        const anyFolder = Arcturus.getPref(closedFolders);
+        // tab.visible is about folders only, not about the workspace.
+        const ready = (tab) =>
+          (anySpace ||
+            tab.hasAttribute("zen-essential") ||
+            tab.getAttribute("zen-workspace-id") ===
+              gZenWorkspaces.activeWorkspace) &&
+          (anyFolder || tab.visible);
+        waiting.filter(ready).forEach((tab) => gBrowser.insertBrowser(tab));
+        waiting = waiting.filter((tab) => !ready(tab));
+      };
+      Arcturus.watch([onClick, otherSpaces, closedFolders], load);
+      gZenWorkspaces.addChangeListeners(load);
+      window.addEventListener("TabGroupExpand", load);
     }
   }
 

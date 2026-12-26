@@ -138,6 +138,12 @@
       }
     }
 
+    @media (-moz-pref("browser.sessionstore.restore_pinned_tabs_on_demand")) {
+      :is(#arcturus-load-other-workspaces, #arcturus-load-closed-folders) {
+        display: none !important;
+      }
+    }
+
     @media not (-moz-pref("arcturus-sweep-enabled")) {
       :is(#arcturus-sweep-action, #arcturus-sweep-hours, #arcturus-sweep-interval, #arcturus-sweep-keep-folders, #arcturus-sweep-keep-containers, #arcturus-sweep-keep-audible, #arcturus-sweep-keep-sites) {
         display: none !important;

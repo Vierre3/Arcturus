@@ -555,6 +555,44 @@
     "margin": "12px 0"
   },
   {
+    "type": "dropdown",
+    "property": "arcturus-load-other-workspaces",
+    "label": "In other workspaces",
+    "value": "boolean",
+    "placeholder": false,
+    "defaultValue": false,
+    "options": [
+      {
+        "value": false,
+        "label": "When opened"
+      },
+      {
+        "value": true,
+        "label": "At startup"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "arcturus-load-closed-folders",
+    "label": "In closed folders",
+    "value": "boolean",
+    "placeholder": false,
+    "defaultValue": false,
+    "options": [
+      {
+        "value": false,
+        "label": "When opened"
+      },
+      {
+        "value": true,
+        "label": "At startup"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
     "type": "checkbox",
     "property": "arcturus-disable-container-styling",
     "label": "Turn off container tab colors",

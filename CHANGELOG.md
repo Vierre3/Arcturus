@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.5.2 (2026-12-26)
+
+- Only Essentials and the current workspace's pinned tabs load at startup. Pinned tabs in other workspaces and closed folders load when you open them.
+- Two new settings under Tabs and sidebar, to load those at startup too.
+
 ## Arcturus 1.5.1 (2026-12-26)
 
 - Pinned tabs and Essentials load when Zen starts, instead of on the first click. You can change this under Tabs and sidebar.
