@@ -1,5 +1,12 @@
 # Changelog
 
+## Arcturus 1.4.0 (2026-12-26)
+
+- In compact mode, the sidebar and the Library show the window's own background on the right side too, and when the sidebar only shows icons.
+- The blurred glass they used over the page is gone, and so is its setting: they always match the window border now.
+- Hiding only the toolbar no longer cuts a strip out of the page.
+- The sidebar no longer turns grey while History or Bookmarks is open.
+
 ## Arcturus 1.3.14 (2026-12-26)
 
 - In picture in picture, the 15 second buttons sit a little lower, level with the pause button.

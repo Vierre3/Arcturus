@@ -1,38 +1,26 @@
 /* -------------------------- ZEN LIBRARY -------------------------- */
 
 :root {
-  --nebula-library-text: var(--nebula-color-text);
   --nebula-library-text-secondary: light-dark(#454545, #c6c6c6);
 }
 
+/* A copy of the window background, so the page behind never changes its color.
+   The solid grey stands in for the desktop's blur. */
 zen-library,
 #zen-library-download-list {
-  --nebula-library-background: var(--nebula-color-glass);
-  --nebula-library-blur: var(--nebula-glass-underlay);
-}
-
-/* A copy of the window background instead of glass, so the page behind never
-   changes its color. The solid grey stands in for the desktop's blur. */
-@media (-moz-pref("nebula-window-background")) {
-  zen-library,
-  #zen-library-download-list {
-    --nebula-library-background: -moz-element(#zen-browser-background) 0 0 /
-      100vw 100vh no-repeat #808080;
-    --nebula-library-blur: none;
-  }
+  --nebula-library-background: -moz-element(#zen-browser-background) 0 0 / 100vw
+    100vh no-repeat #808080;
 }
 
 /* Zen slides the page aside with an inline transform, which leaves nothing
-   behind the library to blur. Keep the page in place so the library opens
-   over it, like the compact sidebar. */
+   behind the library. Keep the page in place so the library opens over it,
+   like the compact sidebar. */
 :root:has(zen-library:is([open], [transitioning]))
   :is(#zen-appcontent-wrapper, #zen-toast-container) {
   transform: none !important;
 }
 
-/* A floating island inset from the window edges, like the compact sidebar.
-   It also covers the sidebar, where the window itself is see-through, so it
-   always needs the filter with a floor under its blur. */
+/* A floating island inset from the window edges, like the compact sidebar. */
 zen-library {
   --zen-library-pill-bg: var(--nebula-color) !important;
   --zen-library-pill-hover-bg: var(--nebula-color-hover) !important;
@@ -44,8 +32,7 @@ zen-library {
   bottom: var(--nebula-library-gap) !important;
   left: var(--nebula-library-gap) !important;
   background: var(--nebula-library-background) !important;
-  color: var(--nebula-library-text) !important;
-  backdrop-filter: var(--nebula-library-blur) !important;
+  color: var(--nebula-color-text) !important;
   border-radius: var(--nebula-radius-panel) !important;
   outline: none !important;
   box-shadow: var(--nebula-glass-shadow) !important;
@@ -68,15 +55,21 @@ zen-library {
   ) !important;
 }
 
-/* Zen backs each space's card with a solid color, which sat on the glass as a
-   black slab. The card's own tint is enough there. */
+/* Zen backs each space's card with a solid color, which looks like a black
+   slab. The card's own tint is enough there. */
 :root #zen-library-content .zen-library-space > .zen-library-space-background {
   background: transparent !important;
   backdrop-filter: none !important;
+
+  &.zen-toolbar-background::before,
+  &.zen-toolbar-background::after {
+    outline: none !important;
+    background-color: transparent !important;
+  }
 }
 
 /* A space with its own theme brings its own light or dark text, which may not
-   suit the glass, so its card keeps its color over a denser backing. Zen sets
+   suit the Library, so its card keeps its color over a denser backing. Zen sets
    the scheme inline for those spaces only. */
 :root
   #zen-library-content
@@ -88,8 +81,8 @@ zen-library {
     rgb(16 16 16 / 60%)
   ) !important;
 
-  /* sidebar.css tints every toolbar background; this shows the space's own.
-     Zen's compact variant mixes in the window color, which muddies it. */
+  /* The space's own background. Zen's compact variant mixes in the window
+     color, which muddies it. */
   &.zen-toolbar-background::after {
     background: var(--zen-main-browser-background) !important;
   }
@@ -186,8 +179,7 @@ zen-library #zen-library-side {
 #zen-library-download-list {
   /* The same background as the library island it previews. */
   background: var(--nebula-library-background) !important;
-  color: var(--nebula-library-text) !important;
-  backdrop-filter: var(--nebula-library-blur) !important;
+  color: var(--nebula-color-text) !important;
   border: none !important;
   border-radius: var(--nebula-border-radius) !important;
   outline: none !important;

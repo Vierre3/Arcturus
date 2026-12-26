@@ -1,17 +1,20 @@
 /* ------------------------ WINDOW BACKGROUND ------------------------ */
 
-/* Compact mode with the sidebar on the left: the open sidebar and Library show
-   the window's own background, like the border around the page, instead of
-   glass over the page. */
-@media (-moz-pref("nebula-window-background")) {
-  :root[zen-compact-mode="true"]:not([customizing], [inDOMFullscreen="true"], [zen-right-side="true"]) {
-    /* The hole in the page under the open sidebar or Library menu. The rules below
-       only move its edges (left, right, distance from top and bottom, radius). */
+/* In compact mode, the open sidebar and Library float over the page. They have
+   no background: the page is cut away under them, so they show the window's
+   own background, like the border around the page. */
+@media (-moz-pref("zen.view.compact.hide-tabbar")) or (-moz-pref("zen.view.use-single-toolbar")) {
+  :root[zen-compact-mode="true"]:not([customizing], [inDOMFullscreen="true"]) {
+    /* The hole. The rules below only set its width (--w) and its left and right
+       edges (--l, --r). It waits off the page's edge, at --hidden. */
     & #zen-tabbox-wrapper {
       --t: calc(var(--zen-element-separation) / 2);
-      --l: calc(var(--t) - var(--nebula-sidebar-width) - var(--zen-element-separation) + 1px);
-      --r: calc(var(--l) + var(--nebula-sidebar-width));
       --c: var(--nebula-radius-panel);
+      --w: var(--nebula-sidebar-width);
+      --shown: var(--t);
+      --hidden: calc(var(--t) - var(--w) - var(--zen-element-separation) + 1px);
+      --l: var(--hidden);
+      --r: calc(var(--l) + var(--w));
       clip-path: shape(evenodd from -20px -20px,
         hline to calc(100% + 20px), vline to calc(100% + 20px), hline to -20px, close,
         move to var(--l) calc(var(--t) + var(--c)),
@@ -26,36 +29,31 @@
       transition: clip-path 0.15s ease;
     }
 
-    &[zen-sidebar-expanded="true"] {
-      /* The sidebar has no background of its own: the page is cut away under it,
-         so it shows the same window background as the border. */
-      --nebula-sidebar-tint: transparent;
-      --nebula-sidebar-blur: none;
-
-      /* Resize bar: on the open sidebar's right edge, between its round corners. */
-      & #navigator-toolbox:is([zen-has-hover], [zen-user-show]) #zen-sidebar-splitter {
-        transform: none !important;
-        right: 0 !important;
-        top: calc(var(--zen-element-separation) + var(--nebula-radius-panel)) !important;
-        height: calc(100% - 2 * (var(--zen-element-separation) + var(--nebula-radius-panel))) !important;
-      }
-
-      /* Open sidebar: move the hole under it. NebulaWindowBackgroundModule gives this transition
-         the same speed and curve as Zen's slide. */
-      &:where([zen-renaming-tab="true"]) #zen-tabbox-wrapper,
-      & :where(#navigator-toolbox:is([zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup], [has-popup-menu], [movingtab], [zen-compact-mode-active]) ~ #zen-appcontent-wrapper) #zen-tabbox-wrapper {
-        --l: var(--t);
-      }
-
-      /* While resizing, the hole follows the mouse without delay. */
-      & #navigator-toolbox:has(#zen-sidebar-splitter[zen-resizing]) ~ #zen-appcontent-wrapper #zen-tabbox-wrapper {
-        transition: none !important;
-      }
+    &[zen-right-side="true"] #zen-tabbox-wrapper {
+      --shown: calc(100% - var(--t) - var(--w));
+      --hidden: calc(100% - var(--t) + var(--zen-element-separation) - 1px);
     }
 
-    /* Library menu in compact mode: floats like the sidebar, same gap and corners,
-       with the page cut away under it. Spaces varies in width, so there the menu
-       fills the window. */
+    /* Open sidebar: move the hole under it. NebulaWindowBackgroundModule gives this transition
+       the same speed and curve as Zen's slide. */
+    &:where([zen-renaming-tab="true"]) #zen-tabbox-wrapper,
+    & :where(#navigator-toolbox:is([zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup], [has-popup-menu], [movingtab], [zen-compact-mode-active]) ~ #zen-appcontent-wrapper) #zen-tabbox-wrapper {
+      --l: var(--shown);
+    }
+
+    /* While resizing, the hole follows the mouse without delay. */
+    & #navigator-toolbox:has(#zen-sidebar-splitter[zen-resizing]) ~ #zen-appcontent-wrapper #zen-tabbox-wrapper {
+      transition: none !important;
+    }
+
+    /* Resize bar: on the open sidebar's inner edge, between its round corners. */
+    & #navigator-toolbox:is([zen-has-hover], [zen-user-show]) #zen-sidebar-splitter {
+      transform: none !important;
+      top: calc(var(--zen-element-separation) + var(--nebula-radius-panel)) !important;
+      height: calc(100% - 2 * (var(--zen-element-separation) + var(--nebula-radius-panel))) !important;
+    }
+
+    /* Library: Spaces varies in width, so there it fills the window. */
     & zen-library {
       --nebula-library-background: none;
 
@@ -67,13 +65,14 @@
     /* While the Library slides, --hole-left and --hole-right cover it and the
        sidebar it slides over (NebulaWindowBackgroundModule). */
     & zen-library[open] ~ #zen-appcontent-wrapper #zen-tabbox-wrapper {
-      --l: var(--hole-left, var(--t));
-      --r: var(--hole-right, calc(var(--l) + var(--zen-library-min-width)));
+      --w: var(--zen-library-min-width);
+      --l: var(--hole-left, var(--shown));
+      --r: var(--hole-right, calc(var(--l) + var(--w)));
       transition: none;
     }
 
     & zen-library[open]:has(.zen-library-tab[data-section="spaces"][active]) ~ #zen-appcontent-wrapper #zen-tabbox-wrapper {
-      --r: var(--hole-right, calc(var(--l) + 100% - 2 * var(--t)));
+      --w: calc(100% - 2 * var(--t));
     }
   }
 }

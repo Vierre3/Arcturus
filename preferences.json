@@ -516,13 +516,6 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-window-background",
-    "label": "Sidebar and Library match the window border (compact mode, sidebar on the left)",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "checkbox",
     "property": "zen.view.compact.toolbar-flash-popup",
     "label": "Show the hidden sidebar for a moment when the tab changes",
     "defaultValue": false,

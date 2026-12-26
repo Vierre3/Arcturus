@@ -1795,27 +1795,20 @@
     init() {
       this.page = document.getElementById("zen-tabbox-wrapper");
       this.sidebar = document.getElementById("navigator-toolbox");
+      this.titlebar = document.getElementById("titlebar");
       this.shareWidth();
       this.followSidebar();
       this.followLibrary();
     }
 
     shareWidth() {
-      const { page, sidebar } = this;
-      const share = () => {
-        const width = sidebar.getAttribute("width");
-        // Zen never shows it narrower than this, even while you drag further.
-        const min =
-          sidebar.style.getPropertyValue("--zen-toolbox-min-width") || "0px";
-        page.style.setProperty(
+      this.widthObserver = new ResizeObserver(([{ borderBoxSize }]) =>
+        this.page.style.setProperty(
           "--nebula-sidebar-width",
-          `max(${width}, ${min})`,
-        );
-      };
-      new MutationObserver(share).observe(sidebar, {
-        attributeFilter: ["width"],
-      });
-      share();
+          `${borderBoxSize[0].inlineSize}px`,
+        ),
+      );
+      this.widthObserver.observe(this.titlebar, { box: "border-box" });
     }
 
     /** Copy the speed and curve of Zen's slide. */
@@ -1843,19 +1836,26 @@
      * there.
      */
     followLibrary() {
-      const { page } = this;
+      const { page, titlebar } = this;
       const library = document.querySelector("zen-library");
       if (!library) return;
-      const titlebar = document.getElementById("titlebar");
-      new MutationObserver(() => {
-        const away = new DOMMatrix(getComputedStyle(library).transform).m41;
-        if (library.hasAttribute("open") && away) {
-          const start = page.getBoundingClientRect().left;
+      const root = document.documentElement;
+      this.libraryObserver = new MutationObserver(() => {
+        const away =
+          root.getAttribute("zen-compact-mode") === "true" &&
+          library.hasAttribute("open") &&
+          new DOMMatrix(getComputedStyle(library).transform).m41;
+        if (away) {
+          const { left: start, right: end } = page.getBoundingClientRect();
           let { left, right } = library.getBoundingClientRect();
           const bar = titlebar.getBoundingClientRect();
-          if (bar.right > start) {
-            left = Math.max(left, bar.left);
-            right = Math.max(right, bar.right);
+          if (bar.right > start && bar.left < end) {
+            // Up to the sidebar's outer edge, not the window's.
+            const inner = root.hasAttribute("zen-right-side")
+              ? Math.min
+              : Math.max;
+            left = inner(left, bar.left);
+            right = inner(right, bar.right);
           }
           page.style.setProperty("--hole-left", `${left - start}px`);
           page.style.setProperty("--hole-right", `${right - start}px`);
@@ -1863,7 +1863,15 @@
           page.style.removeProperty("--hole-left");
           page.style.removeProperty("--hole-right");
         }
-      }).observe(library, { attributeFilter: ["style", "open"] });
+      });
+      this.libraryObserver.observe(library, {
+        attributeFilter: ["style", "open"],
+      });
+    }
+
+    destroy() {
+      this.widthObserver?.disconnect();
+      this.libraryObserver?.disconnect();
     }
   }
 

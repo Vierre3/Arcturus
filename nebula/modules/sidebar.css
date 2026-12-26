@@ -6,128 +6,47 @@
 
 /* --- Titlebar theming --- */
 
-/* Since Zen 1.24 the compact sidebar's acrylic lives on its background layer
- * (.zen-toolbar-background), so Nebula's glass sits there too. Keeping the
- * filter off #titlebar also stops it being a backdrop root, so nested glass
- * (the downloads preview) can still sample the page. */
-:root[zen-compact-mode="true"] #titlebar {
-  backdrop-filter: none !important;
-  border-radius: var(--nebula-radius-panel) !important;
-}
-
-/* With transparent browsing on, Settings, the other parent-process about:
- * pages, and sites made see-through by Zen Internet or Transparent Zen would
- * show sharp page text through the compact sidebar's glass. A layer under the
- * glass fills only the see-through pixels with a solid floor, so the sidebar
- * stays dark there, sliding or settled. Over opaque pages the floor is
- * hidden and the glass looks unchanged. */
-@media (-moz-pref("browser.tabs.allow_transparent_browser")) {
-  :root[zen-compact-mode="true"]:not([inDOMFullscreen="true"])
-    #titlebar::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    border-radius: calc(var(--nebula-border-radius) - 2px);
-    backdrop-filter: var(--nebula-sidebar-blur, var(--nebula-glass-floor));
-  }
-}
-
-/* The History/Bookmarks panel needs a dense tint for readable text. */
-:root[zen-compact-mode="true"]:has(#sidebar-box:not([hidden])) #titlebar {
-  background: color-mix(
-    in srgb,
-    var(--nebula-color-glass) 12%,
-    light-dark(#f2f2f2, #111) 88%
-  ) !important;
-}
-
-:root[zen-compact-mode="true"]
-  #titlebar
-  > :is(.zen-toolbar-background, .zen-browser-generic-background) {
-  background: transparent !important;
+/* window-background.css shows the window's own background here instead. */
+:root[zen-compact-mode="true"] #titlebar > .zen-toolbar-background {
+  background: none !important;
   border-radius: var(--nebula-radius-panel) !important;
   box-shadow: var(--nebula-glass-shadow) !important;
-  /* window-background.css turns the blur and tint off where it applies. */
-  backdrop-filter: var(--nebula-sidebar-blur, var(--nebula-glass)) !important;
-  isolation: auto !important;
-  contain: none !important;
-}
+  backdrop-filter: none !important;
 
-/* Frosted tint on Zen gradient pseudo-layers (replaces opaque/outline defaults) */
-:root[zen-compact-mode="true"]
-  #titlebar
-  > :is(.zen-toolbar-background, .zen-browser-generic-background)::before,
-:root[zen-compact-mode="true"]
-  #titlebar
-  > :is(.zen-toolbar-background, .zen-browser-generic-background)::after {
-  outline: none !important;
-  background: var(--nebula-sidebar-tint, var(--nebula-color-glass)) !important;
-  border-radius: inherit !important;
-}
-
-/* Keep Zen's gradient pseudo-layers translucent in either mode. */
-.zen-toolbar-background::before,
-.zen-toolbar-background::after {
-  outline: none !important;
-  background-color: var(
-    --nebula-sidebar-tint,
-    var(--nebula-color-glass)
-  ) !important;
+  &::before,
+  &::after {
+    display: none !important;
+  }
 }
 
 /* ------------------ POSITION IN COMPACT MODE ------------------ */
 
-:root[zen-compact-mode="true"] {
-  /* A single toolbar is part of the sidebar, so it floats either way. */
-  &[zen-single-toolbar="true"] #titlebar {
-    top: var(--zen-element-separation) !important;
-    left: var(--zen-element-separation) !important;
-    height: calc(100% - 2 * var(--zen-element-separation)) !important;
-  }
-
-  &:not([zen-single-toolbar="true"]) {
-    @media (-moz-pref("zen.view.compact.hide-tabbar")) {
-      & #titlebar {
-        top: var(--zen-element-separation) !important;
-        left: var(--zen-element-separation) !important;
-        height: calc(100% - 2 * var(--zen-element-separation)) !important;
-
-        @media (-moz-pref("zen.view.compact.hide-toolbar")) {
-          height: calc(100% - 3 * var(--zen-element-separation)) !important;
-        }
-      }
+/* The sidebar floats: a single toolbar is part of it, so it hides either way. */
+@media (-moz-pref("zen.view.compact.hide-tabbar")) or (-moz-pref("zen.view.use-single-toolbar")) {
+  :root[zen-compact-mode="true"] {
+    & #titlebar {
+      top: var(--zen-element-separation) !important;
+      left: var(--zen-element-separation) !important;
+      height: calc(100% - 2 * var(--zen-element-separation)) !important;
     }
 
-    /* Only the toolbar hides: the sidebar stays where it is. */
-    @media (-moz-pref("zen.view.compact.hide-toolbar")) and (not (-moz-pref("zen.view.compact.hide-tabbar"))) {
-      & #titlebar {
-        background: none !important;
-        padding: 0 !important;
-        border-radius: 0 !important;
-        backdrop-filter: none !important;
+    &[zen-right-side="true"] #titlebar {
+      left: auto !important;
+      right: var(--zen-element-separation) !important;
+    }
+
+    @media (-moz-pref("zen.view.compact.hide-toolbar")) {
+      &:not([zen-single-toolbar="true"]) #titlebar {
+        height: calc(100% - 3 * var(--zen-element-separation)) !important;
       }
     }
   }
+}
 
-  &[zen-right-side="true"] #titlebar#titlebar {
-    left: auto !important;
-    right: var(--zen-element-separation) !important;
-  }
-
-  &[zen-right-side="true"]:not([zen-single-toolbar="true"]) {
-    @media (-moz-pref("zen.view.compact.hide-tabbar")) {
-      &:not([zen-sidebar-expanded="true"]) #titlebar#titlebar {
-        right: calc(1.75 * var(--zen-element-separation)) !important;
-      }
-    }
-
-    @media (-moz-pref("zen.view.compact.hide-toolbar")) and (not (-moz-pref("zen.view.compact.hide-tabbar"))) {
-      & #titlebar#titlebar {
-        right: unset !important;
-      }
-    }
+/* Only the toolbar hides: the sidebar stays where it is. */
+@media (-moz-pref("zen.view.compact.hide-toolbar")) and (not (-moz-pref("zen.view.compact.hide-tabbar"))) {
+  :root[zen-compact-mode="true"]:not([zen-single-toolbar="true"]) #titlebar {
+    padding: 0 !important;
   }
 }
 

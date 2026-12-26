@@ -157,33 +157,18 @@
   }
 }
 
-/* Filters for glass over see-through pages or window: a solid floor alone, or the
- * floor and the glass blur in one. The script replaces the second with one
- * made from the blur settings. Zen marks light or dark on the root only for
- * workspaces with their own color theme; the default theme follows the window
- * scheme.
+/* Filters for glass over see-through pages: a solid floor and the glass blur in
+ * one. The script replaces them with ones made from the blur settings.
  * These URLs resolve from the stylesheet that uses them, in modules/. */
 :root {
   --nebula-glass-underlay-dark: url("../filters/glass-underlay.svg#dark");
   --nebula-glass-underlay-light: url("../filters/glass-underlay.svg#light");
-  --nebula-glass-floor: url("../filters/glass-floor.svg#dark");
-  --nebula-glass-underlay: var(--nebula-glass-underlay-dark);
   /* The window's own scheme, which menus and panels follow. */
   --nebula-window-scheme: dark;
   --nebula-window-underlay: var(--nebula-glass-underlay-dark);
 }
 
-:root[zen-should-be-dark-mode="false"] {
-  --nebula-glass-floor: url("../filters/glass-floor.svg#light");
-  --nebula-glass-underlay: var(--nebula-glass-underlay-light);
-}
-
 @media (-moz-pref("zen.view.window.scheme", 1)) or ((-moz-pref("zen.view.window.scheme", 2)) and (not (-moz-system-dark-theme))) {
-  :root:not([zen-should-be-dark-mode], [privatebrowsingmode="temporary"]) {
-    --nebula-glass-floor: url("../filters/glass-floor.svg#light");
-    --nebula-glass-underlay: var(--nebula-glass-underlay-light);
-  }
-
   :root:not([privatebrowsingmode="temporary"]) {
     --nebula-window-scheme: light;
     --nebula-window-underlay: var(--nebula-glass-underlay-light);
@@ -214,8 +199,6 @@
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --nebula-glass: none !important;
-    --nebula-glass-floor: none !important;
-    --nebula-glass-underlay: none !important;
     --nebula-window-underlay: none !important;
     --nebula-color-glass: light-dark(
       rgb(242 242 242),

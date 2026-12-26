@@ -11,11 +11,12 @@
   );
   --mark: color-mix(in srgb, var(--text) 62%, transparent);
   --line-mark: color-mix(in srgb, var(--text) 26%, transparent);
+  --window: linear-gradient(var(--nebula-ui-tint), var(--nebula-ui-tint)),
+    var(--card);
 
   overflow: hidden;
   border-radius: var(--border-radius-large);
-  background:
-    linear-gradient(var(--nebula-ui-tint), var(--nebula-ui-tint)), var(--card);
+  background: var(--window);
   box-shadow:
     0 0 0 1px var(--card-line),
     var(--box-shadow-level-2);
@@ -45,7 +46,7 @@
   background: light-dark(#d6d6d6, #2e2e2e);
   box-shadow: 0 1px 8px light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 30%));
 
-  /* A moon, half behind the glass. Each tab has it at another height. */
+  /* A moon, half behind the sidebar. Each tab has it at another height. */
   &::before {
     position: absolute;
     top: calc(9% + var(--tab, 0) * 7%);
@@ -86,8 +87,7 @@
   width: 216px;
   padding: 8px;
   border-radius: var(--nebula-border-radius);
-  background: var(--nebula-color-glass);
-  backdrop-filter: var(--nebula-glass);
+  background: var(--window);
   box-shadow: var(--nebula-glass-shadow);
 }
 
