@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.4.6 (2026-12-26)
+
+- The tab switcher now blurs what is behind it, like the other panels.
+
 ## Arcturus 1.4.5 (2026-12-26)
 
 - The icons in the tab switcher sit a bit lower, over the bottom edge of the previews.

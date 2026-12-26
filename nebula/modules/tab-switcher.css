@@ -19,9 +19,12 @@
   box-shadow: 0 4px 20px var(--nebula-color-shadow) !important;
 }
 
-/* Catches clicks around the panel's contents; see NebulaTabSwitcherModule. */
+/* Lies right under the panel, in the window. Blurs what is behind it, which the
+ * panel, a window of its own, cannot do, and catches clicks around its
+ * contents; see NebulaTabSwitcherModule. */
 #nebula-ctrltab-background-above {
   border-radius: var(--nebula-radius-panel);
+  backdrop-filter: var(--nebula-glass-over-page);
 }
 
 .ctrlTab-preview-inner {
