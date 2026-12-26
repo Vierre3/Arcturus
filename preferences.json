@@ -435,8 +435,8 @@
     "type": "string",
     "property": "var-nebula-urlbar-dark",
     "label": "Open address bar in dark mode",
-    "defaultValue": "rgba(70, 70, 70, 0.85)",
-    "placeholder": "rgba(70, 70, 70, 0.85)",
+    "defaultValue": "rgba(50, 50, 50, 0.7)",
+    "placeholder": "rgba(50, 50, 50, 0.7)",
     "margin": "12px 0"
   },
   {

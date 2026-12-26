@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.3.4 (2026-12-26)
+
+- In dark mode, the open address bar is clearer glass, closer to the panels. Page questions and Zen's notices in the sidebar use the same glass.
+
 ## Arcturus 1.3.3 (2026-12-26)
 
 - Screenshots of an element are always cut to its shape. The option to turn this off is gone, and so is the Screenshots page in the settings.

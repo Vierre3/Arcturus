@@ -21,7 +21,7 @@
    * color. */
   --nebula-color-bar: light-dark(
     var(--var-nebula-urlbar-light, rgb(255 255 255 / 70%)),
-    var(--var-nebula-urlbar-dark, rgb(70 70 70 / 85%))
+    var(--var-nebula-urlbar-dark, rgb(50 50 50 / 70%))
   ) !important;
 
   /* Solid surfaces, for lists that lie on other text. */
