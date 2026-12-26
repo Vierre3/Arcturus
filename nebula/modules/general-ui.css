@@ -28,11 +28,19 @@ browser[transparent="true"] {
   --zen-main-browser-background: transparent !important;
 }
 
-/* ---------------------- WORKSPACE COLORS: SLIDER AND TAB TEXT ---------------------- */
+/* ---------------------- WORKSPACE COLORS: SLIDER, TEXT AND ICONS ---------------------- */
 
 /* Zen drops the gradient while the wave is flat, so none of it looks light. */
 #PanelUI-zen-gradient-slider-wave path {
   stroke: url(#PanelUI-zen-gradient-generator-slider-wave-gradient) !important;
+}
+
+/* The light choice gives icons the white of the media player's, like the text. */
+@media (-moz-pref("nebula-tab-text", 1)) {
+  #navigator-toolbox
+    .toolbarbutton-1:not(#zen-media-controls-toolbar *) {
+    --toolbarbutton-icon-fill: rgb(255 255 255 / 70%) !important;
+  }
 }
 
 #nebula-tab-text {

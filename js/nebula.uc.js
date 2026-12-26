@@ -745,11 +745,10 @@
   }
 
   // ========== NebulaThemeModule ==========
-  /** Zen fades workspace colors to white in light mode, oversaturates the accent
-   * made from them, and picks light or dark tab names from the color. Here the
-   * color and accent stay the same in both modes, the names follow the mode, and
-   * light names take more of the color, as pure white is harsh on it. A choice in
-   * the theme panel keeps the names light or dark in both modes instead. */
+  /** Zen fades workspace colors to white in light mode, and oversaturates the
+   * accent made from them. Here the color and accent stay the same in both
+   * modes, and light text takes more of the color, as pure white is harsh on it.
+   * A choice in the theme panel keeps the text and icons light or dark. */
   class NebulaThemeModule {
     async init() {
       await window.gZenWorkspaces?.promiseInitialized;
@@ -760,17 +759,23 @@
         value: [19, 19, 19],
         configurable: true,
       });
-      // 0 follows the theme, 1 light, 2 dark
+      // 0 lets Zen pick light or dark text from the color, 1 light, 2 dark
       const text = () => Services.prefs.getIntPref("nebula-tab-text", 0);
-      picker.shouldBeDarkMode = () =>
-        text() ? text() === 1 : picker.isDarkMode;
+      const { shouldBeDarkMode, toolbarTextStyles } = picker;
+      picker.shouldBeDarkMode = (color) =>
+        text() ? text() === 1 : shouldBeDarkMode.call(picker, color);
       picker.getAccentColorForUI = (color) => `rgb(${color.join(", ")})`;
-      picker.titleColors = (color) => ({
-        light: text() ? [20, 20, 20] : picker.blendColors(color, [0, 0, 0], 14),
-        dark: text()
-          ? [240, 240, 240]
-          : picker.blendColors(color, [255, 255, 255], 28),
-      });
+      picker.toolbarTextStyles = (color, isLightText) => {
+        const styles = toolbarTextStyles.call(picker, color, isLightText);
+        const name = "--toolbox-textcolor";
+        // The light choice is the white of the media player's icons
+        if (text() === 1) styles[name] = "rgba(255, 255, 255, 0.7)";
+        else if (text() === 2) styles[name] = "rgba(20, 20, 20, 0.9)";
+        else if (isLightText)
+          styles[name] =
+            `rgba(${picker.blendColors(color, [255, 255, 255], 28).join(", ")}, 0.9)`;
+        return styles;
+      };
       this.addTextChoice();
       Nebula.watch(["nebula-tab-text"], () => {
         for (const [i, button] of this.buttons.entries())
@@ -783,8 +788,8 @@
       const row = (this.row = document.createXULElement("hbox"));
       row.id = "nebula-tab-text";
       const label = document.createXULElement("label");
-      label.textContent = "Tab text";
-      this.buttons = ["Theme", "Light", "Dark"].map((name, i) => {
+      label.textContent = "Text and icons";
+      this.buttons = ["Auto", "Light", "Dark"].map((name, i) => {
         const button = document.createElementNS(
           "http://www.w3.org/1999/xhtml",
           "button",
@@ -815,7 +820,7 @@
         "underlay",
         "shouldBeDarkMode",
         "getAccentColorForUI",
-        "titleColors",
+        "toolbarTextStyles",
       ])
         delete this.picker[name];
       this.row.remove();

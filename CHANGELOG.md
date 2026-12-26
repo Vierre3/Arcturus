@@ -1,5 +1,11 @@
 # Changelog
 
+## Arcturus 1.3.10 (2026-12-26)
+
+- Text and icons in the sidebar turn light or dark to suit your workspace color again, instead of following the light or dark theme.
+- The choice in the theme panel is now called Text and icons, with Auto, Light and Dark.
+- Light gives the sidebar text and icons the same white as the media player's icons.
+
 ## Arcturus 1.3.9 (2026-12-26)
 
 - The tab text choice is now in the theme panel, next to the colors, instead of the settings page.
