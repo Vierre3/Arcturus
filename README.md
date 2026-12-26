@@ -1,23 +1,27 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/banner.png" alt="Arcturus: an Arc-style theme for Zen Browser" width="100%"></p>
+<img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/banner.png" alt="Arcturus: an Arc-style theme for Zen Browser" width="100%">
 
 <p align="center">
-  <a href="https://github.com/Vierre3/Arcturus/blob/main/CHANGELOG.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FVierre3%2FArcturus%2Fmain%2Ftheme.json&query=%24.version&label=version&color=d9714e" alt="Version"></a>
-  <a href="https://zen-browser.app/"><img src="https://img.shields.io/badge/Zen-1.28-8f3a34" alt="Zen 1.28"></a>
-  <a href="https://github.com/CosmoCreeper/Sine"><img src="https://img.shields.io/badge/installs_with-Sine-3b1420" alt="Installs with Sine"></a>
-  <a href="https://github.com/ItsTatsuya/Nebula-Nova"><img src="https://img.shields.io/badge/based_on-Nebula_Nova-312a63" alt="Based on Nebula Nova"></a>
-  <a href="https://github.com/Vierre3/Arcturus/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-e8833a" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/Vierre3/Arcturus/blob/main/CHANGELOG.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FVierre3%2FArcturus%2Fmain%2Ftheme.json&amp;query=%24.version&amp;label=version&amp;style=flat-square&amp;labelColor=3a1410&amp;color=e4573c" alt="Version"></a>
+  <a href="https://zen-browser.app/"><img src="https://img.shields.io/badge/Zen_Browser-1.28-e4573c?style=flat-square&amp;labelColor=3a1410&amp;color=e4573c" alt="Zen 1.28"></a>
+  <a href="https://github.com/Vierre3/Arcturus/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-e4573c?style=flat-square&amp;labelColor=3a1410&amp;color=e4573c" alt="License: GPL-3.0"></a>
 </p>
+
+**Arcturus is a [Zen Browser](https://zen-browser.app/) theme and mod that makes Zen look and work more like the Arc browser.** The sidebar floats over the page as glass in your workspace color, a tab switcher shows previews, and videos pop out in an Arc-style picture in picture window.
+
+It installs with [Sine](https://github.com/CosmoCreeper/Sine), and one settings page covers everything, with no CSS to write. It is based on [Nebula Nova](https://github.com/ItsTatsuya/Nebula-Nova).
+
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/arcturus.png" alt="Zen Browser with the Arcturus theme: a floating glass sidebar with a music player, and the tab switcher with page previews" width="100%"></p>
+
+## It takes your colors
+
+The window, the sidebar and the empty page all follow the color of your workspace, and let your desktop show through.
 
 <p align="center">
-  <a href="https://github.com/Vierre3/Arcturus#install-on-zen-browser">Install</a> ·
-  <a href="https://github.com/Vierre3/Arcturus#what-it-adds-to-nebula-nova">Features</a> ·
-  <a href="https://github.com/Vierre3/Arcturus#settings">Settings</a> ·
-  <a href="https://github.com/Vierre3/Arcturus/blob/main/CHANGELOG.md">Changelog</a>
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png" alt="Arcturus glass theme for Zen Browser with a blue workspace" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png" alt="Arcturus glass theme for Zen Browser with a green workspace" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png" alt="Arcturus glass theme for Zen Browser with an orange workspace" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png" alt="Arcturus glass theme for Zen Browser with a pink workspace" width="49%">
 </p>
-
-Arcturus is a [Zen Browser](https://zen-browser.app/) mod that makes Zen look and work more like the Arc browser: a floating glass sidebar in your workspace color, a tab switcher with previews, and Arc-style picture in picture. It is based on [Nebula Nova](https://github.com/ItsTatsuya/Nebula-Nova) and installs with [Sine](https://github.com/CosmoCreeper/Sine). One settings page covers everything, with no CSS to write.
-
-![Zen Browser with the Arcturus theme: a see-through floating sidebar with a music player, and the tab switcher with page previews](screenshots/arcturus.png)
 
 ## What it adds to Nebula Nova
 
@@ -26,6 +30,7 @@ Arcturus is a [Zen Browser](https://zen-browser.app/) mod that makes Zen look an
 - **Picture in picture** laid out like Arc's, in a video window that opens in a corner and moves between corners with a two-finger swipe.
 - **Automatic tab clean-up**: unused tabs are closed after 24 hours, or unloaded, or after another time you choose. Essentials, pinned tabs, and tabs in folders or containers are kept. You can turn it off under **Unused tabs**.
 - **Address bar** edited in place when you click it in the sidebar.
+- **Empty page** with the time, a greeting and the weather for a city you choose.
 - **Essentials** with a border in the icon's colors, and icons of even size that stay steady while pages load.
 
 ## Install on Zen Browser
@@ -38,7 +43,7 @@ Arcturus is a [Zen Browser](https://zen-browser.app/) mod that makes Zen look an
 
 ## Settings
 
-![The Arcturus settings page in Zen Browser](screenshots/settings.png)
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png" alt="The Arcturus settings page in Zen Browser" width="100%"></p>
 
 Open **Settings → Sine Mods → Arcturus → ⚙**. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
 
