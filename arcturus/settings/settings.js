@@ -62,7 +62,45 @@ const isModified = (entry) =>
 /* ------------------------------- Preview ------------------------------ */
 
 const preview = $("#preview");
-const previewTabs = [...preview.querySelectorAll(".tab")];
+const previewTabs = [...preview.querySelectorAll(".tab:not(.label)")];
+// The pages of the made-up web: landscape, video, tab title, icon and its color.
+const VIEWS = [
+  ["dusk", "The last hour of light", "Moontube", "media-play", "#f04438"],
+  ["night", "Under clear skies", "Tonight's sky", "selectable/star", "#3730a3"],
+  ["lake", "Around the lake", "Ridge trails", "selectable/image", "#22a06b"],
+  ["dawn", "Sunset over the ridge", "Slow bread", "selectable/cafe", "#d97706"],
+  ["meadow", "Up the high meadow", "Color palette", "selectable/code", "#8b5cf6"],
+  ["bay", "Along the cold bay", "Weekend map", "selectable/location", "#22b860"],
+  ["rose", "Through the hills", "Playlist", "selectable/music", "#ec4899"],
+  ["snow", "First snow", "Inbox", "selectable/mail", "#3b82f6"],
+];
+const art = (name) => {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.classList.add(name);
+  svg
+    .appendChild(document.createElementNS(svg.namespaceURI, "use"))
+    .setAttribute("href", "#hills");
+  return svg;
+};
+const iconURL = (name) =>
+  `url("${name.includes(":") ? name : `chrome://browser/skin/zen-icons/${name}.svg`}")`;
+
+for (const node of preview.querySelectorAll("[data-icon]")) {
+  if (node.localName === "i") node.classList.add("icon");
+  node.style.setProperty("--icon", iconURL(node.dataset.icon));
+}
+preview.querySelector(".site").append(
+  ...Array.from({ length: 9 }, (_, index) => {
+    const [name, title] = VIEWS[index % VIEWS.length];
+    return el(
+      "div",
+      {},
+      art(name),
+      el("h4", {}, title),
+      el("p", {}, `Slow Roads · ${9 + index * 4}K views`),
+    );
+  }),
+);
 const PLAYS = {
   "arcturus-tab-switch-animation": "switch",
   "arcturus-tab-loading-animation": "loading",
@@ -92,7 +130,7 @@ function play(name) {
   // These show on the selected tab, so select one they apply to.
   if (name === "essential" || name === "tab")
     return preview
-      .querySelector(name === "tab" ? "hr + .tab" : ".essentials .tab")
+      .querySelector(name === "tab" ? ".tabs > .tab" : ".essentials .tab")
       .click();
   clearTimeout(playTimer);
   if (name === "switch") {
@@ -131,12 +169,13 @@ function scene(page) {
   preview.dataset.page = page;
   for (const part of preview.querySelectorAll("[data-for]"))
     part.hidden = !part.dataset.for.split(", ").includes(page);
+  preview.querySelector(".sidebar .bar p").textContent =
+    page === "Empty page" ? "Search..." : "moontube.example";
 }
 
 /** Fills in what CSS can't read from the settings: texts and numbers. */
 function draw() {
   const value = (name) => read(fields.get(name).entry);
-  const label = (name, index) => fields.get(name).entry.options[index].label;
 
   const now = new Date();
   const hour = now.getHours();
@@ -159,15 +198,14 @@ function draw() {
     ? "64°, partly cloudy. High 70°, low 54°"
     : "18°, partly cloudy. High 21°, low 12°";
 
-  $("#preview-site-key").textContent = value("arcturus-site-search-enter")
-    ? "Enter"
-    : "Tab";
-
   const tabs = value("arcturus-switcher-tabs");
-  preview.querySelector(".previews").replaceChildren(
-    ...Array.from({ length: tabs }, () =>
-      el("div", {}, el("i"), el("b"), el("s")),
-    ),
+  preview.querySelector(".switcher").replaceChildren(
+    ...Array.from({ length: tabs }, (_, index) => {
+      const [name, , title, glyph, color] = VIEWS[index % VIEWS.length];
+      const favicon = el("b");
+      favicon.style = `--icon: ${iconURL(glyph)}; --c: ${color}`;
+      return el("div", {}, art(name), favicon, el("p", {}, title));
+    }),
   );
   preview.style.setProperty(
     "--switcher",
@@ -176,14 +214,6 @@ function draw() {
   preview.style.setProperty(
     "--switcher-title",
     value("arcturus-switcher-title-size") / 100,
-  );
-  const shortcut = value("arcturus-switcher-shortcut");
-  $("#preview-shortcut").replaceChildren(
-    ...[0, 1]
-      .filter((index) => shortcut === index || shortcut === 2)
-      .map((index) =>
-        el("kbd", {}, label("arcturus-switcher-shortcut", index)),
-      ),
   );
 
   for (const tab of preview.querySelectorAll("[data-keep]")) {
@@ -194,10 +224,6 @@ function draw() {
         !(keep && value(`arcturus-sweep-keep-${keep}`)),
     );
   }
-  preview.style.setProperty(
-    "--unused-for",
-    `"${value("arcturus-sweep-hours")} h"`,
-  );
   preview.style.setProperty("--skip", `"${value("arcturus-pip-skip")}"`);
 }
 

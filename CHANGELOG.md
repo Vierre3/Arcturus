@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.6.0 (2026-12-27)
+
+- The previews on the settings page look like the real Zen window, with site icons, names and pages instead of gray shapes.
+- They no longer show things that Zen doesn't have, like key labels and hours next to tabs.
+
 ## Arcturus 1.5.6 (2026-12-27)
 
 - The empty page stays clean when Zen starts: the search no longer opens by itself. You can turn it back on under Empty page.
