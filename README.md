@@ -19,8 +19,8 @@ The window, the sidebar and the empty page all follow the color of your workspac
 <p align="center">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png?v=1.3.12" alt="Arcturus theme for Zen Browser in blue, very see-through" width="49%">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png?v=1.3.12" alt="Arcturus theme for Zen Browser in green, a little less see-through" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png?v=1.3.12" alt="Arcturus theme for Zen Browser in orange with the light theme, more solid" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png?v=1.3.12" alt="Arcturus theme for Zen Browser in pink with the light theme, fully solid" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png?v=1.3.14" alt="Arcturus theme for Zen Browser in orange with the light theme, more solid" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png?v=1.3.14" alt="Arcturus theme for Zen Browser in pink with the light theme, fully solid" width="49%">
 </p>
 
 ## Switch tabs with previews
@@ -47,7 +47,7 @@ Pick a card, a video or a picture with Zen's screenshot tool, and it is saved wi
 
 Videos pop out in a clean window with the controls laid out like Arc's: 15 second jumps, volume, speed, captions and full screen. It opens in a corner, and a two-finger swipe moves it to another one.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/picture-in-picture.png?v=1.3.12" alt="The Arcturus picture in picture window in Zen Browser, with play, 15 second jumps, the timeline, volume, speed, captions and full screen" width="75%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/picture-in-picture.png?v=1.3.14" alt="The Arcturus picture in picture window in Zen Browser, with play, 15 second jumps, the timeline, volume, speed, captions and full screen" width="75%"></p>
 
 ## Everything it adds to Nebula Nova
 
