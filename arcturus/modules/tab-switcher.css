@@ -1,0 +1,95 @@
+/* -------------------------- TAB SWITCHER -------------------------- */
+
+/* Firefox makes the previews smaller when more fit in a row; the scale, set by
+ * ArcturusTabSwitcherModule, cancels that. Sizes that should not change with the
+ * number of tabs are divided by it. */
+#ctrlTab-panel {
+  --arcturus-switcher-radius: calc(
+    var(--arcturus-radius-panel) / var(--arcturus-switcher-scale, 0.7)
+  );
+  --panel-background-color: var(--arcturus-color-glass) !important;
+  --panel-border-radius: var(--arcturus-switcher-radius) !important;
+  /* Same space above and below the selected preview as at its sides. */
+  --panel-padding: 13px 10px !important;
+  /* No gap between the panel and its shadow. */
+  --panel-box-shadow-margin: 0px !important;
+
+  border-radius: var(--arcturus-switcher-radius) !important;
+  scale: var(--arcturus-switcher-scale, 0.7) !important;
+  box-shadow: 0 4px 20px var(--arcturus-color-shadow) !important;
+}
+
+/* Lies under the panel: blurs the page, which the panel, a window of its own,
+ * cannot do, and catches clicks. See ArcturusTabSwitcherModule. */
+#arcturus-ctrltab-background-above {
+  border-radius: var(--arcturus-radius-panel);
+  backdrop-filter: var(--arcturus-glass-over-page);
+}
+
+.ctrlTab-preview-inner {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: var(--arcturus-switcher-radius) !important;
+  transition:
+    transform 0.2s ease-out,
+    background-color 0.2s ease-out,
+    box-shadow 0.2s ease-out;
+
+  &:hover {
+    transform: scale(1.03);
+    box-shadow: 0 4px 15px var(--arcturus-color-shadow);
+  }
+
+  .ctrlTab-preview:focus > & {
+    background-color: light-dark(
+      rgb(255 255 255 / 12%),
+      rgb(255 255 255 / 8%)
+    ) !important;
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px var(--arcturus-color-shadow) !important;
+  }
+
+  & .ctrlTab-canvas {
+    border-radius: calc(
+      var(--arcturus-border-radius) / var(--arcturus-switcher-scale, 0.7)
+    ) !important;
+    overflow: hidden;
+  }
+
+  & .ctrlTab-favicon-container {
+    justify-content: center !important;
+
+    & image {
+      border-radius: 50% !important;
+    }
+  }
+
+  /* Firefox nudges the icons 6px to the right. They sit a bit lower here, over
+   * the preview's edge, without moving the title. */
+  & .ctrlTab-favicon {
+    margin-inline: 0 !important;
+    translate: 0 20%;
+    zoom: calc(0.7 / var(--arcturus-switcher-scale, 0.7));
+  }
+
+  /* At 100%, titles are as big as the sidebar's tab titles. */
+  & .ctrlTab-label {
+    font-size: calc(
+      var(--zen-tabs-macos-font-size, 13px) * var(--arcturus-switcher-title, 1) /
+        var(--arcturus-switcher-scale, 0.7)
+    ) !important;
+    margin-top: 0.4em !important;
+    text-shadow: 0 0 2px light-dark(transparent, rgb(0 0 0 / 60%));
+  }
+}
+
+/* The workspace color shows behind the previews of see-through pages. */
+@media (-moz-pref("arcturus-switcher-transparent")) {
+  .ctrlTab-canvas {
+    background: color-mix(
+      in srgb,
+      var(--zen-primary-color) var(--var-arcturus-switcher-tint, 65%),
+      #808080
+    ) !important;
+  }
+}

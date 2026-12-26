@@ -1,0 +1,57 @@
+/* Transparent backgrounds for about: pages. Zen's own settings keep Zen's look. */
+
+@-moz-document regexp("about:(?!preferences|settings).*") {
+  /* General page background */
+  html,
+  body,
+  #toolbar,
+  .App,
+  .sticky-container,
+  .main-search,
+  .main-heading {
+    background-color: transparent !important;
+  }
+
+  /* Tables and action boxes */
+  table,
+  tr,
+  .action-box {
+    background-color: light-dark(
+      rgb(255 255 255 / 25%),
+      rgb(0 0 0 / 35%)
+    ) !important;
+    border-radius: var(--arcturus-border-radius, 13px) !important;
+    border: none !important;
+  }
+
+  /* Table rows outline */
+  tr {
+    outline: solid 1px #8882 !important;
+  }
+
+  /* Top sites / personalize buttons on home/newtab */
+  .top-sites-list,
+  .personalizeButtonWrapper {
+    opacity: 0 !important;
+    transition: opacity 0.3s ease-in-out;
+  }
+
+  .top-sites-list:is(:hover, :focus-within),
+  .personalizeButtonWrapper:is(:hover, :focus-within) {
+    opacity: 1 !important;
+  }
+
+  /* Hide default background elements */
+  .App > div:nth-child(2),
+  .wallpaper {
+    display: none !important;
+  }
+
+  /* Honor reduced motion on Arcturus's about: page transitions. */
+  @media (prefers-reduced-motion: reduce) {
+    .top-sites-list,
+    .personalizeButtonWrapper {
+      transition: none !important;
+    }
+  }
+}

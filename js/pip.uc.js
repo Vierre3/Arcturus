@@ -1,13 +1,13 @@
 // Video window (picture in picture): Arc-like behaviour. Its look is in
-// nebula/modules/video-window.css.
+// arcturus/modules/video-window.css.
 
 const setting = (type, name, fallback) => Services.prefs[`get${type}Pref`](name, fallback);
-const arcControls = setting("Bool", "nebula-pip-controls", true);
+const arcControls = setting("Bool", "arcturus-pip-controls", true);
 
 if (arcControls) {
   // Zen skips 5 seconds per click: send its message again for the rest.
-  const seconds = setting("Int", "nebula-pip-skip", 15);
-  document.documentElement.style.setProperty("--nebula-pip-skip", `"${seconds}"`);
+  const seconds = setting("Int", "arcturus-pip-skip", 15);
+  document.documentElement.style.setProperty("--arcturus-pip-skip", `"${seconds}"`);
   for (const [id, message, label] of [
     ["seekBackward", "PictureInPicture:SeekBackward", "Skip back"],
     ["seekForward", "PictureInPicture:SeekForward", "Skip ahead"],
@@ -46,8 +46,8 @@ const isBottom = (top, height) => top + height / 2 > screen.availTop + screen.av
 // smallest (16, 24 and 16px) and the space around them, 90px in all. The long side
 // follows the video's shape.
 if (arcControls) {
-  const SHORT_SIDE = Math.max(90, setting("Int", "nebula-pip-min-size", 90));
-  const snap = setting("Bool", "nebula-pip-snap", true);
+  const SHORT_SIDE = Math.max(90, setting("Int", "arcturus-pip-min-size", 90));
+  const snap = setting("Bool", "arcturus-pip-snap", true);
   const setMinimum = (width, height) => {
     const scale = SHORT_SIDE / Math.min(width, height);
     const minWidth = Math.round(width * scale);
@@ -91,7 +91,7 @@ if (arcControls) {
 }
 
 // Swipe with two fingers to send the window to another corner of the screen.
-if (setting("Bool", "nebula-pip-swipe", true)) {
+if (setting("Bool", "arcturus-pip-swipe", true)) {
   let x = 0;
   let y = 0;
   let lastTime = 0;

@@ -1,6 +1,6 @@
 [
   {
-    "id": "nebula-js-note",
+    "id": "arcturus-js-note",
     "type": "text",
     "label": "Media artwork, the icon-color tab glow, the custom font, popup blur and its own settings page need its script. Sine runs scripts from mods installed outside its store only when \"Allow unsafe JS\" is on in Sine's settings.",
     "margin": "12px 0",
@@ -19,7 +19,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-glass-preset",
+    "property": "arcturus-glass-preset",
     "label": "Glass intensity",
     "value": "number",
     "defaultValue": 2,
@@ -42,7 +42,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-glass-blur",
+    "property": "var-arcturus-glass-blur",
     "label": "Blur strength",
     "defaultValue": "32px",
     "placeholder": "e.g. 32px",
@@ -53,7 +53,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-glass-saturation",
+    "property": "var-arcturus-glass-saturation",
     "label": "Color boost behind the glass",
     "defaultValue": "140%",
     "placeholder": "e.g. 140%",
@@ -64,7 +64,7 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-blur-popups",
+    "property": "arcturus-blur-popups",
     "label": "Blur menus and popups (Windows 11)",
     "defaultValue": true,
     "disabledOn": [
@@ -81,7 +81,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-border-radius",
+    "property": "var-arcturus-border-radius",
     "label": "Corner radius",
     "defaultValue": "13px",
     "placeholder": "e.g. 13px",
@@ -92,7 +92,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-panel-extra-radius",
+    "property": "var-arcturus-panel-extra-radius",
     "label": "Extra roundness of floating panels",
     "defaultValue": "7px",
     "placeholder": "e.g. 7px",
@@ -103,7 +103,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-window-radius",
+    "property": "var-arcturus-window-radius",
     "label": "Window corner radius that page corners follow",
     "defaultValue": "16px",
     "placeholder": "e.g. 16px",
@@ -126,14 +126,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-nogaps-mod",
+    "property": "arcturus-nogaps-mod",
     "label": "Remove the gaps around web content",
     "defaultValue": false,
     "margin": "12px 0"
   },
   {
     "type": "checkbox",
-    "property": "nebula-tabs-no-shadow",
+    "property": "arcturus-tabs-no-shadow",
     "label": "Remove the shadow around web content",
     "defaultValue": false,
     "margin": "12px 0"
@@ -145,7 +145,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-ui-font",
+    "property": "arcturus-ui-font",
     "label": "Font",
     "defaultValue": "browser",
     "placeholder": false,
@@ -203,14 +203,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-ui-font-custom-enable",
+    "property": "arcturus-ui-font-custom-enable",
     "label": "Use a font installed on my computer",
     "defaultValue": false,
     "margin": "12px 0"
   },
   {
     "type": "string",
-    "property": "nebula-ui-font-custom",
+    "property": "arcturus-ui-font-custom",
     "label": "Font name (applies when you click away)",
     "defaultValue": "",
     "placeholder": "e.g. Cascadia Code",
@@ -218,7 +218,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-ui-font-weight",
+    "property": "arcturus-ui-font-weight",
     "label": "Font weight",
     "defaultValue": "400",
     "placeholder": false,
@@ -261,7 +261,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-tab-switch-animation",
+    "property": "arcturus-tab-switch-animation",
     "label": "Switching tabs",
     "value": "number",
     "defaultValue": 4,
@@ -296,7 +296,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-tab-loading-animation",
+    "property": "arcturus-tab-loading-animation",
     "label": "Page loading",
     "value": "number",
     "defaultValue": 0,
@@ -335,7 +335,7 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-disable-menu-animations",
+    "property": "arcturus-disable-menu-animations",
     "label": "Turn off menu animations",
     "defaultValue": false,
     "margin": "12px 0"
@@ -347,14 +347,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-show-color-settings",
+    "property": "arcturus-show-color-settings",
     "label": "Customize colors",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "string",
-    "property": "var-nebula-color-glass-light",
+    "property": "var-arcturus-color-glass-light",
     "label": "Glass in light mode",
     "defaultValue": "rgba(190, 194, 203, 0.62)",
     "placeholder": "rgba(190, 194, 203, 0.62)",
@@ -362,7 +362,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-color-glass-dark",
+    "property": "var-arcturus-color-glass-dark",
     "label": "Glass in dark mode",
     "defaultValue": "rgba(96, 99, 107, 0.62)",
     "placeholder": "rgba(96, 99, 107, 0.62)",
@@ -370,7 +370,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-ui-tint-light",
+    "property": "var-arcturus-ui-tint-light",
     "label": "Browser tint in light mode",
     "defaultValue": "rgba(255,255,255,0.2)",
     "placeholder": "rgba(255,255,255,0.2)",
@@ -378,7 +378,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-ui-tint-dark",
+    "property": "var-arcturus-ui-tint-dark",
     "label": "Browser tint in dark mode",
     "defaultValue": "rgba(255, 255, 255, 0.02)",
     "placeholder": "rgba(255, 255, 255, 0.02)",
@@ -386,7 +386,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-website-tint-light",
+    "property": "var-arcturus-website-tint-light",
     "label": "Website tint in light mode",
     "defaultValue": "rgba(255,255,255,0)",
     "placeholder": "rgba(255,255,255,0)",
@@ -394,14 +394,14 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-website-tint-dark",
+    "property": "var-arcturus-website-tint-dark",
     "label": "Website tint in dark mode",
     "defaultValue": "rgba(0,0,0,0)",
     "placeholder": "rgba(0,0,0,0)",
     "margin": "12px 0"
   },
   {
-    "id": "nebula-website-tint-note",
+    "id": "arcturus-website-tint-note",
     "type": "text",
     "label": "Website tint only shows on see-through pages, such as with Transparent Zen.",
     "margin": "0 0 8px",
@@ -409,7 +409,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-color-shadow-light",
+    "property": "var-arcturus-color-shadow-light",
     "label": "Shadow in light mode",
     "defaultValue": "rgba(0, 0, 0, 0.12)",
     "placeholder": "rgba(0, 0, 0, 0.12)",
@@ -417,7 +417,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-color-shadow-dark",
+    "property": "var-arcturus-color-shadow-dark",
     "label": "Shadow in dark mode",
     "defaultValue": "rgba(0, 0, 0, 0.2)",
     "placeholder": "rgba(0, 0, 0, 0.2)",
@@ -425,7 +425,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-urlbar-light",
+    "property": "var-arcturus-urlbar-light",
     "label": "Open address bar in light mode",
     "defaultValue": "rgba(205, 208, 215, 0.7)",
     "placeholder": "rgba(205, 208, 215, 0.7)",
@@ -433,7 +433,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-urlbar-dark",
+    "property": "var-arcturus-urlbar-dark",
     "label": "Open address bar in dark mode",
     "defaultValue": "rgba(50, 50, 50, 0.7)",
     "placeholder": "rgba(50, 50, 50, 0.7)",
@@ -441,7 +441,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-tabs-default-light",
+    "property": "var-arcturus-tabs-default-light",
     "label": "Tab in light mode",
     "defaultValue": "rgba(0, 0, 0, 0.06)",
     "placeholder": "rgba(0, 0, 0, 0.06)",
@@ -449,7 +449,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-tabs-default-dark",
+    "property": "var-arcturus-tabs-default-dark",
     "label": "Tab in dark mode",
     "defaultValue": "rgba(255, 255, 255, 0.07)",
     "placeholder": "rgba(255, 255, 255, 0.07)",
@@ -457,7 +457,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-tabs-hover-light",
+    "property": "var-arcturus-tabs-hover-light",
     "label": "Hovered tab in light mode",
     "defaultValue": "rgba(255, 255, 255, 0.23)",
     "placeholder": "rgba(255, 255, 255, 0.23)",
@@ -465,7 +465,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-tabs-hover-dark",
+    "property": "var-arcturus-tabs-hover-dark",
     "label": "Hovered tab in dark mode",
     "defaultValue": "rgba(255, 255, 255, 0.18)",
     "placeholder": "rgba(255, 255, 255, 0.18)",
@@ -473,7 +473,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-tabs-selected-light",
+    "property": "var-arcturus-tabs-selected-light",
     "label": "Selected tab in light mode",
     "defaultValue": "rgba(255, 255, 255, 0.23)",
     "placeholder": "rgba(255, 255, 255, 0.23)",
@@ -481,7 +481,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-tabs-selected-dark",
+    "property": "var-arcturus-tabs-selected-dark",
     "label": "Selected tab in dark mode",
     "defaultValue": "rgba(255, 255, 255, 0.18)",
     "placeholder": "rgba(255, 255, 255, 0.18)",
@@ -489,7 +489,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-tabs-minimum-light",
+    "property": "var-arcturus-tabs-minimum-light",
     "label": "Pinned tabs, folders and workspaces in light mode",
     "defaultValue": "rgba(0, 0, 0, 0.04)",
     "placeholder": "rgba(0, 0, 0, 0.04)",
@@ -497,7 +497,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-tabs-minimum-dark",
+    "property": "var-arcturus-tabs-minimum-dark",
     "label": "Pinned tabs, folders and workspaces in dark mode",
     "defaultValue": "rgba(255, 255, 255, 0.04)",
     "placeholder": "rgba(255, 255, 255, 0.04)",
@@ -529,21 +529,21 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-pinned-tabs-bg",
+    "property": "arcturus-pinned-tabs-bg",
     "label": "Remove pinned tab backgrounds",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "checkbox",
-    "property": "nebula-disable-container-styling",
+    "property": "arcturus-disable-container-styling",
     "label": "Turn off container tab colors",
     "defaultValue": false,
     "margin": "12px 0"
   },
   {
     "type": "dropdown",
-    "property": "nebula-default-sound-style",
+    "property": "arcturus-default-sound-style",
     "label": "Sound indicator on tabs",
     "value": "number",
     "defaultValue": 2,
@@ -579,7 +579,7 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-steady-icons",
+    "property": "arcturus-steady-icons",
     "label": "Keep tab icons steady while pages load",
     "defaultValue": true,
     "margin": "12px 0"
@@ -587,7 +587,7 @@
   {
     "type": "string",
     "value": "number",
-    "property": "nebula-icon-wait",
+    "property": "arcturus-icon-wait",
     "label": "Wait for a site's final icon",
     "defaultValue": 600,
     "placeholder": "600",
@@ -604,7 +604,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-glow-gradient",
+    "property": "arcturus-glow-gradient",
     "label": "Glow on hover",
     "value": "number",
     "defaultValue": 0,
@@ -635,7 +635,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-glow-color-1",
+    "property": "var-arcturus-glow-color-1",
     "label": "Custom glow start color",
     "defaultValue": "#ff8a00",
     "placeholder": "#ff8a00",
@@ -644,7 +644,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-glow-color-2",
+    "property": "var-arcturus-glow-color-2",
     "label": "Custom glow middle color",
     "defaultValue": "#e52e71",
     "placeholder": "#e52e71",
@@ -653,7 +653,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-glow-color-3",
+    "property": "var-arcturus-glow-color-3",
     "label": "Custom glow end color",
     "defaultValue": "#00c9ff",
     "placeholder": "#00c9ff",
@@ -662,14 +662,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-hover-glow-still",
+    "property": "arcturus-hover-glow-still",
     "label": "Keep the hover glow still",
     "defaultValue": false,
     "margin": "12px 0"
   },
   {
     "type": "dropdown",
-    "property": "nebula-active-tab-glow",
+    "property": "arcturus-active-tab-glow",
     "label": "Glow on the selected tab",
     "value": "number",
     "defaultValue": 0,
@@ -696,7 +696,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-active-tab-glow-style",
+    "property": "arcturus-active-tab-glow-style",
     "label": "Selected tab glow style",
     "value": "number",
     "defaultValue": 0,
@@ -715,7 +715,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-active-tab-glow-color",
+    "property": "var-arcturus-active-tab-glow-color",
     "label": "Selected tab glow color",
     "defaultValue": "#00c9ff",
     "placeholder": "#00c9ff",
@@ -729,7 +729,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-essentials-width",
+    "property": "var-arcturus-essentials-width",
     "label": "Minimum Essentials tile width",
     "defaultValue": "60px",
     "placeholder": "e.g. 60px",
@@ -740,7 +740,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-essentials-icon-max",
+    "property": "var-arcturus-essentials-icon-max",
     "label": "Enlarge small icons up to",
     "defaultValue": "150%",
     "placeholder": "e.g. 150%",
@@ -751,21 +751,21 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-essentials-gray-icons",
+    "property": "arcturus-essentials-gray-icons",
     "label": "Gray out Essentials icons until hovered or selected",
     "defaultValue": false,
     "margin": "12px 0"
   },
   {
     "type": "checkbox",
-    "property": "nebula-essentials-border",
+    "property": "arcturus-essentials-border",
     "label": "Border in the icon's colors around the selected Essential",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "string",
-    "property": "var-nebula-essentials-border-width",
+    "property": "var-arcturus-essentials-border-width",
     "label": "Border width",
     "defaultValue": "1.5px",
     "placeholder": "e.g. 1.5px",
@@ -789,14 +789,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-folder-styling",
+    "property": "arcturus-folder-styling",
     "label": "Restyle Zen folders",
     "defaultValue": false,
     "margin": "12px 0"
   },
   {
     "type": "dropdown",
-    "property": "nebula-folder-color",
+    "property": "arcturus-folder-color",
     "label": "Folder color",
     "value": "number",
     "defaultValue": 0,
@@ -815,7 +815,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-folder-color",
+    "property": "var-arcturus-folder-color",
     "label": "Custom folder color",
     "defaultValue": "#4f8cff",
     "placeholder": "#4f8cff",
@@ -829,7 +829,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-workspace-style",
+    "property": "arcturus-workspace-style",
     "label": "Workspace buttons",
     "value": "number",
     "defaultValue": 1,
@@ -852,7 +852,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-workspace-height",
+    "property": "var-arcturus-workspace-height",
     "label": "Height of the workspace buttons",
     "defaultValue": "24px",
     "placeholder": "e.g. 24px",
@@ -863,7 +863,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-workspace-grayscale",
+    "property": "var-arcturus-workspace-grayscale",
     "label": "Gray out inactive workspace icons",
     "defaultValue": "100%",
     "placeholder": "e.g. 100%",
@@ -874,7 +874,7 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-remove-workspace-indicator",
+    "property": "arcturus-remove-workspace-indicator",
     "label": "Hide the workspace indicator",
     "defaultValue": false,
     "margin": "12px 0"
@@ -900,14 +900,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-site-search-enter",
+    "property": "arcturus-site-search-enter",
     "label": "Enter searches the site you are on instead of the web",
     "defaultValue": false,
     "margin": "12px 0"
   },
   {
     "type": "checkbox",
-    "property": "nebula-hide-search-suggestions",
+    "property": "arcturus-hide-search-suggestions",
     "label": "Hide search suggestions in the address bar",
     "defaultValue": false,
     "margin": "12px 0"
@@ -919,14 +919,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-urlbar-inline",
+    "property": "arcturus-urlbar-inline",
     "label": "Edit the address in place when clicking it in the sidebar",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "dropdown",
-    "property": "nebula-urlbar-animation",
+    "property": "arcturus-urlbar-animation",
     "label": "Page behind the open address bar",
     "value": "number",
     "defaultValue": 0,
@@ -968,7 +968,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-switcher-shortcut",
+    "property": "arcturus-switcher-shortcut",
     "label": "Open with",
     "value": "number",
     "placeholder": false,
@@ -991,7 +991,7 @@
   },
   {
     "type": "text",
-    "id": "nebula-switcher-shortcut-note",
+    "id": "arcturus-switcher-shortcut-note",
     "label": "On Windows and Linux the system uses Alt+Tab itself, so choose Ctrl+Tab there.",
     "size": "12px",
     "margin": "12px 0"
@@ -1019,7 +1019,7 @@
   {
     "type": "string",
     "value": "number",
-    "property": "nebula-switcher-tabs",
+    "property": "arcturus-switcher-tabs",
     "label": "Number of tabs",
     "defaultValue": 8,
     "placeholder": "8",
@@ -1031,7 +1031,7 @@
   {
     "type": "string",
     "value": "number",
-    "property": "nebula-switcher-size",
+    "property": "arcturus-switcher-size",
     "label": "Size",
     "defaultValue": 100,
     "placeholder": "100",
@@ -1043,7 +1043,7 @@
   {
     "type": "string",
     "value": "number",
-    "property": "nebula-switcher-title-size",
+    "property": "arcturus-switcher-title-size",
     "label": "Title size",
     "defaultValue": 100,
     "placeholder": "100",
@@ -1054,21 +1054,21 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-switcher-center",
+    "property": "arcturus-switcher-center",
     "label": "Center on the window instead of the screen",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "checkbox",
-    "property": "nebula-switcher-transparent",
+    "property": "arcturus-switcher-transparent",
     "label": "Keep see-through pages see-through",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "string",
-    "property": "var-nebula-switcher-tint",
+    "property": "var-arcturus-switcher-tint",
     "label": "Workspace color behind see-through pages",
     "defaultValue": "65%",
     "placeholder": "e.g. 65%",
@@ -1090,14 +1090,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-sweep-enabled",
+    "property": "arcturus-sweep-enabled",
     "label": "Clean up tabs that have not been used for a while",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "dropdown",
-    "property": "nebula-sweep-action",
+    "property": "arcturus-sweep-action",
     "label": "What to do with them",
     "value": "number",
     "placeholder": false,
@@ -1117,7 +1117,7 @@
   {
     "type": "string",
     "value": "number",
-    "property": "nebula-sweep-hours",
+    "property": "arcturus-sweep-hours",
     "label": "After",
     "defaultValue": 24,
     "placeholder": "24",
@@ -1129,7 +1129,7 @@
   {
     "type": "string",
     "value": "number",
-    "property": "nebula-sweep-interval",
+    "property": "arcturus-sweep-interval",
     "label": "Check every",
     "defaultValue": 5,
     "placeholder": "5",
@@ -1145,28 +1145,28 @@
   },
   {
     "type": "text",
-    "id": "nebula-sweep-note",
+    "id": "arcturus-sweep-note",
     "label": "Essentials, pinned tabs, split views, open tabs and pages with unsaved changes are always kept.",
     "size": "12px",
     "margin": "12px 0"
   },
   {
     "type": "checkbox",
-    "property": "nebula-sweep-keep-folders",
+    "property": "arcturus-sweep-keep-folders",
     "label": "Tabs in folders",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "checkbox",
-    "property": "nebula-sweep-keep-containers",
+    "property": "arcturus-sweep-keep-containers",
     "label": "Tabs in containers",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "checkbox",
-    "property": "nebula-sweep-keep-audible",
+    "property": "arcturus-sweep-keep-audible",
     "label": "Tabs playing sound or sharing",
     "defaultValue": true,
     "margin": "12px 0"
@@ -1174,7 +1174,7 @@
   {
     "type": "string",
     "text": true,
-    "property": "nebula-sweep-keep-sites",
+    "property": "arcturus-sweep-keep-sites",
     "label": "Tabs from these sites",
     "defaultValue": "",
     "placeholder": "e.g. github.com, notion.so",
@@ -1193,7 +1193,7 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-macos-style-buttons",
+    "property": "arcturus-macos-style-buttons",
     "label": "Use macOS-style window buttons",
     "defaultValue": false,
     "margin": "12px 0"
@@ -1220,21 +1220,21 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-turn-off-zen-menu-icon",
+    "property": "arcturus-turn-off-zen-menu-icon",
     "label": "Use the standard menu icon instead of the Zen logo",
     "defaultValue": false,
     "margin": "12px 0"
   },
   {
     "type": "checkbox",
-    "property": "nebula-pinned-extensions-mod",
+    "property": "arcturus-pinned-extensions-mod",
     "label": "Restyle pinned extensions (see the README for setup)",
     "defaultValue": false,
     "margin": "12px 0"
   },
   {
     "type": "dropdown",
-    "property": "nebula-bookmarks-autohide",
+    "property": "arcturus-bookmarks-autohide",
     "label": "Bookmarks toolbar",
     "value": "number",
     "defaultValue": 0,
@@ -1260,7 +1260,7 @@
     "margin": "12px 0"
   },
   {
-    "id": "nebula-bookmarks-single-toolbar-note",
+    "id": "arcturus-bookmarks-single-toolbar-note",
     "type": "text",
     "label": "Bookmarks toolbar auto-hide needs Zen's Multiple toolbars or Collapsed sidebar layout. With Single toolbar, the bookmarks toolbar stays visible.",
     "margin": "12px 0",
@@ -1279,14 +1279,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-media-background-enabled",
+    "property": "arcturus-media-background-enabled",
     "label": "Show artwork behind the media player",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "dropdown",
-    "property": "nebula-media-background-style",
+    "property": "arcturus-media-background-style",
     "label": "Artwork style",
     "defaultValue": "blur",
     "placeholder": false,
@@ -1304,14 +1304,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-media-dot",
+    "property": "arcturus-media-dot",
     "label": "Always show the dot on the player's time bar",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "string",
-    "property": "var-nebula-media-player-offset",
+    "property": "var-arcturus-media-player-offset",
     "label": "Raise the media player by",
     "defaultValue": "0px",
     "placeholder": "e.g. 25px",
@@ -1327,7 +1327,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-pip-button-position",
+    "property": "arcturus-pip-button-position",
     "label": "Position",
     "value": "number",
     "placeholder": false,
@@ -1363,14 +1363,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-pip-controls",
+    "property": "arcturus-pip-controls",
     "label": "Arc-style controls",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "dropdown",
-    "property": "nebula-pip-skip",
+    "property": "arcturus-pip-skip",
     "label": "Skip by",
     "value": "number",
     "placeholder": false,
@@ -1397,7 +1397,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-pip-dim",
+    "property": "var-arcturus-pip-dim",
     "label": "Darken the video behind the controls",
     "defaultValue": "55%",
     "placeholder": "e.g. 55%",
@@ -1408,7 +1408,7 @@
   },
   {
     "type": "string",
-    "property": "var-nebula-pip-button-radius",
+    "property": "var-arcturus-pip-button-radius",
     "label": "Roundness of the buttons",
     "defaultValue": "28%",
     "placeholder": "e.g. 28%",
@@ -1424,14 +1424,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-pip-snap",
+    "property": "arcturus-pip-snap",
     "label": "Open in the nearest corner of the screen",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "checkbox",
-    "property": "nebula-pip-swipe",
+    "property": "arcturus-pip-swipe",
     "label": "Move between corners with a two-finger swipe",
     "defaultValue": true,
     "margin": "12px 0"
@@ -1439,7 +1439,7 @@
   {
     "type": "string",
     "value": "number",
-    "property": "nebula-pip-min-size",
+    "property": "arcturus-pip-min-size",
     "label": "Smallest size, on its short side",
     "defaultValue": 90,
     "placeholder": "90",
@@ -1450,14 +1450,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-pip-square-corners",
+    "property": "arcturus-pip-square-corners",
     "label": "Square corners",
     "defaultValue": false,
     "margin": "12px 0"
   },
   {
     "type": "text",
-    "id": "nebula-pip-note",
+    "id": "arcturus-pip-note",
     "label": "Changes to the video window apply the next time it opens.",
     "size": "12px",
     "margin": "12px 0"
@@ -1475,14 +1475,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-empty-time",
+    "property": "arcturus-empty-time",
     "label": "Show the time",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "dropdown",
-    "property": "nebula-empty-time-format",
+    "property": "arcturus-empty-time-format",
     "label": "Time format",
     "value": "number",
     "placeholder": false,
@@ -1505,14 +1505,14 @@
   },
   {
     "type": "checkbox",
-    "property": "nebula-empty-text",
+    "property": "arcturus-empty-text",
     "label": "Show a greeting",
     "defaultValue": true,
     "margin": "12px 0"
   },
   {
     "type": "string",
-    "property": "var-nebula-greeting-size",
+    "property": "var-arcturus-greeting-size",
     "label": "Size",
     "defaultValue": "100%",
     "placeholder": "e.g. 100%",
@@ -1529,7 +1529,7 @@
   {
     "type": "string",
     "text": true,
-    "property": "nebula-empty-city",
+    "property": "arcturus-empty-city",
     "label": "City",
     "defaultValue": "",
     "placeholder": "e.g. Paris",
@@ -1537,7 +1537,7 @@
   },
   {
     "type": "dropdown",
-    "property": "nebula-empty-unit",
+    "property": "arcturus-empty-unit",
     "label": "Temperature",
     "value": "number",
     "placeholder": false,
@@ -1556,7 +1556,7 @@
   },
   {
     "type": "text",
-    "id": "nebula-empty-note",
+    "id": "arcturus-empty-note",
     "label": "The weather comes from open-meteo.com, which receives the city you enter. Leave it empty for no weather.",
     "size": "12px",
     "margin": "12px 0"

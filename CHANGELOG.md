@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.5.0 (2026-12-26)
+
+- Everything in the mod is now named Arcturus instead of Nebula: files, code and settings.
+- Settings go back to their defaults with this update.
+
 ## Arcturus 1.4.7 (2026-12-26)
 
 - Small code cleanup, with no visible change.

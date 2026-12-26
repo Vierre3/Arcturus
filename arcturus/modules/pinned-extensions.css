@@ -1,0 +1,164 @@
+/* ------------------------- PINNED EXTENSIONS ------------------------- */
+
+@media (-moz-pref("arcturus-pinned-extensions-mod")) {
+  :root[customizing] #TabsToolbar-customization-target {
+    visibility: visible !important;
+  }
+
+  .zen-workspace-pinned-tabs-section {
+    display: flex !important;
+    flex-direction: column;
+  }
+
+  :root[zen-single-toolbar="true"] #nav-bar {
+    margin-bottom: 8px !important;
+  }
+
+  :root #tabbrowser-tabs {
+    min-width: 100% !important;
+    height: calc(100% - 27px) !important;
+    transform: translateY(2.5px) !important;
+  }
+
+  :root[zen-single-toolbar="true"] #tabbrowser-tabs {
+    transform: translateY(-1px) !important;
+  }
+
+  #TabsToolbar-customization-target {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    gap: calc(var(--zen-toolbox-padding) - 3px) !important;
+  }
+
+  #TabsToolbar-customization-target .unified-extensions-item-action-button {
+    padding: 0 !important;
+  }
+
+  #TabsToolbar-customization-target .unified-extensions-item {
+    margin-inline: 2px !important;
+    padding: 0 !important;
+    height: 32px !important;
+    width: 32px !important;
+    flex-grow: 1 !important;
+    order: -1 !important;
+    background-color: var(--arcturus-color) !important;
+    box-shadow: 0 0 3px transparent !important;
+    border-radius: calc(var(--arcturus-border-radius) - 0.5px) !important;
+    transition: var(--arcturus-hover-transition) !important;
+  }
+
+  #TabsToolbar-customization-target .unified-extensions-item:hover {
+    background-color: var(--arcturus-color-hover) !important;
+    box-shadow: var(--arcturus-hover-shadow) !important;
+  }
+
+  #TabsToolbar-customization-target
+    > toolbarbutton:not([id="tabs-newtab-button"], #sort-button, #clear-button),
+  #TabsToolbar-customization-target
+    > toolbaritem:not(#sort-button, #clear-button) {
+    height: 32px !important;
+    width: 32px !important;
+    flex-grow: 1 !important;
+    padding: 0 !important;
+  }
+
+  #TabsToolbar-customization-target
+    > toolbarbutton:not([id="tabs-newtab-button"]),
+  #TabsToolbar-customization-target > toolbaritem {
+    background-color: var(--arcturus-color) !important;
+    box-shadow: 0 0 3px light-dark(rgb(255 255 255 / 12%), rgb(0 0 0 / 12%)) !important;
+    border-radius: var(--arcturus-border-radius) !important;
+    margin: 0 !important;
+    order: -1 !important;
+    flex-grow: 1 !important;
+    transition: var(--arcturus-hover-transition) !important;
+  }
+
+  #TabsToolbar-customization-target
+    > toolbarbutton:not([id="tabs-newtab-button"]):hover,
+  #TabsToolbar-customization-target > toolbaritem:hover {
+    background-color: var(--arcturus-color-hover) !important;
+    box-shadow: 0 0 3px light-dark(rgb(255 255 255 / 95%), rgb(0 0 0 / 95%)) !important;
+  }
+
+  /* Customize mode wraps an item dropped here in a toolbarpaletteitem, and
+   * the wrapper becomes the flex item. Without the order the dropped
+   * extension landed beside the tabs instead of above the pins. */
+  #TabsToolbar-customization-target
+    > toolbarpaletteitem:not(
+      #wrapper-tabbrowser-tabs,
+      #wrapper-zen-media-controls-toolbar,
+      :has(> toolbarspring)
+    ) {
+    order: -1 !important;
+    flex-grow: 1 !important;
+    min-width: 32px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #TabsToolbar-customization-target > #tabbrowser-tabs {
+    flex-basis: 100% !important;
+  }
+
+  #TabsToolbar-customization-target .toolbarbutton-badge {
+    display: none !important;
+  }
+
+  html:not([zen-sidebar-expanded="true"], [zen-single-toolbar="true"])
+    #TabsToolbar-customization-target
+    .unified-extensions-item {
+    width: 24px !important;
+    height: 32px !important;
+    margin-inline: 6px !important;
+    margin-block: 2px !important;
+  }
+
+  /* -------- Hover Gradient -------- */
+
+  .unified-extensions-item {
+    position: relative !important;
+    border-radius: var(--arcturus-radius-inner) !important;
+  }
+
+  .unified-extensions-item::before {
+    content: "";
+    position: absolute;
+    inset: -0.1px;
+    background: var(--arcturus-hover-glow);
+    background-size: 200% 200%;
+    border-radius: var(--arcturus-radius-inner) !important;
+    clip-path: inset(0 round var(--arcturus-radius-inner));
+    animation: tab-hover-gradient 3.5s linear infinite paused;
+    opacity: 0;
+    filter: blur(10px) brightness(0.6) contrast(120%);
+    transition: opacity 0.4s ease-in-out;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .unified-extensions-item:hover::before {
+    animation-play-state: running;
+    opacity: 0.5;
+  }
+
+  /* Keep the hover glow still (Tabs and sidebar setting). */
+  @media (-moz-pref("arcturus-hover-glow-still")) {
+    .unified-extensions-item:hover::before {
+      animation-play-state: paused;
+    }
+  }
+
+  .unified-extensions-item:has(
+      .close-button:hover,
+      .reset-button:hover
+    )::before {
+    opacity: 0;
+  }
+
+  @media (-moz-pref("arcturus-glow-gradient", 0)) {
+    .unified-extensions-item::before {
+      display: none;
+    }
+  }
+}

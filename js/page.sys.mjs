@@ -142,11 +142,11 @@ function styleTool({ content }, css) {
 /** The look of the tool, with the current glass, corners and light or dark. */
 async function toolStyle({ documentGlobal: window }) {
   const file = await fetch(
-    "chrome://sine/content/arcturus/nebula/content/screenshot-tool.css",
+    "chrome://sine/content/arcturus/arcturus/content/screenshot-tool.css",
   );
   const css = await file.text();
   const style = window.getComputedStyle(window.document.documentElement);
-  const values = [...new Set(css.match(/--nebula-[\w-]+/g))].map(
+  const values = [...new Set(css.match(/--arcturus-[\w-]+/g))].map(
     (name) => `${name}: ${style.getPropertyValue(name)};`,
   );
   return `:host { ${values.join(" ")} } ${css}`;
