@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.2.7 (2026-12-26)
+
+- What floats over a page (the loading label, link addresses, notices, the find bar, the swipe arrow and Glance's buttons) is light or dark with the window, like the panels. With a light workspace color in a dark window it was white, and the loading label was white until the first page appeared.
+
 ## Arcturus 1.2.6 (2026-12-26)
 
 - The arrow shown when you swipe back or forward with two fingers looks and moves like Arc's: a big half circle with a bold arrow that slides in with your fingers and pops when you have gone far enough.

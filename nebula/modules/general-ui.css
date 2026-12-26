@@ -184,12 +184,24 @@ browser[transparent="true"] {
 
 /* ------------------- FLOATING GLASS ------------------- */
 
+/* What floats over a page is light or dark with the window, like the panels.
+ * Zen gives the page area the workspace's scheme, so a light workspace color
+ * turned these white in a dark window. */
+findbar,
+#statuspanel-label,
+#zen-toast-container,
+.sineToast,
+.zen-glance-sidebar-container,
+#historySwipeAnimationContainer {
+  color-scheme: var(--nebula-window-scheme) !important;
+}
+
 /* Link addresses and notices: Zen's ("Link copied") and Sine's ("A mod has
  * been updated"). */
 #statuspanel-label,
 #zen-toast-container .zen-toast,
 .sineToast {
-  background: var(--nebula-color-glass) !important;
+  background: var(--nebula-glass-panel) !important;
   backdrop-filter: var(--nebula-glass-over-page) !important;
   box-shadow: var(--nebula-glass-shadow) !important;
 }

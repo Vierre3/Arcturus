@@ -28,11 +28,7 @@
     width: 70px !important;
     height: 140px !important;
     border-radius: 0 70px 70px 0;
-    /* The panels' tint, over a stand-in for what macOS puts behind them: the
-     * floor colors of nebula/filters/, partly see-through. */
-    background:
-      linear-gradient(var(--nebula-color-glass) 0 0),
-      light-dark(rgb(235 235 235 / 60%), rgb(64 64 64 / 60%));
+    background: var(--nebula-glass-panel);
     backdrop-filter: var(--nebula-glass-over-page);
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, currentcolor 12%, transparent),

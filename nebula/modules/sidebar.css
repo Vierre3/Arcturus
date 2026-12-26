@@ -316,7 +316,7 @@ findbar {
   gap: 6px !important;
   padding: 6px 10px !important;
   /* Real glass: the page stays visible, blurred, behind the bar. */
-  background: var(--nebula-color-glass) !important;
+  background: var(--nebula-glass-panel) !important;
   backdrop-filter: var(--nebula-glass-over-page) !important;
   border-radius: var(--nebula-border-radius) !important;
   outline: none !important;

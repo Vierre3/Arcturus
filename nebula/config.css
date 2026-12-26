@@ -165,6 +165,12 @@
     --nebula-glass-underlay-dark,
     url("../filters/glass-underlay.svg#dark")
   );
+  /* The window's own scheme, which menus and panels follow. */
+  --nebula-window-scheme: dark;
+  --nebula-window-underlay: var(
+    --nebula-glass-underlay-dark,
+    url("../filters/glass-underlay.svg#dark")
+  );
 }
 
 :root[zen-should-be-dark-mode="false"] {
@@ -183,17 +189,31 @@
       url("../filters/glass-underlay.svg#light")
     );
   }
+
+  :root:not([privatebrowsingmode="temporary"]) {
+    --nebula-window-scheme: light;
+    --nebula-window-underlay: var(
+      --nebula-glass-underlay-light,
+      url("../filters/glass-underlay.svg#light")
+    );
+  }
 }
 
 /* Glass over the page. Plain blur leaves sharp text showing through see-through
- * pages, so those get the floor as well. */
+ * pages, so those get the floor as well. It is light or dark with the window,
+ * like the panels, not with the workspace; see general-ui.css. */
 :root {
   --nebula-glass-over-page: var(--nebula-glass);
+  /* The panels' tint, over a stand-in for what macOS puts behind them: the
+   * floor colors above, partly see-through. */
+  --nebula-glass-panel:
+    linear-gradient(var(--nebula-color-glass) 0 0),
+    light-dark(rgb(235 235 235 / 60%), rgb(64 64 64 / 60%));
 }
 
 @media (-moz-pref("browser.tabs.allow_transparent_browser")) {
   :root {
-    --nebula-glass-over-page: var(--nebula-glass-underlay);
+    --nebula-glass-over-page: var(--nebula-window-underlay);
   }
 }
 
@@ -205,6 +225,7 @@
     --nebula-glass: none !important;
     --nebula-glass-floor: none !important;
     --nebula-glass-underlay: none !important;
+    --nebula-window-underlay: none !important;
     --nebula-color-glass: light-dark(
       rgb(242 242 242),
       rgb(28 28 28)
