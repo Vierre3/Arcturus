@@ -79,6 +79,59 @@
   border-radius: var(--nebula-radius-inner) !important;
 }
 
+/* The search of the site you are on: a tag in the bar instead of a row. */
+.urlbarView-row:has([data-action="contextual-search"]) {
+  display: none !important;
+}
+
+#nebula-site-search {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  margin-inline: 8px;
+  padding: 4px 8px;
+  border-radius: var(--nebula-radius-inner);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0.6;
+  cursor: pointer;
+
+  & img {
+    width: 16px;
+    height: 16px;
+  }
+
+  #urlbar[zen-floating-urlbar="true"]:has([data-action="contextual-search"])
+    #zen-site-search-hint[hidden] + & {
+    display: flex;
+  }
+
+  &:hover {
+    opacity: 1;
+  }
+
+  /* Selected like a result. */
+  #urlbar:is(
+      [nebula-enter-searches-site],
+      :has([data-action="contextual-search"][selected])
+    ) & {
+    background-color: light-dark(rgb(100 100 100), rgb(255 255 255 / 10%));
+    color: rgb(235 235 235);
+    opacity: 1;
+  }
+}
+
+/* Enter goes to that tag, so the web search is not the one to mark. */
+#urlbar[nebula-enter-searches-site] .urlbarView-row[selected] {
+  background: none !important;
+
+  & *,
+  & *::before {
+    color: light-dark(rgb(30 30 30), rgb(235 235 235)) !important;
+  }
+}
+
 /* Remove favicon background when row is selected */
 .urlbarView-row-inner[selected] .urlbarView-favicon {
   background: none !important;

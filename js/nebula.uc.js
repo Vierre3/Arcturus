@@ -214,6 +214,9 @@
         // Minus the width of the arrow in nebula/modules/swipe-arrow.css, so
         // that it starts outside the page.
         defaults.setIntPref("browser.swipe.navigation-icon-start-position", -70);
+        // The row with the site's own search would also hold Firefox's quick
+        // actions, which Zen has in its own list. No search is this long.
+        defaults.setIntPref("browser.urlbar.quickactions.minimumSearchString", 50);
         for (const entry of this._configPrefs) {
           // Firefox and Zen own the other options; keep their native defaults,
           // unless the manifest asks for its own.
@@ -1883,6 +1886,246 @@
     }
   }
 
+  // ========== NebulaSiteSearchModule ==========
+  /**
+   * Firefox offers the search of the site you are on in the address bar. This
+   * shows it as a tag in the bar, searches in the page itself where it can, so
+   * the site swaps its content as with its own search bar, and lets Enter use it.
+   */
+  class NebulaSiteSearchModule {
+    async init() {
+      await Nebula.ready;
+      const { ActionsProviderContextualSearch: provider } =
+        ChromeUtils.importESModule(
+          "moz-src:///browser/components/urlbar/ActionsProviderContextualSearch.sys.mjs",
+        );
+      const module = this;
+      this.addTag();
+      this.moveByRow();
+      const { pickElement } = gURLBar;
+      gURLBar.pickElement = async function (element, event) {
+        const result = this.view.getResultFromElement(element);
+        const modified =
+          event?.altKey || event?.ctrlKey || event?.metaKey || event?.shiftKey;
+        const enter =
+          event?.key === "Enter" &&
+          !modified &&
+          result?.heuristic &&
+          result.payload.engine &&
+          !this.searchMode &&
+          this.controller.userSelectionBehavior === "none" &&
+          Nebula.getPref("nebula-site-search-enter");
+        if (enter || element?.closest('[data-action="contextual-search"]')) {
+          const searchString = this.value.trim();
+          const query = {
+            searchString,
+            trimmedSearchString: searchString,
+            isPrivate: this.isPrivate,
+          };
+          const controller = { browserWindow: window, input: this };
+          const where = this.controller.whereToOpen(event);
+          const [offer] = (await provider.queryActions(query, controller)) ?? [];
+          if (offer?.key === "contextual-search") {
+            this.view.close();
+            this.handleRevert();
+            gBrowser.selectedBrowser.focus();
+            // Firefox would load the results over the page.
+            const { openLinkIn } = window;
+            window.openLinkIn = async (url, _where, options) => {
+              window.openLinkIn = openLinkIn;
+              if (modified || !(await module.searchInPage(url, searchString)))
+                openLinkIn(url, where, options);
+            };
+            await provider.pickAction(query, controller, "urlbar");
+            return;
+          }
+        }
+        pickElement.call(this, element, event);
+      };
+    }
+
+    get offer() {
+      return gURLBar.view.panel.querySelector(
+        '[data-action="contextual-search"]',
+      );
+    }
+
+    /** Stands for the site's row, which urlbar.css hides, in the bar itself. */
+    addTag() {
+      const { view } = gURLBar;
+      const tag = (this.tag = document.createElement("div"));
+      tag.id = "nebula-site-search";
+      const icon = document.createElement("img");
+      const name = document.createElement("span");
+      tag.append(icon, name);
+      // Keep the focus in the bar, or its list would close before the click.
+      tag.addEventListener("mousedown", (event) => event.preventDefault());
+      tag.addEventListener("click", (event) =>
+        gURLBar.pickElement(this.offer, event),
+      );
+      document.getElementById("zen-site-search-hint").after(tag);
+
+      const { onQueryResults } = view;
+      view.onQueryResults = (context) => {
+        onQueryResults.call(view, context);
+        const { offer } = this;
+        if (offer) {
+          icon.src = offer.querySelector("img").src;
+          name.textContent = view
+            .getResultFromElement(offer)
+            .payload.actionsResults.find(
+              ({ key }) => key === "contextual-search",
+            ).l10nArgs.engine;
+        }
+        const [first] = context.results;
+        gURLBar.toggleAttribute(
+          "nebula-enter-searches-site",
+          !!offer &&
+            first.heuristic &&
+            !!first.payload.engine &&
+            !gURLBar.searchMode &&
+            Nebula.getPref("nebula-site-search-enter"),
+        );
+      };
+    }
+
+    /** Tab, Up and Down go to the next result, Left and Right to its buttons. */
+    moveByRow() {
+      const { view } = gURLBar;
+      const { selectBy } = view;
+      const place = () => {
+        const stops = [
+          ...(view.selectedElement
+            ?.closest(".urlbarView-row")
+            .querySelectorAll("[role=button], [selectable]") ?? []),
+        ];
+        return [stops.indexOf(view.selectedElement), stops.length - 1];
+      };
+      const next = (reverse) =>
+        selectBy.call(view, 1, { reverse, userPressedTab: true });
+      view.selectBy = (amount, options = {}) => {
+        if (amount > 1) return selectBy.call(view, amount, options);
+        // Enter would search the site, so that is where the selection starts.
+        if (gURLBar.hasAttribute("nebula-enter-searches-site")) next();
+        gURLBar.removeAttribute("nebula-enter-searches-site");
+        do next(options.reverse);
+        while (place()[0] > 0);
+      };
+      this.onKey = (event) => {
+        const right = event.key === "ArrowRight";
+        if (
+          !(right || event.key === "ArrowLeft") ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          !view.isOpen ||
+          gURLBar.hasAttribute("nebula-enter-searches-site")
+        )
+          return;
+        const [at, last] = place();
+        if (
+          right
+            ? at >= 0 &&
+              at < last &&
+              gURLBar.selectionStart === gURLBar.value.length
+            : at > 0
+        ) {
+          next(!right);
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      };
+      gURLBar.addEventListener("keydown", this.onKey, true);
+    }
+
+    /** Whether the page itself went to the results at this address. */
+    async searchInPage(url, text) {
+      const browser = gBrowser.selectedBrowser;
+      const { messageManager, currentURI } = browser;
+      const script = `let tried = false;
+        try {
+          tried = (${this.pageScript})(this, ${JSON.stringify([url, text])});
+        } finally {
+          sendAsyncMessage("Arcturus:SiteSearch", tried);
+        }`;
+      const tried = await new Promise((resolve) => {
+        messageManager.addMessageListener("Arcturus:SiteSearch", function done({ data }) {
+          messageManager.removeMessageListener("Arcturus:SiteSearch", done);
+          resolve(data);
+        });
+        messageManager.loadFrameScript(
+          `data:,${encodeURIComponent(script)}`,
+          false,
+        );
+      });
+      const { filePath } = Services.io.newURI(url);
+      for (let i = 0; tried && i < 20; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (
+          browser.webProgress?.isLoadingDocument ||
+          (!browser.currentURI.equals(currentURI) &&
+            browser.currentURI.filePath === filePath)
+        )
+          return true;
+      }
+      return false;
+    }
+
+    /** Runs in the page: uses its search field, or a link it handles itself. */
+    pageScript = function ({ content }, [url, text]) {
+      const { document, URL } = content;
+      const { pathname, searchParams } = new URL(url);
+      const name = [...searchParams].find(([, value]) => value === text)?.[0];
+      const field =
+        [...document.querySelectorAll("form input[name]")].find(
+          (input) =>
+            input.name === name &&
+            new URL(input.form.action).pathname === pathname,
+        ) ??
+        [
+          ...document.querySelectorAll(
+            '[role="search"] input, input[type="search"]',
+          ),
+        ].find((input) => input.checkVisibility());
+      if (field) {
+        field.setUserInput(text);
+        if (field.form) field.form.requestSubmit();
+        else
+          field.dispatchEvent(
+            new content.KeyboardEvent("keydown", {
+              key: "Enter",
+              code: "Enter",
+              keyCode: 13,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+        return true;
+      }
+      let handled = false;
+      const link = document.createElement("a");
+      link.href = url;
+      document.body.append(link);
+      content.addEventListener(
+        "click",
+        (event) => {
+          handled = event.defaultPreventedByContent;
+          event.preventDefault();
+        },
+        { mozSystemGroup: true, once: true },
+      );
+      link.click();
+      link.remove();
+      return handled;
+    };
+
+    destroy() {
+      delete gURLBar.pickElement;
+      delete gURLBar.view.onQueryResults;
+      delete gURLBar.view.selectBy;
+      gURLBar.removeEventListener("keydown", this.onKey, true);
+      this.tag?.remove();
+    }
+  }
+
   // ========== NebulaPopupBlurModule ==========
   /**
    * Popups are separate OS windows, so CSS cannot blur behind them. The
@@ -2218,6 +2461,7 @@
     NebulaShortAddressModule,
     NebulaTabSweeperModule,
     NebulaSearchSuggestionsModule,
+    NebulaSiteSearchModule,
     NebulaPopupBlurModule,
     NebulaEmptyPageModule,
     NebulaSettingsPageModule,

@@ -804,6 +804,21 @@
   },
   {
     "type": "checkbox",
+    "property": "browser.urlbar.secondaryActions.featureGate",
+    "label": "Offer the search of the site you are on (Tab, then Enter)",
+    "defaultValue": true,
+    "setDefault": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
+    "property": "nebula-site-search-enter",
+    "label": "Enter searches the site you are on instead of the web",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
+    "type": "checkbox",
     "property": "nebula-hide-search-suggestions",
     "label": "Hide search suggestions in the address bar",
     "defaultValue": false,

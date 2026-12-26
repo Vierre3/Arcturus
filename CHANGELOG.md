@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.2.9 (2026-12-26)
+
+- Search with the website you are on: its tag appears in the search bar, Tab or a click uses it, and an option lets Enter do it. Where the site allows it, the page stays and only its content changes.
+- Tab moves from one result to the next; Left and Right reach a result's buttons.
+
 ## Arcturus 1.2.8 (2026-12-26)
 
 - Simpler code with the same look: repeated values and rules that did nothing are gone.
