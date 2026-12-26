@@ -17,10 +17,10 @@ It installs with [Sine](https://github.com/CosmoCreeper/Sine), and one settings 
 The window, the sidebar and the empty page all follow the color of your workspace, and let your desktop show through.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png" alt="Arcturus glass theme for Zen Browser with a blue workspace" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png" alt="Arcturus glass theme for Zen Browser with a green workspace" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png" alt="Arcturus glass theme for Zen Browser with an orange workspace" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png" alt="Arcturus glass theme for Zen Browser with a pink workspace" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png" alt="Arcturus theme for Zen Browser in blue: the empty page with the time and weather, and a closed folder in the sidebar" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png" alt="Arcturus theme for Zen Browser in green: an open folder and the music player in the glass sidebar" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png" alt="Arcturus theme for Zen Browser in orange: new tab search, a wide sidebar and a small picture in picture window" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png" alt="Arcturus theme for Zen Browser in pink: the workspace color panel, a wide sidebar and a large picture in picture window with all its controls" width="49%">
 </p>
 
 ## What it adds to Nebula Nova
@@ -43,7 +43,7 @@ The window, the sidebar and the empty page all follow the color of your workspac
 
 ## Settings
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png" alt="The Arcturus settings page in Zen Browser" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png" alt="The Arcturus settings page in Zen Browser: the menu on the left, the tab settings, and a live preview beside them" width="100%"></p>
 
 Open **Settings → Sine Mods → Arcturus → ⚙**. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
 
