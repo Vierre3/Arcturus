@@ -1588,7 +1588,7 @@
     "type": "checkbox",
     "property": "arcturus-empty-location",
     "label": "Use my location",
-    "defaultValue": false,
+    "defaultValue": true,
     "margin": "12px 0"
   },
   {

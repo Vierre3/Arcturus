@@ -2393,7 +2393,10 @@
           `${degrees(current.temperature_2m)}, ${label.toLowerCase()}. High ${degrees(daily.temperature_2m_max[0])}, low ${degrees(daily.temperature_2m_min[0])}`,
         );
       } catch (err) {
-        if (started === this.loaded) this.weather.replaceChildren();
+        if (started === this.loaded) {
+          this.weather.replaceChildren();
+          this.loaded = 0; // try again at the next update
+        }
         Arcturus.logger.warn(`[EmptyPage] No weather: ${err.message ?? err}`);
       }
     }

@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.5.4 (2026-12-26)
+
+- The weather uses your location by default. You can turn this off under Empty page.
+- When no weather is found, it tries again after a minute instead of 15.
+
 ## Arcturus 1.5.3 (2026-12-26)
 
 - The weather on the empty page can follow your location. The city is still there, for when your location is off or not available.
