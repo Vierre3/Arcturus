@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.3.9 (2026-12-26)
+
+- The tab text choice is now in the theme panel, next to the colors, instead of the settings page.
+
 ## Arcturus 1.3.8 (2026-12-26)
 
 - The transparency slider in the theme panel lights the wave up to the handle, whatever loads first.

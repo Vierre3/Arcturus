@@ -28,11 +28,50 @@ browser[transparent="true"] {
   --zen-main-browser-background: transparent !important;
 }
 
-/* ---------------------- WORKSPACE COLORS: SLIDER ---------------------- */
+/* ---------------------- WORKSPACE COLORS: SLIDER AND TAB TEXT ---------------------- */
 
 /* Zen drops the gradient while the wave is flat, so none of it looks light. */
 #PanelUI-zen-gradient-slider-wave path {
   stroke: url(#PanelUI-zen-gradient-generator-slider-wave-gradient) !important;
+}
+
+#nebula-tab-text {
+  align-items: center;
+  justify-content: space-between;
+
+  > label {
+    margin: 0 !important;
+    font-size: 12px;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  > hbox {
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--zen-color-contrast-10);
+  }
+
+  button {
+    appearance: none;
+    margin: 0;
+    padding: 4px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+
+    &:hover,
+    &[aria-pressed="true"] {
+      background: var(--zen-color-contrast-10);
+    }
+
+    &:not([aria-pressed="true"], :hover) {
+      opacity: 0.7;
+    }
+  }
 }
 
 /* ---------------------- WORKSPACE COLORS: CUSTOM COLOR ---------------------- */

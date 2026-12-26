@@ -748,14 +748,11 @@
   /** Zen fades workspace colors to white in light mode, oversaturates the accent
    * made from them, and picks light or dark tab names from the color. Here the
    * color and accent stay the same in both modes, the names follow the mode, and
-   * light names take more of the color, as pure white is harsh on it. A setting
-   * keeps the names plain light or dark in both modes instead. */
+   * light names take more of the color, as pure white is harsh on it. A choice in
+   * the theme panel keeps the names light or dark in both modes instead. */
   class NebulaThemeModule {
     async init() {
-      await Promise.all([
-        Nebula.ready,
-        window.gZenWorkspaces?.promiseInitialized,
-      ]);
+      await window.gZenWorkspaces?.promiseInitialized;
       const picker = window.gZenThemePicker;
       if (!picker?.promiseInitialized || window.Nebula === undefined) return;
       this.picker = picker;
@@ -764,7 +761,7 @@
         configurable: true,
       });
       // 0 follows the theme, 1 light, 2 dark
-      const text = () => Nebula.getPref("nebula-tab-text");
+      const text = () => Services.prefs.getIntPref("nebula-tab-text", 0);
       picker.shouldBeDarkMode = () =>
         text() ? text() === 1 : picker.isDarkMode;
       picker.getAccentColorForUI = (color) => `rgb(${color.join(", ")})`;
@@ -774,7 +771,36 @@
           ? [240, 240, 240]
           : picker.blendColors(color, [255, 255, 255], 28),
       });
-      Nebula.watch(["nebula-tab-text"], () => this.refresh());
+      this.addTextChoice();
+      Nebula.watch(["nebula-tab-text"], () => {
+        for (const [i, button] of this.buttons.entries())
+          button.ariaPressed = i === text();
+        this.refresh();
+      });
+    }
+
+    addTextChoice() {
+      const row = (this.row = document.createXULElement("hbox"));
+      row.id = "nebula-tab-text";
+      const label = document.createXULElement("label");
+      label.textContent = "Tab text";
+      this.buttons = ["Theme", "Light", "Dark"].map((name, i) => {
+        const button = document.createElementNS(
+          "http://www.w3.org/1999/xhtml",
+          "button",
+        );
+        button.textContent = name;
+        button.addEventListener("click", () =>
+          Services.prefs.setIntPref("nebula-tab-text", i),
+        );
+        return button;
+      });
+      const group = document.createXULElement("hbox");
+      group.append(...this.buttons);
+      row.append(label, group);
+      document
+        .getElementById("PanelUI-zen-gradient-generator-controls")
+        .after(row);
     }
 
     refresh() {
@@ -792,6 +818,7 @@
         "titleColors",
       ])
         delete this.picker[name];
+      this.row.remove();
       if (!window.closed) this.refresh();
     }
   }
