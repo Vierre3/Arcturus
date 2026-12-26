@@ -239,7 +239,7 @@ nav {
 
   & .icon {
     position: absolute;
-    top: calc(var(--search-top) + 8px);
+    bottom: 24px;
     left: 11px;
     pointer-events: none;
   }

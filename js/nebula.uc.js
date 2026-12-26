@@ -1594,7 +1594,7 @@
       );
     }
 
-    /** Keep clicks around the scaled panel's contents off the page. */
+    /** Blur the page behind the scaled panel, and keep clicks off it. */
     shieldPage() {
       const { panel } = window.ctrlTab;
       const shield = document.createElement("div");

@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.4.7 (2026-12-26)
+
+- Small code cleanup, with no visible change.
+
 ## Arcturus 1.4.6 (2026-12-26)
 
 - The tab switcher now blurs what is behind it, like the other panels.
