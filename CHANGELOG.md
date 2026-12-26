@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.5.3 (2026-12-26)
+
+- The weather on the empty page can follow your location. The city is still there, for when your location is off or not available.
+- Fields that are empty by default have a Clear button once you fill them in.
+
 ## Arcturus 1.5.2 (2026-12-26)
 
 - Only Essentials and the current workspace's pinned tabs load at startup. Pinned tabs in other workspaces and closed folders load when you open them.

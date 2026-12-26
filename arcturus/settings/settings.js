@@ -484,15 +484,16 @@ const domId = (name) => name.replaceAll(".", "-");
 function row(entry, label = entry.label) {
   const id = domId(entry.property);
   const { nodes, sync } = control(entry, `${id}-input`);
+  const verb = entry.defaultValue === "" ? "Clear" : "Reset";
   const reset = el(
     "button",
     {
       type: "button",
       className: "reset",
       title: "Reset to default",
-      "aria-label": `Reset ${entry.label}`,
+      "aria-label": `${verb} ${entry.label}`,
     },
-    "Reset",
+    verb,
   );
   reset.addEventListener("click", () => {
     // A focused control keeps what is being typed, so take focus off it.

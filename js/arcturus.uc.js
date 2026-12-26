@@ -2311,11 +2311,14 @@
         () => this.update(),
         { now: false }, // the watch below does the first update
       );
-      Arcturus.watch(["arcturus-empty-city", "arcturus-empty-unit"], () => {
-        this.loaded = 0;
-        this.weather.replaceChildren();
-        this.update();
-      });
+      Arcturus.watch(
+        ["arcturus-empty-location", "arcturus-empty-city", "arcturus-empty-unit"],
+        () => {
+          this.loaded = 0;
+          this.weather.replaceChildren();
+          this.update();
+        },
+      );
     }
 
     /** Runs when the empty page opens, then every minute while it is open. */
@@ -2348,9 +2351,10 @@
     }
 
     async loadWeather() {
+      const located = Arcturus.getPref("arcturus-empty-location");
       const city = Arcturus.getPref("arcturus-empty-city").trim();
       const { WEATHER, WEATHER_AGE } = ArcturusEmptyPageModule;
-      if (!city || Date.now() - this.loaded < WEATHER_AGE) return;
+      if ((!located && !city) || Date.now() - this.loaded < WEATHER_AGE) return;
       const started = (this.loaded = Date.now());
       const get = async (url, query) => {
         const response = await fetch(`${url}?${new URLSearchParams(query)}`, {
@@ -2360,16 +2364,13 @@
         return response.json();
       };
       try {
-        const { results } = await get(
-          "https://geocoding-api.open-meteo.com/v1/search",
-          { name: city, count: 1 },
-        );
-        if (!results) throw new Error("no city with this name");
+        const { latitude, longitude } = await this.place(located, city, get);
         const { current, daily } = await get(
           "https://api.open-meteo.com/v1/forecast",
           {
-            latitude: results[0].latitude,
-            longitude: results[0].longitude,
+            // To about 10 km: enough for the weather, and not an address.
+            latitude: latitude.toFixed(1),
+            longitude: longitude.toFixed(1),
             current: "temperature_2m,weather_code,is_day",
             daily: "temperature_2m_max,temperature_2m_min",
             temperature_unit: ["celsius", "fahrenheit"][
@@ -2393,8 +2394,33 @@
         );
       } catch (err) {
         if (started === this.loaded) this.weather.replaceChildren();
-        Arcturus.logger.warn(`[EmptyPage] No weather for "${city}": ${err}`);
+        Arcturus.logger.warn(`[EmptyPage] No weather: ${err.message ?? err}`);
       }
+    }
+
+    /** Where Zen says you are, or the city if it can't tell. */
+    async place(located, city, get) {
+      if (located)
+        try {
+          // navigator.geolocation would wait for a prompt made for websites.
+          const geolocation = Cc["@mozilla.org/geolocation;1"].getService(
+            Ci.nsISupports,
+          );
+          const { coords } = await new Promise((resolve, reject) =>
+            geolocation.getCurrentPosition(resolve, reject, {
+              timeout: 10_000,
+            }),
+          );
+          return coords;
+        } catch (err) {
+          if (!city) throw err;
+        }
+      const { results } = await get(
+        "https://geocoding-api.open-meteo.com/v1/search",
+        { name: city, count: 1 },
+      );
+      if (!results) throw new Error(`no city named "${city}"`);
+      return results[0];
     }
 
     destroy() {

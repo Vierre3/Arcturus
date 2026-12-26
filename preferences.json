@@ -1585,6 +1585,13 @@
     "margin": "16px 0 12px"
   },
   {
+    "type": "checkbox",
+    "property": "arcturus-empty-location",
+    "label": "Use my location",
+    "defaultValue": false,
+    "margin": "12px 0"
+  },
+  {
     "type": "string",
     "text": true,
     "property": "arcturus-empty-city",
@@ -1615,7 +1622,7 @@
   {
     "type": "text",
     "id": "arcturus-empty-note",
-    "label": "The weather comes from open-meteo.com, which receives the city you enter. Leave it empty for no weather.",
+    "label": "The city is used when your location is off or not available. With neither, the weather is hidden. It comes from open-meteo.com, which receives the city, or your location to about 10 km.",
     "size": "12px",
     "margin": "12px 0"
   }
