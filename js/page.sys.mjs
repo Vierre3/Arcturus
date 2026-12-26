@@ -137,6 +137,14 @@ function matchOutlines({ content }, wanted) {
     const radii = findCorners({ content }, dimensions);
     const list = (axis) => radii.map((radius) => `${radius[axis]}px`).join(" ");
     outline.style.borderRadius = radii ? `${list("x")} / ${list("y")}` : "0";
+    // Moves each corner's handle from the corner of the box onto the curve.
+    radii?.forEach(({ x, y }, i) => {
+      const [right, down] = [[1, 1], [-1, 1], [-1, -1], [1, -1]][i];
+      outline.style.setProperty(
+        `--corner-${i}`,
+        `${x * right * 0.29}px ${y * down * 0.29}px`,
+      );
+    });
   };
   // The page keeps its overlay from one screenshot to the next.
   delete overlay.drawHoverElementRegion;

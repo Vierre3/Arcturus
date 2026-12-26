@@ -116,7 +116,7 @@
     "type": "string",
     "value": "number",
     "property": "zen.theme.content-element-separation",
-    "label": "Border around the page",
+    "label": "Window border width",
     "defaultValue": 8,
     "placeholder": "8",
     "min": 0,

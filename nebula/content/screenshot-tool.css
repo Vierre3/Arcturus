@@ -57,13 +57,37 @@
   border-radius: var(--nebula-radius-small);
 }
 
+/* The page is darkened by the outline's shadow, which follows its corners,
+ * instead of by four boxes around it. */
+.bghighlight {
+  background: none;
+}
+
 .highlight {
   border: 2px solid rgb(255 255 255 / 90%);
+  box-shadow: 0 0 0 100000px rgb(0 0 0 / 50%);
 }
 
 .mover {
   width: 12px;
   height: 12px;
+}
+
+/* The corner handles sit on the rounded corners. */
+.direction-topLeft .mover {
+  translate: var(--corner-0);
+}
+
+.direction-topRight .mover {
+  translate: var(--corner-1);
+}
+
+.direction-bottomRight .mover {
+  translate: var(--corner-2);
+}
+
+.direction-bottomLeft .mover {
+  translate: var(--corner-3);
 }
 
 .small-selection .mover {

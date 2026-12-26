@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.3.2 (2026-12-26)
+
+- Once an element is picked, the screenshot tool's outline, the darkened area around it and the corner handles follow its real shape instead of a rectangle.
+- The setting "Border around the page" is now called "Window border width".
+
 ## Arcturus 1.3.1 (2026-12-26)
 
 - Searching the site you are on from the address bar no longer shows the site's own suggestions over the page before the results load.
