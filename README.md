@@ -63,7 +63,7 @@ The video opens in a clean window in a corner, with the controls laid out like A
 **Tabs**
 
 - **Tab switcher** with previews, opened with Ctrl+Tab, Option+Tab or both.
-- **Pinned tabs ready at startup**: pinned tabs and Essentials load in the background when Zen starts, instead of on the first click. You can change this under **Tabs and sidebar**.
+- **Pinned tabs ready at startup**: Essentials and the current workspace's pinned tabs load in the background when Zen starts, instead of on the first click. Those in other workspaces and closed folders load when you open them. You can change each of these under **Tabs and sidebar**.
 - **Automatic tab clean-up**: unused tabs are closed after 24 hours, or unloaded, or after another time you choose. Essentials, pinned tabs, and tabs in folders or containers are kept. You can turn it off under **Unused tabs**.
 
 **Tools**
