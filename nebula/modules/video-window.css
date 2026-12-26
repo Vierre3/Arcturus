@@ -80,6 +80,9 @@
         height: calc(var(--big) * 0.75) !important;
         background-image: url("chrome://browser/skin/zen-icons/reload.svg") !important;
         background-size: 90% !important;
+        /* The arrow puts the ring below the icon's center: raised by as much,
+         * the ring lines up with the pause button. */
+        translate: 0 calc(var(--big) * -0.062);
 
         &:not([hidden]) { display: block !important; }
         &::before {
