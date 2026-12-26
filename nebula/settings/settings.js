@@ -614,7 +614,6 @@ function show(group, button) {
     other.classList.toggle("current", other === group);
   for (const other of $("#nav").children)
     other.setAttribute("aria-pressed", other === button);
-  scrollTo(0, 0);
 }
 
 function search() {
@@ -641,6 +640,7 @@ function search() {
   for (const group of document.querySelectorAll(".group"))
     group.hidden = !!query && !group.querySelector(".card:not([hidden])");
   $("#empty").hidden = !query || found;
+  scrollTo(0, 0);
 }
 
 /* ----------------------- Export, import and reset ----------------------- */
