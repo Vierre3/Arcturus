@@ -79,11 +79,9 @@ Videos pop out in a clean window with the controls laid out like Arc's: 15 secon
 
 ## Settings
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png?v=1.3.9" alt="The Arcturus settings page in Zen Browser: the menu on the left, the sidebar and tab settings, and a live preview beside them" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png?v=1.4.1" alt="The Arcturus settings page in Zen Browser: the menu on the left, the sidebar and tab settings, and a live preview beside them" width="100%"></p>
 
 Open **Settings → Sine Mods → Arcturus → ⚙**. Over 100 options are sorted by what they change: appearance, tabs and sidebar, address bar, tab switcher, unused tabs, window and toolbar, media and video, and the empty page. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
-
-The sidebar's window background needs compact mode with the sidebar on the left. Elsewhere, Nebula's glass is used.
 
 Made and tested on macOS with Zen 1.28. Windows and Linux have not been tested; choose Ctrl+Tab for the tab switcher there.
 
