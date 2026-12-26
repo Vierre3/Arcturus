@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.3.14 (2026-12-26)
+
+- In picture in picture, the 15 second buttons sit a little lower, level with the pause button.
+
 ## Arcturus 1.3.13 (2026-12-26)
 
 - Folder icons follow the text color: a lighter outline with light text, a darker one with dark text.
