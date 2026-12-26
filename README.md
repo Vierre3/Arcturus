@@ -10,7 +10,7 @@
 
 It installs with [Sine](https://github.com/CosmoCreeper/Sine), and one settings page covers everything, with no CSS to write. It is based on [Nebula Nova](https://github.com/ItsTatsuya/Nebula-Nova).
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/arcturus.png" alt="Zen Browser with the Arcturus theme: a floating glass sidebar with a music player, and the tab switcher with page previews" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/arcturus.png?v=1.3.1" alt="Zen Browser with the Arcturus theme: a floating glass sidebar with a music player over a page in warm evening colors" width="100%"></p>
 
 ## It takes your colors
 
@@ -23,17 +23,23 @@ The window, the sidebar and the empty page all follow the color of your workspac
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png" alt="Arcturus theme for Zen Browser in pink: the workspace color panel, a wide sidebar and a large picture in picture window with all its controls" width="49%">
 </p>
 
+## Switch tabs with previews
+
+Hold Option or Ctrl and press Tab to go through your recent tabs. The previews sit on see-through glass in the middle of the window, and you choose the shortcut, how many tabs it shows and how big they are.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/tab-switcher.png" alt="The Arcturus tab switcher in Zen Browser: five page previews on glass over the page" width="100%"></p>
+
 ## Search from one bar
 
 Type, and the bar itself tells you what Enter does: **Search with Google**, or whichever search engine you use. On a site with its own search, such as YouTube, Wikipedia or GitHub, its name appears on the right. Press Tab, then Enter, to search there instead. Where the site allows it, the results open in the page you are on, as with its own search box.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png" alt="The Arcturus address bar in Zen Browser on YouTube: the typed text, Search with Google written after it, and a YouTube button to search the site" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.3.1" alt="The Arcturus address bar in Zen Browser on YouTube: the typed text, Search with Google written after it, and a YouTube button to search the site" width="100%"></p>
 
 ## Screenshots with the right corners
 
-Pick a card, a video or a picture with Zen's screenshot tool, and it is saved with its own rounded corners, without the page showing behind them. The outline shows the shape you will get, and the tool has the same glass as everything else.
+Pick a card, a video or a picture with Zen's screenshot tool, and it is saved with its own rounded corners, without the page showing behind them. The outline follows that shape before and after you pick it, and the tool has the same glass as everything else.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/screenshot-tool.png" alt="Zen Browser's screenshot tool with the Arcturus theme: a rounded picture selected in a page, with Copy and Download buttons in glass" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/screenshot-tool.png?v=1.3.1" alt="Zen Browser's screenshot tool with the Arcturus theme: a rounded picture outlined along its corners, with Copy and Download buttons in glass" width="100%"></p>
 
 ## Everything it adds to Nebula Nova
 
@@ -46,7 +52,7 @@ Pick a card, a video or a picture with Zen's screenshot tool, and it is saved wi
 
 **Tabs**
 
-- **Tab switcher** with see-through previews, centered on the window, opened with Ctrl+Tab, Option+Tab or both. The number of tabs and their size are up to you.
+- **Tab switcher** with previews, opened with Ctrl+Tab, Option+Tab or both.
 - **Automatic tab clean-up**: unused tabs are closed after 24 hours, or unloaded, or after another time you choose. Essentials, pinned tabs, and tabs in folders or containers are kept. You can turn it off under **Unused tabs**.
 
 **Tools**
