@@ -82,7 +82,7 @@ The video opens in a clean window in a corner, with the controls laid out like A
 
 ## Settings
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png?v=1.4.1" alt="The Arcturus settings page in Zen Browser: the menu on the left, the sidebar and tab settings, and a live preview beside them" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png?v=1.6.0" alt="The Arcturus settings page in Zen Browser: the menu on the left, the sidebar and tab settings, and a live preview beside them" width="100%"></p>
 
 Open **Settings → Sine Mods → Arcturus → ⚙**. Over 100 options are sorted by what they change: appearance, tabs and sidebar, address bar, tab switcher, unused tabs, window and toolbar, media and video, and the empty page. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
 
