@@ -43,13 +43,38 @@
         aria-label="Search settings" />
     </div>
 
-    <!-- A picture of the theme; the settings themselves say it in words. -->
+    <!-- A picture of the theme; the settings themselves say it in words. Parts
+         with data-for show only beside the settings pages it names. -->
     <aside class="stage" aria-hidden="true">
       <div id="preview">
         <div class="scene">
           <div class="page"></div>
+          <div class="bookmarks" data-for="Window and toolbar">
+            <b></b><s></s><b></b><s></s><b></b><s></s><b></b><s></s>
+          </div>
+          <div class="video" data-for="Media and video">
+            <i class="pip-button"><i class="icon" style="--icon: url(&quot;chrome://browser/skin/zen-icons/popup.svg&quot;)"></i></i>
+          </div>
+          <div class="greeting" data-for="Empty page">
+            <div id="preview-time"></div>
+            <div id="preview-greeting"></div>
+            <div id="preview-weather">
+              <img src="chrome://browser/skin/weather/partly-sunny.svg" alt="" />
+              <span></span>
+            </div>
+          </div>
           <div class="sidebar">
+            <div class="toolbar" data-for="Window and toolbar">
+              <i class="icon menu" style="--icon: url(&quot;chrome://browser/skin/zen-icons/menu.svg&quot;)"></i>
+              <img class="menu" src="chrome://branding/content/about-logo.svg" alt="" />
+              <i class="icon" style="--icon: url(&quot;chrome://browser/skin/zen-icons/back.svg&quot;)"></i>
+              <i class="icon" style="--icon: url(&quot;chrome://browser/skin/zen-icons/forward.svg&quot;)"></i>
+              <i class="icon" style="--icon: url(&quot;chrome://browser/skin/zen-icons/reload.svg&quot;)"></i>
+            </div>
             <div class="bar"></div>
+            <div class="extensions" data-for="Window and toolbar">
+              <i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>
+            </div>
             <div class="essentials">
               <div class="tab"><b></b></div>
               <div class="tab"><b></b></div>
@@ -58,9 +83,17 @@
             <div class="tabs">
               <div class="workspace"><s style="--w: 34%"></s></div>
               <div class="tab pinned"><b></b><s style="--w: 46%"></s></div>
+              <div class="folder" data-for="Tabs and sidebar, Unused tabs">
+                <div class="tab pinned label">
+                  <i></i><s style="--w: 38%"></s>
+                </div>
+                <div class="tab pinned unloaded" data-keep="folders">
+                  <b></b><s style="--w: 42%"></s>
+                </div>
+              </div>
               <hr />
               <div class="tab selected"><b></b><s style="--w: 58%"></s></div>
-              <div class="tab sound">
+              <div class="tab sound" data-keep="audible">
                 <span class="icon-stack"
                   ><b></b><span class="bars"><u></u><u></u><u></u></span
                 ></span>
@@ -71,13 +104,55 @@
                   "></span>
                 <s style="--w: 46%"></s>
               </div>
-              <div class="tab"><b></b><s style="--w: 40%"></s></div>
+              <div class="tab container" data-keep="containers">
+                <b></b><s style="--w: 40%"></s>
+              </div>
+              <div class="tab" data-keep="" data-for="Unused tabs">
+                <b></b><s style="--w: 48%"></s>
+              </div>
             </div>
-            <div class="player"><b></b><s style="--w: 44%"></s></div>
+            <div
+              class="player"
+              data-for="Appearance, Window and toolbar, Media and video">
+              <b></b><s style="--w: 44%"></s><u></u>
+            </div>
             <div class="workspaces"><i></i><i></i><i></i></div>
           </div>
           <div class="buttons"><i></i><i></i><i></i></div>
-          <div class="open-bar"><b></b><s></s></div>
+          <div class="open-bar">
+            <div>
+              <b></b><s></s>
+              <span class="site-search" data-for="Address bar">
+                <i class="icon" style="--icon: url(&quot;chrome://browser/skin/zen-icons/search-glass.svg&quot;)"></i><s></s
+                ><kbd id="preview-site-key"></kbd>
+              </span>
+            </div>
+            <div class="results" data-for="Address bar">
+              <div><b></b><s style="--w: 52%"></s></div>
+              <div><b></b><s style="--w: 38%"></s></div>
+              <div class="suggestion">
+                <i class="icon" style="--icon: url(&quot;chrome://browser/skin/zen-icons/search-glass.svg&quot;)"></i><s style="--w: 30%"></s>
+              </div>
+              <div class="suggestion">
+                <i class="icon" style="--icon: url(&quot;chrome://browser/skin/zen-icons/search-glass.svg&quot;)"></i><s style="--w: 44%"></s>
+              </div>
+            </div>
+          </div>
+          <div class="switcher" data-for="Tab switcher">
+            <div class="previews"></div>
+            <div id="preview-shortcut"></div>
+          </div>
+          <div class="pip" data-for="Media and video">
+            <i class="icon close" style="--icon: url(&quot;chrome://browser/skin/zen-icons/close.svg&quot;)"></i>
+            <i class="icon minimize" style="--icon: url(&quot;chrome://browser/skin/zen-icons/unpin.svg&quot;)"></i>
+            <i class="icon back" style="--icon: url(&quot;chrome://browser/skin/zen-icons/popup.svg&quot;)"></i>
+            <div>
+              <span class="skip"><i class="icon" style="--icon: url(&quot;chrome://browser/skin/zen-icons/reload.svg&quot;)"></i></span>
+              <span class="play"><i class="icon" style="--icon: url(&quot;chrome://browser/skin/zen-icons/media-pause.svg&quot;)"></i></span>
+              <span class="skip"><i class="icon" style="--icon: url(&quot;chrome://browser/skin/zen-icons/reload.svg&quot;)"></i></span>
+            </div>
+            <u></u>
+          </div>
         </div>
       </div>
     </aside>

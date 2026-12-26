@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.5.5 (2026-12-27)
+
+- The preview on the settings page shows what each page is about, and follows its settings as you change them.
+
 ## Arcturus 1.5.4 (2026-12-26)
 
 - The weather uses your location by default. You can turn this off under Empty page.

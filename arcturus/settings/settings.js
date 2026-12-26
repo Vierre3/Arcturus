@@ -68,6 +68,14 @@ const PLAYS = {
   "arcturus-tab-loading-animation": "loading",
   "arcturus-urlbar-animation": "urlbar",
   "arcturus-default-sound-style": "sound",
+  "arcturus-bookmarks-autohide": "urlbar",
+  "zen.view.grey-out-inactive-windows": "inactive",
+  "arcturus-essentials-border": "essential",
+  "var-arcturus-essentials-border-width": "essential",
+  "zen.theme.essentials-favicon-bg": "essential",
+  "arcturus-active-tab-glow": "tab",
+  "arcturus-active-tab-glow-style": "tab",
+  "var-arcturus-active-tab-glow-color": "tab",
   "arcturus-glow-gradient": "hover",
   "arcturus-hover-glow-still": "hover",
   "var-arcturus-glow-color-1": "hover",
@@ -81,6 +89,11 @@ let playTimer;
 /** Shows, for a moment, something the preview does not show at rest. */
 function play(name) {
   if (!name) return;
+  // These show on the selected tab, so select one they apply to.
+  if (name === "essential" || name === "tab")
+    return preview
+      .querySelector(name === "tab" ? "hr + .tab" : ".essentials .tab")
+      .click();
   clearTimeout(playTimer);
   if (name === "switch") {
     // Start over, even while the last run is still going.
@@ -98,7 +111,7 @@ function play(name) {
       delete preview.dataset.play;
       hovered.classList.remove("hovered");
     },
-    ["hover", "sound"].includes(name) ? 2500 : 1100,
+    ["hover", "sound", "inactive"].includes(name) ? 2500 : 1100,
   );
 }
 
@@ -112,6 +125,82 @@ previewTabs.forEach((tab, index) =>
   }),
 );
 preview.querySelector(".bar").addEventListener("click", () => play("urlbar"));
+
+/** Shows the parts that go with a settings page. */
+function scene(page) {
+  preview.dataset.page = page;
+  for (const part of preview.querySelectorAll("[data-for]"))
+    part.hidden = !part.dataset.for.split(", ").includes(page);
+}
+
+/** Fills in what CSS can't read from the settings: texts and numbers. */
+function draw() {
+  const value = (name) => read(fields.get(name).entry);
+  const label = (name, index) => fields.get(name).entry.options[index].label;
+
+  const now = new Date();
+  const hour = now.getHours();
+  $("#preview-time").textContent = value("arcturus-empty-time")
+    ? new Services.intl.DateTimeFormat(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+        hourCycle: [undefined, "h12", "h23"][
+          value("arcturus-empty-time-format")
+        ],
+      }).format(now)
+    : "";
+  $("#preview-greeting").textContent = value("arcturus-empty-text")
+    ? `Good ${hour < 5 || hour >= 18 ? "evening" : hour < 12 ? "morning" : "afternoon"}`
+    : "";
+  // An example: the real weather is only fetched on the empty page.
+  $("#preview-weather").hidden =
+    !value("arcturus-empty-location") && !value("arcturus-empty-city").trim();
+  $("#preview-weather span").textContent = value("arcturus-empty-unit")
+    ? "64°, partly cloudy. High 70°, low 54°"
+    : "18°, partly cloudy. High 21°, low 12°";
+
+  $("#preview-site-key").textContent = value("arcturus-site-search-enter")
+    ? "Enter"
+    : "Tab";
+
+  const tabs = value("arcturus-switcher-tabs");
+  preview.querySelector(".previews").replaceChildren(
+    ...Array.from({ length: tabs }, () =>
+      el("div", {}, el("i"), el("b"), el("s")),
+    ),
+  );
+  preview.style.setProperty(
+    "--switcher",
+    Math.min((tabs / 10) * (value("arcturus-switcher-size") / 100), 1),
+  );
+  preview.style.setProperty(
+    "--switcher-title",
+    value("arcturus-switcher-title-size") / 100,
+  );
+  const shortcut = value("arcturus-switcher-shortcut");
+  $("#preview-shortcut").replaceChildren(
+    ...[0, 1]
+      .filter((index) => shortcut === index || shortcut === 2)
+      .map((index) =>
+        el("kbd", {}, label("arcturus-switcher-shortcut", index)),
+      ),
+  );
+
+  for (const tab of preview.querySelectorAll("[data-keep]")) {
+    const { keep } = tab.dataset;
+    tab.classList.toggle(
+      "unused",
+      value("arcturus-sweep-enabled") &&
+        !(keep && value(`arcturus-sweep-keep-${keep}`)),
+    );
+  }
+  preview.style.setProperty(
+    "--unused-for",
+    `"${value("arcturus-sweep-hours")} h"`,
+  );
+  preview.style.setProperty("--skip", `"${value("arcturus-pip-skip")}"`);
+}
+
 // The scene is drawn 800px wide and scaled to the room the page gives it.
 new ResizeObserver(([{ contentRect }]) =>
   preview.style.setProperty("--scale", contentRect.width / 800),
@@ -564,7 +653,7 @@ function build(entries) {
       const glyph = NAV_ICONS[name];
       group = el(
         "section",
-        { className: "group" },
+        { className: "group", "data-page": name },
         el("h2", {}, icon(glyph), name),
       );
       card = null;
@@ -609,6 +698,7 @@ function build(entries) {
 }
 
 function show(group, button) {
+  scene(group.dataset.page);
   $("#search").value = "";
   search();
   for (const other of $("#groups").querySelectorAll(".group"))
@@ -716,12 +806,14 @@ const [entries, theme, installed] = await Promise.all([
 fonts = new Set(installed);
 $("#version").textContent = theme.version;
 build(entries);
+draw();
 count();
 
 // Settings can also change in about:config or another window.
 const observer = {
   observe(_subject, _topic, name) {
     fields.get(name).update();
+    draw();
     count();
   },
 };
@@ -731,6 +823,10 @@ addEventListener("unload", () => {
 });
 
 $("#search").addEventListener("input", search);
+// Search results come from every page: show the one a setting is from.
+$("#groups").addEventListener("focusin", ({ target }) =>
+  scene(target.closest(".group").dataset.page),
+);
 $("#export").addEventListener("click", exportSettings);
 $("#import").addEventListener("click", () => $("#import-file").click());
 $("#import-file").addEventListener("change", ({ target }) => {

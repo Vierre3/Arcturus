@@ -1,4 +1,5 @@
-/* The small Zen window beside the settings. Shapes only, in the page's greys; everything the theme decides (glass, corners,
+/* The small Zen window beside the settings, with the parts that the open
+ * settings page is about. Mostly shapes, in the page's greys; everything the theme decides (glass, corners,
  * tab colors, glows) uses the same tokens and values as arcturus/modules. */
 
 #preview {
@@ -43,7 +44,9 @@
   inset: 8px;
   overflow: hidden;
   border-radius: var(--arcturus-radius-inner);
-  background: light-dark(#d6d6d6, #2e2e2e);
+  background:
+    linear-gradient(var(--arcturus-website-tint), var(--arcturus-website-tint)),
+    light-dark(#d6d6d6, #2e2e2e);
   box-shadow: 0 1px 8px light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 30%));
 
   /* A moon, half behind the sidebar. Each tab has it at another height. */
@@ -194,6 +197,27 @@
         background: var(--mark);
       }
     }
+
+    /* A small icon, for the setting that enlarges those. */
+    &:nth-child(2) b {
+      width: 8px;
+      height: 8px;
+      scale: min(150%, var(--var-arcturus-essentials-icon-max, 150%));
+    }
+  }
+
+  &.container {
+    @media not (-moz-pref("arcturus-disable-container-styling")) {
+      #preview[data-page="Tabs and sidebar"] & {
+        background: color-mix(in srgb, var(--accent) 22%, transparent);
+      }
+    }
+  }
+
+  &.unloaded b {
+    @media (-moz-pref("browser.tabs.fadeOutExplicitlyUnloadedTabs")) {
+      opacity: 0.4;
+    }
   }
 
   &:is(:hover, .hovered) {
@@ -310,6 +334,111 @@
   }
 }
 
+@media (-moz-pref("arcturus-essentials-border")) {
+  #preview .essentials .tab.selected {
+    box-shadow: inset 0 0 0 var(--var-arcturus-essentials-border-width, 1.5px)
+      var(--accent);
+
+    /* It takes the place of the glow. */
+    &::after {
+      display: none;
+    }
+  }
+}
+
+/* ------------------------------- Folders ------------------------------ */
+
+#preview .folder {
+  --folder: var(--window-color);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--arcturus-radius-outer);
+
+  @media (-moz-pref("arcturus-folder-color", 1)) {
+    --folder: var(--arcturus-folder-color);
+  }
+
+  & i {
+    position: relative;
+    width: 14px;
+    height: 10px;
+    margin-inline: -1px;
+    border-radius: 3px;
+    background: var(--folder);
+
+    &::before {
+      position: absolute;
+      inset: -2px 6px auto 0;
+      height: 5px;
+      border-radius: 2px;
+      background: inherit;
+      content: "";
+    }
+  }
+
+  & .tab:not(.label) {
+    margin-left: 14px;
+  }
+
+  @media (-moz-pref("arcturus-folder-styling")) {
+    background: light-dark(rgb(255 255 255 / 5%), rgb(0 0 0 / 15%));
+
+    &::after {
+      position: absolute;
+      inset: 38px auto 6px 7px;
+      width: 3px;
+      border-radius: 5px;
+      background: var(--folder);
+      opacity: 0.5;
+      content: "";
+    }
+  }
+}
+
+/* ----------------------------- Unused tabs ---------------------------- */
+
+/* Makes room for all of them. */
+#preview[data-page="Unused tabs"] .workspace + .pinned {
+  display: none;
+}
+
+/* How long each unused tab has been waiting, and what happens to it. */
+#preview[data-page="Unused tabs"] .unused {
+  & > * {
+    opacity: 0.45;
+  }
+
+  &::before {
+    order: 1;
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 13px;
+    content: var(--unused-for);
+  }
+
+  &::after {
+    position: static;
+    z-index: 0;
+    order: 2;
+    width: 13px;
+    height: 13px;
+    background: var(--text);
+    mask: url("chrome://browser/skin/zen-icons/close.svg") center / contain
+      no-repeat;
+    -moz-context-properties: fill, fill-opacity;
+    fill: #000;
+    fill-opacity: 1;
+    content: "";
+
+    @media (-moz-pref("arcturus-sweep-action", 1)) {
+      mask-image: url("chrome://browser/skin/zen-icons/moon-stars.svg");
+    }
+  }
+}
+
 /* -------------------------------- Sound ------------------------------- */
 
 /* Zen puts a speaker after the icon. The theme's bars take the icon's place,
@@ -407,6 +536,42 @@
     border-radius: 50%;
   }
 
+  /* The time bar. */
+  & u {
+    position: absolute;
+    inset: auto 11px 9px;
+    display: none;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--text) 40%, var(--line-mark) 0);
+
+    &::after {
+      position: absolute;
+      top: -3px;
+      left: calc(40% - 4px);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text);
+      content: "";
+
+      @media not (-moz-pref("arcturus-media-dot")) {
+        #preview .player:not(:hover) & {
+          display: none;
+        }
+      }
+    }
+  }
+
+  #preview[data-page="Media and video"] & {
+    height: 54px;
+    padding-bottom: 16px;
+
+    & u {
+      display: block;
+    }
+  }
+
   @media (-moz-pref("arcturus-media-background-enabled")) {
     &::before {
       position: absolute;
@@ -444,7 +609,7 @@
     display: grid;
     place-items: center;
     width: 26px;
-    height: 22px;
+    height: calc(var(--var-arcturus-workspace-height, 24px) - 2px);
     border-radius: max(4px, calc(var(--arcturus-border-radius) - 4.5px));
 
     &::before {
@@ -556,6 +721,383 @@
   }
 }
 
+#preview[data-play="inactive"] .scene {
+  @media (-moz-pref("zen.view.grey-out-inactive-windows")) {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+}
+
+/* ------------------------------- Toolbar ------------------------------ */
+
+#preview .toolbar {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  height: 24px;
+  padding-inline: 8px;
+
+  & > * {
+    width: 15px;
+    height: 15px;
+  }
+
+  & .icon {
+    color: var(--mark);
+  }
+
+  & img {
+    filter: grayscale(1) brightness(1.6);
+    scale: 1.4;
+  }
+
+  & .icon ~ .icon:nth-child(3) {
+    margin-left: auto;
+  }
+
+  @media (-moz-pref("arcturus-turn-off-zen-menu-icon")) {
+    & img {
+      display: none;
+    }
+  }
+
+  @media not (-moz-pref("arcturus-turn-off-zen-menu-icon")) {
+    & .menu.icon {
+      display: none;
+    }
+  }
+}
+
+#preview .extensions {
+  display: flex;
+  gap: 4px;
+
+  & i {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    height: 24px;
+
+    @media (-moz-pref("arcturus-pinned-extensions-mod")) {
+      border-radius: var(--arcturus-border-radius);
+      background: var(--arcturus-color);
+    }
+  }
+}
+
+/* A row above the page, or over it while it is called up. */
+#preview .bookmarks {
+  position: absolute;
+  inset: 0 90px auto 244px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 40px;
+  transition: opacity 0.2s;
+
+  & s {
+    width: 44px;
+    margin-right: 12px;
+  }
+
+  @media not (-moz-pref("arcturus-bookmarks-autohide", 0)) {
+    opacity: 0;
+  }
+
+  @media (-moz-pref("arcturus-bookmarks-autohide", 1)) or (-moz-pref("arcturus-bookmarks-autohide", 3)) {
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  @media (-moz-pref("arcturus-bookmarks-autohide", 2)) or (-moz-pref("arcturus-bookmarks-autohide", 3)) {
+    #preview[data-play="urlbar"] & {
+      opacity: 1;
+    }
+  }
+}
+
+#preview[data-page="Window and toolbar"] .page {
+  @media (-moz-pref("arcturus-bookmarks-autohide", 0)) {
+    top: 40px;
+  }
+}
+
+/* ------------------------------ Empty page ---------------------------- */
+
+#preview[data-page="Empty page"] .page {
+  visibility: hidden;
+}
+
+#preview .greeting {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  align-items: center;
+  justify-content: end;
+  height: 46%;
+  font-size: calc(17px * var(--var-arcturus-greeting-size, 100%) / 100%);
+  line-height: 1.2;
+
+  & > :empty {
+    display: none;
+  }
+}
+
+#preview-time {
+  font-size: 3.6em;
+  font-weight: 300;
+  line-height: 1;
+}
+
+#preview-greeting {
+  font-size: 1.3em;
+}
+
+#preview-weather {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+
+  & img {
+    width: 1.5em;
+    height: 1.5em;
+  }
+}
+
+/* ----------------------------- Tab switcher --------------------------- */
+
+#preview .switcher {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+}
+
+#preview .previews {
+  display: flex;
+  gap: 4px;
+  width: calc(var(--switcher) * 784px);
+  padding: 8px;
+  border-radius: var(--arcturus-radius-panel);
+  background: var(--arcturus-color-glass);
+  backdrop-filter: var(--arcturus-glass);
+  box-shadow: var(--arcturus-glass-shadow);
+
+  & div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px;
+    border-radius: var(--arcturus-border-radius);
+
+    &:nth-child(2) {
+      background: light-dark(rgb(255 255 255 / 30%), rgb(255 255 255 / 12%));
+    }
+  }
+
+  & i {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--arcturus-radius-small);
+    background: light-dark(#d6d6d6, #2e2e2e);
+  }
+
+  & b {
+    margin-top: -6px;
+    border-radius: 50%;
+    background: var(--text);
+  }
+
+  & s {
+    width: 70%;
+    height: calc(5px * var(--switcher-title));
+    margin-top: 6px;
+    background: var(--mark);
+  }
+
+  /* The second page is see-through. */
+  & div:nth-child(2) i {
+    background: light-dark(#fff, #000);
+
+    @media (-moz-pref("arcturus-switcher-transparent")) {
+      background: color-mix(
+        in srgb,
+        var(--window-color) var(--var-arcturus-switcher-tint, 65%),
+        #808080
+      );
+    }
+  }
+
+  /* The last tab is not loaded. */
+  @media (-moz-pref("zen.ctrlTab.show-pending-tabs")) {
+    & div:last-child {
+      opacity: 0.45;
+    }
+  }
+}
+
+#preview kbd {
+  padding: 3px 9px;
+  border-radius: var(--arcturus-radius-small);
+  background: var(--arcturus-color-glass);
+  font: inherit;
+  font-size: 14px;
+}
+
+#preview-shortcut {
+  display: flex;
+  gap: 8px;
+}
+
+/* -------------------------------- Video ------------------------------- */
+
+#preview .video {
+  position: absolute;
+  inset: 44px 32px auto 254px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--arcturus-radius-inner);
+  background: linear-gradient(150deg, #5c5c5c, #1f1f1f 75%);
+}
+
+#preview .pip-button {
+  position: absolute;
+  inset: 0 10px 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-block: auto;
+  border-radius: var(--var-arcturus-pip-button-radius, 28%);
+  background: rgb(0 0 0 / 45%);
+  color: white;
+
+  @media (-moz-pref("arcturus-pip-button-position", 0)) {
+    top: 40%;
+    border-radius: 4px;
+  }
+
+  @media (-moz-pref("arcturus-pip-button-position", 2)) or (-moz-pref("arcturus-pip-button-position", 4)) {
+    inset-inline: 10px auto;
+  }
+
+  @media (-moz-pref("arcturus-pip-button-position", 3)) or (-moz-pref("arcturus-pip-button-position", 4)) {
+    margin-top: 10px;
+  }
+}
+
+#preview .pip {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 248px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(150deg, #a8a8a8, #5a5a5a 75%);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 40%);
+  color: white;
+
+  @media (-moz-pref("arcturus-pip-square-corners")) {
+    border-radius: 0;
+  }
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 50%, rgb(0 0 0 / 50%));
+    content: "";
+
+    @media (-moz-pref("arcturus-pip-controls")) {
+      background: rgb(0 0 0 / var(--var-arcturus-pip-dim, 55%));
+    }
+  }
+
+  & > * {
+    position: absolute;
+  }
+
+  & > .icon {
+    top: 9px;
+    width: 14px;
+    height: 14px;
+  }
+
+  & .close {
+    left: 9px;
+  }
+
+  & .minimize {
+    left: 32px;
+  }
+
+  & .back {
+    right: 9px;
+  }
+
+  & div {
+    inset: 0;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  & span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+
+    & .icon {
+      width: 25px;
+      height: 25px;
+    }
+  }
+
+  & .play {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--var-arcturus-pip-button-radius, 28%);
+    background: rgb(255 255 255 / 20%);
+  }
+
+  & .skip::after {
+    position: absolute;
+    font: 700 8px system-ui;
+    translate: 0 1px;
+    content: var(--skip);
+  }
+
+  & .skip:first-child .icon {
+    scale: -1 1;
+  }
+
+  & u {
+    inset: auto 10px 10px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(to right, white 40%, rgb(255 255 255 / 35%) 0);
+  }
+
+  @media not (-moz-pref("arcturus-pip-controls")) {
+    & :is(.minimize, .skip) {
+      display: none;
+    }
+
+    & .play {
+      border-radius: 50%;
+    }
+  }
+}
+
 /* ------------------------------- Motion ------------------------------- */
 
 /* settings.js names what to show in data-play when a tab is picked or an
@@ -642,13 +1184,8 @@
   position: absolute;
   top: 30%;
   left: 50%;
-  display: flex;
-  gap: 10px;
-  align-items: center;
   visibility: hidden;
   width: 400px;
-  height: 46px;
-  padding-inline: 16px;
   border-radius: var(--arcturus-border-radius);
   background: var(--arcturus-color-glass);
   backdrop-filter: var(--arcturus-glass);
@@ -658,9 +1195,65 @@
     opacity 0.2s,
     visibility 0.2s;
   translate: -50%;
+
+  & div:has(> s) {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    height: 46px;
+    padding-inline: 16px;
+  }
+
+  & .icon {
+    width: 13px;
+    height: 13px;
+    color: var(--mark);
+  }
+
+  & .results {
+    padding: 0 6px 6px;
+
+    & div {
+      height: 34px;
+      padding-inline: 10px;
+      border-radius: var(--arcturus-radius-inner);
+
+      &:first-child {
+        background: var(--arcturus-color-selected);
+      }
+    }
+  }
+
+  & .suggestion {
+    @media (-moz-pref("arcturus-hide-search-suggestions")) {
+      display: none !important;
+    }
+  }
+
+  & .site-search {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    margin-left: auto;
+
+    & s {
+      width: 44px;
+    }
+
+    @media not (-moz-pref("browser.urlbar.secondaryActions.featureGate")) {
+      display: none;
+    }
+  }
 }
 
-#preview[data-play="urlbar"] {
+/* The empty page has it open, a bit lower. */
+#preview[data-page="Empty page"] .open-bar {
+  top: 52%;
+  visibility: visible;
+  opacity: 1;
+}
+
+#preview:is([data-play="urlbar"], [data-page="Address bar"]) {
   & .open-bar {
     visibility: visible;
     opacity: 1;
