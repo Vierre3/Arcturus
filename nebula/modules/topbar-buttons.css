@@ -9,6 +9,13 @@
   }
 }
 
+/* macOS puts its window buttons on this box: raise it like the icons beside it. */
+@media (-moz-platform: macos) {
+  #zen-sidebar-top-buttons > .titlebar-buttonbox-container {
+    margin-top: -4px !important;
+  }
+}
+
 /* Custom icon and styling for main menu button */
 /* Only apply if nebula-turn-off-zen-menu-icon = false */
 @media not (-moz-pref("nebula-turn-off-zen-menu-icon")) {

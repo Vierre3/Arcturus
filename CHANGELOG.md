@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.3.12 (2026-12-26)
+
+- On macOS, the close, minimize and full screen buttons line up with the other icons at the top of the sidebar.
+
 ## Arcturus 1.3.11 (2026-12-26)
 
 - In picture in picture, the 15 second buttons line up with the pause button.
