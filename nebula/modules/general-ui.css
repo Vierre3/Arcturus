@@ -184,20 +184,50 @@ browser[transparent="true"] {
 
 /* ------------------- FLOATING GLASS ------------------- */
 
-/* Link addresses and notices ("Link copied"). */
+/* Link addresses and notices: Zen's ("Link copied") and Sine's ("A mod has
+ * been updated"). */
 #statuspanel-label,
-#zen-toast-container .zen-toast {
+#zen-toast-container .zen-toast,
+.sineToast {
   background: var(--nebula-color-glass) !important;
   backdrop-filter: var(--nebula-glass-over-page) !important;
   box-shadow: var(--nebula-glass-shadow) !important;
 }
 
-#zen-toast-container .zen-toast {
+#zen-toast-container .zen-toast,
+.sineToast {
   color: light-dark(rgb(30 30 30), rgb(235 235 235)) !important;
   border-radius: var(--nebula-border-radius) !important;
 
   & toolbarbutton {
     color: inherit !important;
+  }
+}
+
+/* As far from the window's edges as Zen's notices. */
+.sineToastManager {
+  right: calc(var(--zen-element-separation) * 2) !important;
+  bottom: calc(var(--zen-element-separation) * 2) !important;
+}
+
+.sineToast {
+  font-size: 14px;
+
+  &:has(button) {
+    padding: 10px 10px 10px 16px !important;
+  }
+
+  & button {
+    align-self: stretch;
+    padding: 0 12px !important;
+    border: none !important;
+    border-radius: var(--nebula-radius-inner) !important;
+    background: color-mix(in srgb, currentcolor 10%, transparent) !important;
+    color: inherit !important;
+
+    &:hover {
+      background: color-mix(in srgb, currentcolor 18%, transparent) !important;
+    }
   }
 }
 

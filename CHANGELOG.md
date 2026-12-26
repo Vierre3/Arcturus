@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.2.4 (2026-12-26)
+
+- Sine's popups, such as the one asking for a restart after a mod update, have the same glass look as Zen's own notices.
+
 ## Arcturus 1.2.3 (2026-12-26)
 
 - The Arcturus settings page has a logo in your workspace color, and its tab has the same icon as Zen's settings.
