@@ -57,7 +57,7 @@ The video opens in a clean window in a corner, with the controls laid out like A
 
 - **Glass sidebar and Library** that show the window's own background, like the border around the page, so the page behind never changes their color.
 - **Essentials** with a border in the icon's colors, and icons of even size that stay steady while pages load.
-- **Empty page** with the time, a greeting and the weather for a city you choose.
+- **Empty page** with the time, a greeting and the weather for your location or a city you choose.
 - **Matching pop-ups**: notices, link addresses, page questions, the screenshot tool and the back and forward swipe use the same glass.
 
 **Tabs**
