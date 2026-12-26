@@ -347,12 +347,23 @@
     }
   }
 
-  &.container {
+  /* The glow of tab-styles.css, in the color of the Work container. */
+  &.container::before {
     @media not (-moz-pref("arcturus-disable-container-styling")) {
-      #preview[data-page="Tabs and sidebar"] & {
-        background: rgb(55 173 255 / 22%);
-      }
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      width: 50%;
+      background: linear-gradient(90deg, #ff6f00, transparent 40%);
+      filter: blur(9px) contrast(1.2) brightness(1.5);
+      opacity: 0.5;
+      content: "";
     }
+  }
+
+  &.container.selected::before {
+    width: 20%;
+    opacity: 1;
   }
 
   &.unloaded b {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.6.1 (2026-12-27)
+
+- Container tabs in the settings previews have the same soft glow as in Zen, instead of a blue background.
+
 ## Arcturus 1.6.0 (2026-12-27)
 
 - The previews on the settings page look like the real Zen window, with site icons, names and pages instead of gray shapes.
