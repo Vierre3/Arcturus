@@ -129,9 +129,9 @@ async function toolStyle({ documentGlobal: window }) {
 
 /**
  * Runs in the page: gives the outlines of the screenshot tool, while hovering
- * and once selected, the corners that the picture will have, or Zen's own.
+ * and once selected, the corners that the picture will have.
  */
-function matchOutlines({ content }, wanted) {
+function matchOutlines({ content }) {
   const { overlay } = content.windowGlobalChild.getActor("ScreenshotsComponent");
   const round = (outline, { dimensions }) => {
     const radii = findCorners({ content }, dimensions);
@@ -149,7 +149,6 @@ function matchOutlines({ content }, wanted) {
   // The page keeps its overlay from one screenshot to the next.
   delete overlay.drawHoverElementRegion;
   delete overlay.drawSelectionContainer;
-  if (!wanted) return;
   const { drawHoverElementRegion, drawSelectionContainer } = overlay;
   overlay.drawHoverElementRegion = function () {
     drawHoverElementRegion.call(this);
@@ -161,14 +160,11 @@ function matchOutlines({ content }, wanted) {
   };
 }
 
-const wanted = () =>
-  Services.prefs.getBoolPref("nebula-screenshot-shape", true);
-
 const { createCanvas, setPerBrowserState } = ScreenshotsUtils;
 
 ScreenshotsUtils.createCanvas = async function (region, browser) {
   const { left, top, right, bottom } = region;
-  const radii = wanted() && (await runInPage(browser, findCorners, region));
+  const radii = await runInPage(browser, findCorners, region);
   const canvas = await createCanvas.call(this, region, browser);
   if (radii) {
     const scale = region.devicePixelRatio;
@@ -191,10 +187,6 @@ ScreenshotsUtils.createCanvas = async function (region, browser) {
 ScreenshotsUtils.setPerBrowserState = function (browser, state) {
   setPerBrowserState.call(this, browser, state);
   if (state.overlayState !== "crosshairs") return;
-  runInPage(
-    browser,
-    `(...args) => { ${findCorners} (${matchOutlines})(...args); }`,
-    wanted(),
-  );
+  runInPage(browser, `(page) => { ${findCorners} (${matchOutlines})(page); }`);
   toolStyle(browser).then((css) => runInPage(browser, styleTool, css));
 };

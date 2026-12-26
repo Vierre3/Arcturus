@@ -1471,24 +1471,6 @@
   },
   {
     "type": "text",
-    "label": "📸 Screenshots",
-    "margin": "24px 0 12px",
-    "size": "20px"
-  },
-  {
-    "type": "separator",
-    "label": "✂️ Selected element",
-    "margin": "16px 0 12px"
-  },
-  {
-    "type": "checkbox",
-    "property": "nebula-screenshot-shape",
-    "label": "Cut a selected element to its rounded corners",
-    "defaultValue": true,
-    "margin": "12px 0"
-  },
-  {
-    "type": "text",
     "label": "🏠 Empty page",
     "margin": "24px 0 12px",
     "size": "20px"

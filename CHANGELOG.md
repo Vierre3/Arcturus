@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.3.3 (2026-12-26)
+
+- Screenshots of an element are always cut to its shape. The option to turn this off is gone, and so is the Screenshots page in the settings.
+
 ## Arcturus 1.3.2 (2026-12-26)
 
 - Once an element is picked, the screenshot tool's outline, the darkened area around it and the corner handles follow its real shape instead of a rectangle.

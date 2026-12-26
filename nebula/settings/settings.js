@@ -548,7 +548,6 @@ const NAV_ICONS = {
   "Unused tabs": "trash",
   "Window and toolbar": "window",
   "Media and video": "video",
-  Screenshots: "screenshot",
   "Empty page": "home",
 };
 const plain = (label) => label.replace(/^\P{L}+/u, "");
