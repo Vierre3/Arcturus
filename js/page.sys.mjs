@@ -27,6 +27,31 @@ export function runInPage({ messageManager }, run, ...args) {
   });
 }
 
+/* ------------------ Link addresses that stay on screen ------------------ */
+
+/**
+ * Runs in every tab. Firefox shows the address of a focused link as if the
+ * mouse were on it, and sites such as GitHub focus a link again after you close
+ * what it opened. Only keep it for the mouse and the keyboard.
+ */
+function clearFocusedLink(frame) {
+  const chrome = frame.docShell.treeOwner
+    .QueryInterface(Ci.nsIInterfaceRequestor)
+    .getInterface(Ci.nsIWebBrowserChrome);
+  frame.addEventListener(
+    "focus",
+    ({ composedTarget: link }) => {
+      if (link.matches?.(":any-link:not(:hover, :focus-visible)"))
+        chrome.setLinkStatus("");
+    },
+    true,
+  );
+}
+Services.mm.loadFrameScript(
+  `data:,${encodeURIComponent(`(${clearFocusedLink})(this)`)}`,
+  true,
+);
+
 /* ------------------ Screenshots cut to the element's shape ------------------ */
 
 /**

@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.4.3 (2026-12-26)
+
+- A link's address no longer stays on screen after you close what the link opened, such as an issue in a GitHub project.
+
 ## Arcturus 1.4.2 (2026-12-26)
 
 - On the settings page, the search bar stays at the top while you scroll, and results start from the first one.
