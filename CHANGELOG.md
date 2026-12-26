@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.2.2 (2026-12-26)
+
+- The Arcturus settings page now fits Zen's own settings: a menu on the left, the search box on top, and Zen's colors, cards and accent. The live preview stays beside the settings.
+
 ## Arcturus 1.2.1 (2026-12-26)
 
 - Zen's settings pages, Sine Mods included, keep Zen's own look. Arcturus no longer restyles them; its own settings page stays the same.

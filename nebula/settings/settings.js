@@ -560,13 +560,18 @@ function build(entries) {
     if (entry.disabledOn?.includes(OS)) continue;
     if (entry.type === "text" && !entry.id) {
       const name = plain(entry.label);
-      group = el("section", { className: "group" }, el("h2", {}, name));
+      const glyph = NAV_ICONS[$("#nav").children.length];
+      group = el(
+        "section",
+        { className: "group" },
+        el("h2", {}, icon(glyph), name),
+      );
       card = null;
       $("#groups").append(group);
       const button = el(
         "button",
         { type: "button" },
-        icon(NAV_ICONS[$("#nav").children.length]),
+        icon(glyph),
         name,
       );
       const target = group;
@@ -735,12 +740,12 @@ $("#confirm").addEventListener("close", ({ target }) => {
   target.returnValue = "";
 });
 
-// The page takes the accent color of the window it is in.
+// The "Zen color" choices show the color of the window the page is in.
 const outside = window.browsingContext.topChromeWindow;
 if (outside) {
   const accent = outside
     .getComputedStyle(outside.document.documentElement)
     .getPropertyValue("--zen-primary-color");
   if (accent)
-    document.documentElement.style.setProperty("--zen-primary-color", accent);
+    document.documentElement.style.setProperty("--window-color", accent);
 }

@@ -1,61 +1,36 @@
-/* Arcturus settings page. Surface tokens come from nebula/config.css. */
+/* Arcturus settings page. Its colors and menu are the ones of Zen's own
+ * settings: settings.html loads Zen's design tokens. */
 
 :root {
-  --page: light-dark(#dcdcdc, #1e1e1e);
-  /* A faint sheen over a see-through backing. */
-  --card:
-    linear-gradient(
-      light-dark(rgb(255 255 255 / 40%), rgb(255 255 255 / 9%)),
-      light-dark(rgb(255 255 255 / 20%), rgb(255 255 255 / 6%))
-    ),
-    light-dark(rgb(255 255 255 / 46%), rgb(0 0 0 / 20%));
-  --card-line: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+  /* As Zen's settings set them: round corners and a page a shade off white. */
+  --zen-squircle-value: 1;
+  --page: light-dark(var(--color-gray-0), var(--color-gray-90));
+  --card: var(--background-color-box);
+  --card-line: light-dark(
+    color-mix(in srgb, var(--text) 10%, transparent),
+    color-mix(in srgb, var(--text) 6%, transparent)
+  );
   /* Surfaces that float over the settings. */
-  --float: light-dark(rgb(250 250 250 / 84%), rgb(36 36 36 / 84%));
+  --float: light-dark(rgb(255 255 255 / 84%), rgb(35 34 43 / 84%));
   --glass: var(--nebula-glass);
-  --field: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 10%));
-  --line: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 8%));
-  --input-line: #808080;
-  --rail: light-dark(rgb(0 0 0 / 18%), rgb(255 255 255 / 18%));
-  --text: light-dark(#1a1a1a, #f0f0f0);
-  --muted: light-dark(#4a4a4a, #b4b4b4);
-  --accent: light-dark(#303030, #e4e4e4);
-  --on-accent: light-dark(#fff, #1c1c1c);
-  --selected: var(--nebula-color-selected);
+  --field: color-mix(in srgb, var(--text) 8%, transparent);
+  --line: color-mix(in srgb, var(--text) 8%, transparent);
+  --input-line: var(--border-color-interactive);
+  --rail: color-mix(in srgb, var(--text) 18%, transparent);
+  --text: var(--text-color);
+  --muted: color-mix(in srgb, var(--text) 69%, transparent);
+  --accent: var(--color-accent-primary);
+  --on-accent: light-dark(#fff, #1c1b22);
   --picked: light-dark(#fff, rgb(255 255 255 / 18%));
   --checkers: repeating-conic-gradient(#bbb 0 25%, #fff 0 50%);
   --bad: light-dark(#c02a3b, #ff8a97);
 
-  /* settings.js replaces it with the color of the window the page is in. */
-  --zen-primary-color: var(--accent);
-
   color-scheme: light dark;
-}
-
-/* A see-through page shows the window's own glass. Plain blur would leave
- * sharp text showing there; see the filters in nebula/config.css. */
-@media (-moz-pref("browser.tabs.allow_transparent_browser")) and (not (prefers-reduced-transparency)) {
-  :root {
-    --page: transparent;
-    --glass: var(
-      --nebula-glass-underlay-dark,
-      url("../filters/glass-underlay.svg#dark")
-    );
-  }
-
-  @media (prefers-color-scheme: light) {
-    :root {
-      --glass: var(
-        --nebula-glass-underlay-light,
-        url("../filters/glass-underlay.svg#light")
-      );
-    }
-  }
 }
 
 @media (prefers-reduced-transparency) {
   :root {
-    --float: light-dark(#fafafa, #242424);
+    --float: var(--card);
   }
 }
 
@@ -67,10 +42,11 @@
   display: none !important;
 }
 
-/* The preview sits beside the settings, or above them in narrower windows. */
+/* The menu, the settings and the preview side by side. Narrower windows put
+ * the preview above the settings, then the menu above both. */
 body {
   display: grid;
-  grid-template-columns: minmax(0, 760px);
+  grid-template-columns: minmax(0, 604px);
   gap: 0 32px;
   place-content: start center;
   min-height: 100vh;
@@ -78,7 +54,7 @@ body {
   padding-inline: 24px;
   background: var(--page);
   color: var(--text);
-  font: 14px/1.45 system-ui;
+  font: 15px/1.4 system-ui;
   /* Unset with the browser's own font, which falls back to the line above. */
   font-family: var(--nebula-ui-font, system-ui);
 }
@@ -143,24 +119,19 @@ button {
 /* ------------------------------- Header ------------------------------- */
 
 header {
-  display: grid;
-  grid-template-columns: auto minmax(0, 260px);
-  justify-content: space-between;
-  gap: 16px 24px;
-  align-items: center;
-  padding: 28px 0 20px;
+  padding-top: 24px;
 }
 
 .brand {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: baseline;
+  padding-inline: 12px;
 
   & h1 {
-    font-size: 21px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    white-space: nowrap;
+    font-size: var(--font-size-xlarge);
+    font-weight: 600;
+    line-height: 32px;
   }
 
   & span {
@@ -171,67 +142,74 @@ header {
 
 nav {
   display: flex;
-  grid-row: 2;
-  grid-column: 1 / 3;
-  justify-self: start;
-  max-width: 100%;
+  gap: var(--page-nav-button-gap);
+  margin-block: 12px;
   overflow-x: auto;
   overscroll-behavior: contain;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--card-line);
-  border-radius: 12px;
-  background: var(--card);
 
   & button {
+    position: relative;
     display: flex;
-    gap: 8px;
+    flex: none;
+    gap: 12px;
     align-items: center;
+    padding: var(--page-nav-button-padding);
+    border: none;
+    border-radius: var(--page-nav-button-border-radius);
     background: none;
-    color: var(--muted);
-    white-space: nowrap;
+    text-align: start;
 
     @media (hover: hover) {
       &:hover {
         background: var(--field);
-        color: var(--text);
       }
     }
   }
 
-  & [aria-pressed="true"] {
-    background: var(--selected);
-    color: var(--text);
+  & button[aria-pressed="true"] {
+    overflow: clip;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
     font-weight: 600;
+
+    &::before {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--page-nav-button-indicator-width);
+      background: var(--accent);
+      content: "";
+    }
   }
 }
 
-.searching nav [aria-pressed="true"] {
+.searching nav button[aria-pressed="true"] {
   background: none;
-  color: var(--muted);
+  color: inherit;
   font-weight: inherit;
+
+  &::before {
+    content: none;
+  }
 }
 
 .search {
   position: relative;
-  justify-self: end;
-  width: 100%;
+  margin-bottom: 16px;
 
   & .icon {
     position: absolute;
-    top: 11px;
-    left: 13px;
-    color: var(--muted);
+    top: 8px;
+    left: 11px;
     pointer-events: none;
   }
 
   & input {
     width: 100%;
-    min-height: 38px;
-    padding: 4px 12px 4px 38px;
-    border: 1px solid var(--card-line);
-    border-radius: 11px;
-    background: var(--card);
+    min-height: 32px;
+    padding: 4px 12px 4px 36px;
+    border: 1px solid var(--input-border-color);
+    border-radius: 8px;
+    background: var(--input-background-color);
   }
 }
 
@@ -246,15 +224,7 @@ main {
   z-index: 1;
   padding-bottom: 14px;
 
-  /* On the stage itself, this blur would stop the preview's own glass. */
-  &::before {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: light-dark(rgb(220 220 220 / 90%), rgb(34 34 34 / 90%));
-    backdrop-filter: var(--glass);
-    content: "";
-  }
+  background: var(--page);
 
   /* A window this short needs its height for the settings. */
   @media (height < 520px) {
@@ -269,30 +239,52 @@ main {
   aspect-ratio: 16 / 9;
 }
 
-@media (width >= 1100px) {
+@media (width >= 800px) {
   body {
-    grid-template-columns: minmax(480px, 5fr) minmax(0, 6fr);
-    padding-inline: max(24px, (100% - 1500px) / 2);
+    grid-template-columns: 200px minmax(0, 604px);
+    grid-template-rows: auto auto 1fr;
   }
 
   header {
-    grid-column: 1 / 3;
+    position: sticky;
+    top: 0;
+    grid-row: 1 / 4;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  nav {
+    flex-direction: column;
+  }
+
+  .search {
+    margin-top: 24px;
+  }
+}
+
+@media (width >= 1200px) {
+  body {
+    grid-template-columns: 200px minmax(440px, 604px) minmax(440px, 600px);
+    grid-template-rows: auto 1fr;
+  }
+
+  header {
+    grid-row: 1 / 3;
+  }
+
+  /* Level with the first card. */
+  .stage {
+    top: 24px;
+    grid-row: 2;
+    grid-column: 3;
+    align-self: start;
+    margin-top: 44px;
   }
 
   main {
     grid-row: 2;
-    grid-column: 1;
-  }
-
-  .stage {
-    top: 24px;
-    grid-row: 2;
     grid-column: 2;
-    align-self: start;
-
-    &::before {
-      content: none;
-    }
   }
 
   #preview {
@@ -305,24 +297,14 @@ main {
 .group {
   display: none;
 
-  /* The pressed button above already names the group, so its heading shows
-   * only among search results. */
   & > h2 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .searching & > h2 {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0 0 12px;
-    clip-path: none;
-    font-size: 18px;
-    font-weight: 650;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
   }
 
   .searching &,
@@ -336,16 +318,17 @@ main {
 }
 
 .card {
-  margin-bottom: 14px;
-  padding: 16px 20px 6px;
+  margin-bottom: 20px;
+  padding: 18px 20px 6px;
   border: 1px solid var(--card-line);
-  border-radius: 14px;
+  border-radius: var(--border-radius-large);
   background: var(--card);
+  box-shadow: var(--box-shadow-level-2);
 
   & h3 {
     margin-bottom: 8px;
-    font-size: 15px;
-    font-weight: 650;
+    font-size: 17px;
+    font-weight: 600;
   }
 }
 
@@ -360,7 +343,7 @@ main {
   margin-bottom: 16px;
   padding: 12px 20px;
   border: 1px solid var(--card-line);
-  border-radius: 14px;
+  border-radius: var(--border-radius-large);
   background: var(--card);
 }
 
@@ -686,9 +669,9 @@ main {
 [value="1"] + .swatch {
   --glow: linear-gradient(
     45deg,
-    color-mix(in srgb, var(--zen-primary-color) 25%, black),
-    var(--zen-primary-color),
-    color-mix(in srgb, var(--zen-primary-color) 40%, black)
+    color-mix(in srgb, var(--window-color, var(--accent)) 25%, black),
+    var(--window-color, var(--accent)),
+    color-mix(in srgb, var(--window-color, var(--accent)) 40%, black)
   );
 }
 
@@ -852,7 +835,6 @@ footer {
 }
 
 footer button {
-  background: var(--card);
   color: var(--text);
 }
 
@@ -931,9 +913,6 @@ dialog {
     flex-wrap: wrap;
   }
 
-  nav .icon {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

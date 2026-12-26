@@ -216,8 +216,8 @@
  * widgets (menus, panels, toolbar buttons, folders, the media player) follow
  * the UI corner radius setting. Elements that redefine a token locally are
  * listed so the override lands where the value is read.
- * Zen's own settings keep Zen's corners. */
-@-moz-document regexp("(?!about:(preferences|settings)).*") {
+ * Zen's settings and Arcturus's own keep Zen's corners. */
+@-moz-document regexp("(?!about:(preferences|settings)|chrome://sine/content/arcturus/).*") {
   :root {
     /* superellipse(1) is a circular corner, matching Nebula's round tabs, and
      * it neutralises Zen's squircle multipliers on radius values. */

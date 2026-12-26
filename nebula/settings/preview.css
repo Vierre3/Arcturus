@@ -4,19 +4,21 @@
 #preview {
   --glow: linear-gradient(
     45deg,
-    color-mix(in srgb, var(--zen-primary-color) 5%, black),
-    color-mix(in srgb, var(--zen-primary-color) 75%, black),
-    var(--zen-primary-color),
-    color-mix(in srgb, var(--zen-primary-color) 15%, black)
+    color-mix(in srgb, var(--window-color, var(--accent)) 5%, black),
+    color-mix(in srgb, var(--window-color, var(--accent)) 75%, black),
+    var(--window-color, var(--accent)),
+    color-mix(in srgb, var(--window-color, var(--accent)) 15%, black)
   );
   --mark: color-mix(in srgb, var(--text) 62%, transparent);
   --line-mark: color-mix(in srgb, var(--text) 26%, transparent);
 
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--border-radius-large);
   background:
-    linear-gradient(var(--nebula-ui-tint), var(--nebula-ui-tint)),
-    light-dark(#f4f4f4, #1a1a1a);
+    linear-gradient(var(--nebula-ui-tint), var(--nebula-ui-tint)), var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-line),
+    var(--box-shadow-level-2);
   cursor: default;
   user-select: none;
 
@@ -263,7 +265,7 @@
 /* Selected tab glow. The shapes have no icon colors, so "Tab icon color"
  * shows the accent. */
 #preview {
-  --active-glow: var(--zen-primary-color);
+  --active-glow: var(--window-color, var(--accent));
 
   @media (-moz-pref("nebula-active-tab-glow", 3)) {
     --active-glow: var(--nebula-active-tab-glow-color);

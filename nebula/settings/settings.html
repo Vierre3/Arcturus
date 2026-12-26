@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>Arcturus settings</title>
+    <!-- The look of Zen's own settings. -->
+    <link rel="stylesheet" href="chrome://global/skin/design-system/tokens-brand.css" />
+    <link rel="stylesheet" href="chrome://global/content/elements/moz-page-nav.tokens.css" />
     <link rel="stylesheet" href="../config.css" />
     <link rel="stylesheet" href="../modules/ui-font.css" />
     <link rel="stylesheet" href="../content/settings-visibility.css" />
@@ -19,19 +22,20 @@
         <span id="version"></span>
       </div>
       <nav id="nav" aria-label="Settings groups"></nav>
-      <div class="search">
-        <i
-          class="icon"
-          style="
-            --icon: url(&quot;chrome://browser/skin/zen-icons/search-glass.svg&quot;);
-          "></i>
-        <input
-          id="search"
-          type="search"
-          placeholder="Search settings"
-          aria-label="Search settings" />
-      </div>
     </header>
+
+    <div class="search">
+      <i
+        class="icon"
+        style="
+          --icon: url(&quot;chrome://browser/skin/zen-icons/search-glass.svg&quot;);
+        "></i>
+      <input
+        id="search"
+        type="search"
+        placeholder="Search settings"
+        aria-label="Search settings" />
+    </div>
 
     <!-- A picture of the theme; the settings themselves say it in words. -->
     <aside class="stage" aria-hidden="true">
