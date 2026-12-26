@@ -1528,6 +1528,19 @@
   },
   {
     "type": "separator",
+    "label": "🔎 Search",
+    "margin": "16px 0 12px"
+  },
+  {
+    "type": "checkbox",
+    "property": "zen.urlbar.open-on-startup",
+    "label": "Open the search by itself",
+    "defaultValue": false,
+    "setDefault": true,
+    "margin": "12px 0"
+  },
+  {
+    "type": "separator",
     "label": "👋 Greeting",
     "margin": "16px 0 12px"
   },

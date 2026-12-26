@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.5.6 (2026-12-27)
+
+- The empty page stays clean when Zen starts: the search no longer opens by itself. You can turn it back on under Empty page.
+
 ## Arcturus 1.5.5 (2026-12-27)
 
 - The preview on the settings page shows what each page is about, and follows its settings as you change them.

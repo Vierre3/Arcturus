@@ -1246,11 +1246,14 @@
   }
 }
 
-/* The empty page has it open, a bit lower. */
+/* On the empty page it is a bit lower, and open if it opens by itself. */
 #preview[data-page="Empty page"] .open-bar {
   top: 52%;
-  visibility: visible;
-  opacity: 1;
+
+  @media (-moz-pref("zen.urlbar.open-on-startup")) {
+    visibility: visible;
+    opacity: 1;
+  }
 }
 
 #preview:is([data-play="urlbar"], [data-page="Address bar"]) {
