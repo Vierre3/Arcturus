@@ -45,14 +45,5 @@
   & img {
     width: 1.5em;
     height: 1.5em;
-
-    /* The icons have a light and a dark version; match Zen's text color. */
-    :root[zen-should-be-dark-mode="true"] & {
-      color-scheme: dark;
-    }
-
-    :root[zen-should-be-dark-mode="false"] & {
-      color-scheme: light;
-    }
   }
 }

@@ -112,6 +112,10 @@
   const sheets = Cc["@mozilla.org/content/style-sheet-service;1"].getService(
     Ci.nsIStyleSheetService,
   );
+  const MODS = PathUtils.join(
+    Services.dirsvc.get("UChrm", Ci.nsIFile).path,
+    "sine-mods",
+  );
 
   // ========== NebulaPolyfillModule ==========
   class NebulaPolyfillModule {
@@ -195,9 +199,8 @@
     /** Read the same manifest used by Cosine Mods; never replace saved choices. */
     async ensureRuntimePrefs() {
       try {
-        const chromeDir = Services.dirsvc.get("UChrm", Ci.nsIFile).path;
         const config = await IOUtils.readJSON(
-          PathUtils.join(chromeDir, "sine-mods", "arcturus", "preferences.json"),
+          PathUtils.join(MODS, "arcturus", "preferences.json"),
         );
         if (this._destroyed) return;
         this._configPrefs = config.filter((entry) => entry.property);
@@ -313,7 +316,7 @@
       if (this._destroyed || !this._configPrefs) return;
       try {
         const declarations = this._configPrefs
-          .filter((entry) => entry.type === "string")
+          .filter((entry) => entry.type === "string" && !entry.text)
           .map(
             (entry) =>
               `--${entry.property}: ${this.configCssValue(entry)} !important;`,
@@ -414,17 +417,9 @@
      */
     registerPageSheet(file, enabled = true) {
       try {
-        const chromeDir = Services.dirsvc.get("UChrm", Ci.nsIFile).path;
         const uri = Services.io.newURI(
           PathUtils.toFileURI(
-            PathUtils.join(
-              chromeDir,
-              "sine-mods",
-              "arcturus",
-              "nebula",
-              "content",
-              file,
-            ),
+            PathUtils.join(MODS, "arcturus", "nebula", "content", file),
           ),
         );
         if (sheets.sheetRegistered(uri, sheets.USER_SHEET) === enabled) return;
@@ -1940,10 +1935,7 @@
     async init() {
       await Nebula.ready;
       const part = (name) => {
-        const node = document.createElementNS(
-          "http://www.w3.org/1999/xhtml",
-          "div",
-        );
+        const node = document.createElement("div");
         node.id = `nebula-greeting${name}`;
         return node;
       };
@@ -1961,6 +1953,7 @@
       Nebula.watch(
         ["nebula-empty-time", "nebula-empty-time-format", "nebula-empty-text"],
         () => this.update(),
+        { now: false }, // the watch below does the first update
       );
       Nebula.watch(["nebula-empty-city", "nebula-empty-unit"], () => {
         this.loaded = 0;
@@ -2035,10 +2028,7 @@
           ([code]) => current.weather_code <= code,
         );
         const degrees = (value) => `${Math.round(value)}°`;
-        const icon = document.createElementNS(
-          "http://www.w3.org/1999/xhtml",
-          "img",
-        );
+        const icon = document.createElement("img");
         icon.src = `chrome://browser/skin/weather/${current.is_day ? day : night}.svg`;
         icon.alt = "";
         this.weather.replaceChildren(
@@ -2163,7 +2153,6 @@
       // Sine would run this script again on top of itself after an update.
       window.addUnloadListener?.(null);
       const before = await this.read();
-      await Nebula.ready;
       // Sine adds the box for its notices a moment after this script starts.
       const watchBox = () => {
         const box = document.querySelector(".sineToastManager");
@@ -2188,20 +2177,17 @@
 
     /** Everything that needs a restart when it changes. */
     async read() {
-      const mods = PathUtils.join(
-        Services.dirsvc.get("UChrm", Ci.nsIFile).path,
-        "sine-mods",
-      );
       const { arcturus, ...others } = await IOUtils.readJSON(
-        PathUtils.join(mods, "mods.json"),
+        PathUtils.join(MODS, "mods.json"),
       );
+      const hash = (...path) =>
+        IOUtils.computeHexDigest(
+          PathUtils.join(MODS, "arcturus", ...path),
+          "sha256",
+        );
       return JSON.stringify([
-        await IOUtils.readUTF8(
-          PathUtils.join(mods, "arcturus", "js", "nebula.uc.js"),
-        ),
-        await IOUtils.readUTF8(
-          PathUtils.join(mods, "arcturus", "preferences.json"),
-        ),
+        await hash("js", "nebula.uc.js"),
+        await hash("preferences.json"),
         Object.values(others)
           .filter((mod) => mod.scripts)
           .map((mod) => [mod.id, mod.updatedAt]),

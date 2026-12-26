@@ -4,10 +4,10 @@
 #preview {
   --glow: linear-gradient(
     45deg,
-    color-mix(in srgb, var(--window-color, var(--accent)) 5%, black),
-    color-mix(in srgb, var(--window-color, var(--accent)) 75%, black),
-    var(--window-color, var(--accent)),
-    color-mix(in srgb, var(--window-color, var(--accent)) 15%, black)
+    color-mix(in srgb, var(--window-color) 5%, black),
+    color-mix(in srgb, var(--window-color) 75%, black),
+    var(--window-color),
+    color-mix(in srgb, var(--window-color) 15%, black)
   );
   --mark: color-mix(in srgb, var(--text) 62%, transparent);
   --line-mark: color-mix(in srgb, var(--text) 26%, transparent);
@@ -265,7 +265,7 @@
 /* Selected tab glow. The shapes have no icon colors, so "Tab icon color"
  * shows the accent. */
 #preview {
-  --active-glow: var(--window-color, var(--accent));
+  --active-glow: var(--window-color);
 
   @media (-moz-pref("nebula-active-tab-glow", 3)) {
     --active-glow: var(--nebula-active-tab-glow-color);

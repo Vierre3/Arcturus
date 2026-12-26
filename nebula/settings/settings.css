@@ -12,7 +12,6 @@
   );
   /* Surfaces that float over the settings. */
   --float: light-dark(rgb(255 255 255 / 84%), rgb(35 34 43 / 84%));
-  --glass: var(--nebula-glass);
   --field: color-mix(in srgb, var(--text) 8%, transparent);
   --line: color-mix(in srgb, var(--text) 8%, transparent);
   --input-line: var(--border-color-interactive);
@@ -20,6 +19,8 @@
   --text: var(--text-color);
   --muted: color-mix(in srgb, var(--text) 69%, transparent);
   --accent: var(--color-accent-primary);
+  /* settings.js replaces it with the color of the window the page is in. */
+  --window-color: var(--accent);
   --on-accent: light-dark(#fff, #1c1b22);
   --picked: light-dark(#fff, rgb(255 255 255 / 18%));
   --checkers: repeating-conic-gradient(#bbb 0 25%, #fff 0 50%);
@@ -80,7 +81,7 @@ select {
 
 button,
 select,
-input:is([type="text"], [type="number"]) {
+input:is([type="text"], [type="number"], [type="search"]) {
   min-height: 32px;
   padding: 4px 12px;
   border: 1px solid transparent;
@@ -131,15 +132,13 @@ header {
   /* Centered over the menu's icons, as the logo in Zen's settings. It keeps
    * the workspace color's hue, at a lightness its star stands out on. */
   & .logo {
-    --hue: var(--window-color, var(--accent));
-
     align-self: center;
     width: var(--page-nav-heading-logo-size);
     border-radius: 6.5px;
     background: linear-gradient(
       135deg,
-      oklch(from var(--hue) 0.36 c h),
-      oklch(from var(--hue) 0.68 c h)
+      oklch(from var(--window-color) 0.36 c h),
+      oklch(from var(--window-color) 0.68 c h)
     );
 
     & path {
@@ -231,10 +230,8 @@ nav {
 
   & input {
     width: 100%;
-    min-height: 32px;
     padding: 4px 12px 4px 36px;
     border: 1px solid var(--input-border-color);
-    border-radius: 8px;
     background: var(--input-background-color);
   }
 }
@@ -249,7 +246,6 @@ main {
   top: 0;
   z-index: 1;
   padding-bottom: 14px;
-
   background: var(--page);
 
   /* A window this short needs its height for the settings. */
@@ -274,7 +270,7 @@ main {
   header {
     position: sticky;
     top: 0;
-    grid-row: 1 / 4;
+    grid-row: 1 / -1;
     align-self: start;
     max-height: 100vh;
     overflow-y: auto;
@@ -293,10 +289,6 @@ main {
   body {
     grid-template-columns: 200px minmax(440px, 604px) minmax(440px, 600px);
     grid-template-rows: auto 1fr;
-  }
-
-  header {
-    grid-row: 1 / 3;
   }
 
   /* Level with the first card. */
@@ -522,7 +514,7 @@ main {
 
   /* The open list has nothing behind it for a see-through color. */
   & option {
-    background: light-dark(#fafafa, #242424);
+    background: var(--nebula-color-solid);
   }
 }
 
@@ -674,7 +666,7 @@ main {
   margin-bottom: 7px;
   overflow: hidden;
   border-radius: 9px;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+  background: var(--field);
   isolation: isolate;
 }
 
@@ -695,9 +687,9 @@ main {
 [value="1"] + .swatch {
   --glow: linear-gradient(
     45deg,
-    color-mix(in srgb, var(--window-color, var(--accent)) 25%, black),
-    var(--window-color, var(--accent)),
-    color-mix(in srgb, var(--window-color, var(--accent)) 40%, black)
+    color-mix(in srgb, var(--window-color) 25%, black),
+    var(--window-color),
+    color-mix(in srgb, var(--window-color) 40%, black)
   );
 }
 
@@ -763,7 +755,7 @@ main {
   border: 1px solid var(--card-line);
   border-radius: 16px;
   background: var(--float);
-  backdrop-filter: var(--glass);
+  backdrop-filter: var(--nebula-glass);
   box-shadow: 0 12px 36px rgb(0 0 0 / 32%);
   forced-color-adjust: none;
 
@@ -877,7 +869,7 @@ footer button {
   border: 1px solid var(--card-line);
   border-radius: 14px;
   background: var(--float);
-  backdrop-filter: var(--glass);
+  backdrop-filter: var(--nebula-glass);
   box-shadow: 0 8px 28px rgb(0 0 0 / 28%);
   opacity: 0;
   transition:
@@ -901,7 +893,7 @@ dialog {
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--float);
-  backdrop-filter: var(--glass);
+  backdrop-filter: var(--nebula-glass);
   color: inherit;
   box-shadow: 0 24px 60px rgb(0 0 0 / 40%);
   overscroll-behavior: contain;
@@ -938,7 +930,6 @@ dialog {
   .control:not(.checkbox) {
     flex-wrap: wrap;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {

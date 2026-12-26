@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.2.8 (2026-12-26)
+
+- Simpler code with the same look: repeated values and rules that did nothing are gone.
+
 ## Arcturus 1.2.7 (2026-12-26)
 
 - What floats over a page (the loading label, link addresses, notices, the find bar, the swipe arrow and Glance's buttons) is light or dark with the window, like the panels. With a light workspace color in a dark window it was white, and the loading label was white until the first page appeared.

@@ -9,17 +9,13 @@
   opacity: 1 !important;
   transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
 
-  &[style*="opacity: 0"] {
+  &:is([collapsed], [style*="opacity: 0"]) {
     translate: var(--outside) !important;
-
-    /* Zen removes the arrow when the first animation in it ends. */
-    & * {
-      transition: none !important;
-    }
   }
 
-  &[collapsed] {
-    translate: var(--outside) !important;
+  /* Zen removes the arrow when the first animation in it ends. */
+  &[collapsed],
+  &[style*="opacity: 0"] * {
     transition: none !important;
   }
 

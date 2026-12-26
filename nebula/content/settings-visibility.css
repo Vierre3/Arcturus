@@ -1,4 +1,5 @@
-/* Which settings show, in Sine's dialog and on Nebula's settings page. */
+/* Which settings show, in Sine's dialog and on Nebula's settings page, and an
+ * icon fix for Sine's page. */
 @-moz-document url-prefix("about:preferences"), url-prefix("chrome://sine/content/arcturus/")
 {
   :is(.sineItemPreferenceDialogContent, #nebula-settings) {

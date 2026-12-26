@@ -46,11 +46,9 @@
   .wallpaper {
     display: none !important;
   }
-}
 
-/* Honor reduced motion on Nebula's about: page transitions. */
-@media (prefers-reduced-motion: reduce) {
-  @-moz-document regexp("about:(?!preferences|settings).*") {
+  /* Honor reduced motion on Nebula's about: page transitions. */
+  @media (prefers-reduced-motion: reduce) {
     .top-sites-list,
     .personalizeButtonWrapper {
       transition: none !important;
