@@ -19,7 +19,7 @@ The window, the sidebar and the empty page all follow the color of your workspac
 <p align="center">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png" alt="Arcturus theme for Zen Browser in blue: the empty page with the time and weather, and a closed folder in the sidebar" width="49%">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png" alt="Arcturus theme for Zen Browser in green: an open folder and the music player in the glass sidebar" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png?v=1.3" alt="Arcturus theme for Zen Browser in orange: new tab search, a wide sidebar and a small picture in picture window" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png?v=1.3.4" alt="Arcturus theme for Zen Browser in orange: new tab search, a wide sidebar and a small picture in picture window" width="49%">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png" alt="Arcturus theme for Zen Browser in pink: the workspace color panel, a wide sidebar and a large picture in picture window with all its controls" width="49%">
 </p>
 
@@ -35,7 +35,7 @@ Type, and the bar itself tells you what Enter does: **Search with Google**, or w
 
 Under it are your past searches, pages you have visited and your open tabs, including those in other workspaces.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.3.2" alt="The Arcturus address bar in Zen Browser: Search with Google written after the text, YouTube on the right, and past searches, a visited page and open tabs listed under it" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.3.4" alt="The Arcturus address bar in Zen Browser: Search with Google written after the text, YouTube on the right, and past searches, a visited page and open tabs listed under it" width="100%"></p>
 
 ## Screenshots with the right corners
 
