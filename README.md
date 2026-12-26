@@ -10,7 +10,7 @@
 
 It installs with [Sine](https://github.com/CosmoCreeper/Sine), and one settings page covers everything, with no CSS to write. It is based on [Nebula Nova](https://github.com/ItsTatsuya/Nebula-Nova).
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/arcturus.png?v=1.3.1" alt="Zen Browser with the Arcturus theme: a floating glass sidebar with a music player over a page in warm evening colors" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/arcturus.png?v=1.3.2" alt="Zen Browser with the Arcturus theme: a floating glass sidebar with a music player over a page in warm evening colors" width="100%"></p>
 
 ## It takes your colors
 
@@ -33,7 +33,9 @@ Hold Option or Ctrl and press Tab to go through your recent tabs. The previews s
 
 Type, and the bar itself tells you what Enter does: **Search with Google**, or whichever search engine you use. On a site with its own search, such as YouTube, Wikipedia or GitHub, its name appears on the right. Press Tab, then Enter, to search there instead. Where the site allows it, the results open in the page you are on, as with its own search box.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.3.1" alt="The Arcturus address bar in Zen Browser on YouTube: the typed text, Search with Google written after it, and a YouTube button to search the site" width="100%"></p>
+Under it are your past searches, pages you have visited and your open tabs, including those in other workspaces.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.3.2" alt="The Arcturus address bar in Zen Browser: Search with Google written after the text, YouTube on the right, and past searches, a visited page and open tabs listed under it" width="100%"></p>
 
 ## Screenshots with the right corners
 
@@ -71,9 +73,9 @@ Pick a card, a video or a picture with Zen's screenshot tool, and it is saved wi
 
 ## Settings
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png?v=1.3" alt="The Arcturus settings page in Zen Browser: the menu on the left, the sidebar and tab settings, and a live preview beside them" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png?v=1.3.3" alt="The Arcturus settings page in Zen Browser: the menu on the left, the sidebar and tab settings, and a live preview beside them" width="100%"></p>
 
-Open **Settings → Sine Mods → Arcturus → ⚙**. Over 100 options are sorted by what they change: appearance, tabs and sidebar, address bar, tab switcher, unused tabs, window and toolbar, media and video, screenshots, and the empty page. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
+Open **Settings → Sine Mods → Arcturus → ⚙**. Over 100 options are sorted by what they change: appearance, tabs and sidebar, address bar, tab switcher, unused tabs, window and toolbar, media and video, and the empty page. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
 
 The sidebar's window background needs compact mode with the sidebar on the left. Elsewhere, Nebula's glass is used.
 
