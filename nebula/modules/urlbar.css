@@ -33,6 +33,7 @@
 
   &[zen-floating-urlbar="true"] {
     border-radius: var(--nebula-radius-panel) !important;
+    color: var(--nebula-color-text) !important;
   }
 }
 

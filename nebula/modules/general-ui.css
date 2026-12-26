@@ -211,7 +211,7 @@ screenshots-buttons {
 #zen-toast-container .zen-toast,
 .sineToast,
 screenshots-buttons {
-  color: light-dark(rgb(30 30 30), rgb(235 235 235)) !important;
+  color: var(--nebula-color-text) !important;
   border-radius: var(--nebula-border-radius) !important;
 
   & toolbarbutton {
@@ -288,6 +288,11 @@ screenshots-buttons {
 /* macOS blurs what is behind a panel; Zen's near-black tint hid it. */
 :root {
   --zen-panel-translucent-background: var(--nebula-color-glass) !important;
+}
+
+panel,
+menupopup {
+  --panel-text-color: var(--nebula-color-text) !important;
 }
 
 /* Fields in a panel are as round as the buttons beside them, and the
@@ -379,7 +384,7 @@ menupopup > .nebula-menu-anim {
       rgb(255 255 255 / 55%),
       rgb(20 20 20 / 55%)
     ) !important;
-    color: light-dark(rgb(30 30 30), rgb(235 235 235)) !important;
+    color: var(--nebula-color-text) !important;
     backdrop-filter: var(--nebula-glass-over-page) !important;
     box-shadow:
       inset 0 0 0 1px var(--nebula-color),

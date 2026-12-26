@@ -24,6 +24,9 @@
     var(--var-nebula-urlbar-dark, rgb(50 50 50 / 70%))
   ) !important;
 
+  /* Text on glass, softer than black or white. */
+  --nebula-color-text: light-dark(#1f1f1f, #e2e2e2) !important;
+
   /* Solid surfaces, for lists that lie on other text. */
   --nebula-color-solid: light-dark(#fafafa, #242424) !important;
   --nebula-color-solid-text: light-dark(#1a1a1a, #f0f0f0) !important;

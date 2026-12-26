@@ -725,9 +725,10 @@
   }
 
   // ========== NebulaThemeModule ==========
-  /** Zen fades workspace colors to white in light mode, and picks light or dark
-   * tab names from the color. Here the color stays the same in both modes, and
-   * the names follow the mode. */
+  /** Zen fades workspace colors to white in light mode, oversaturates the accent
+   * made from them, and picks light or dark tab names from the color. Here the
+   * color and accent stay the same in both modes, the names follow the mode, and
+   * light names take more of the color, as pure white is harsh on it. */
   class NebulaThemeModule {
     async init() {
       await window.gZenWorkspaces?.promiseInitialized;
@@ -739,6 +740,11 @@
         configurable: true,
       });
       picker.shouldBeDarkMode = () => picker.isDarkMode;
+      picker.getAccentColorForUI = (color) => `rgb(${color.join(", ")})`;
+      picker.titleColors = (color) => ({
+        light: picker.blendColors(color, [0, 0, 0], 14),
+        dark: picker.blendColors(color, [255, 255, 255], 28),
+      });
       this.refresh();
     }
 
@@ -750,8 +756,13 @@
 
     destroy() {
       if (!this.picker) return;
-      delete this.picker.underlay;
-      delete this.picker.shouldBeDarkMode;
+      for (const name of [
+        "underlay",
+        "shouldBeDarkMode",
+        "getAccentColorForUI",
+        "titleColors",
+      ])
+        delete this.picker[name];
       if (!window.closed) this.refresh();
     }
   }

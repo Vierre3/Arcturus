@@ -1,7 +1,7 @@
 /* -------------------------- ZEN LIBRARY -------------------------- */
 
 :root {
-  --nebula-library-text: light-dark(#1f1f1f, #f4f4f4);
+  --nebula-library-text: var(--nebula-color-text);
   --nebula-library-text-secondary: light-dark(#454545, #c6c6c6);
 }
 

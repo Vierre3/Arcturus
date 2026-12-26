@@ -1,5 +1,11 @@
 # Changelog
 
+## Arcturus 1.3.6 (2026-12-26)
+
+- Folder icons use your workspace color, with a darker shade of it as the outline, in both themes.
+- Text in the dark theme is softer than white: tab names take more of the workspace color, and menus, panels, the tab switcher, the Library and the open address bar use a light gray.
+- In the light theme, small accents keep the workspace color instead of a harsher one.
+
 ## Arcturus 1.3.5 (2026-12-26)
 
 - The light theme keeps your workspace color as strong as the dark theme does, instead of fading it to white.
