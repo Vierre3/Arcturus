@@ -6,7 +6,7 @@
   <a href="https://github.com/Vierre3/Arcturus/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-e4573c?style=flat-square&amp;labelColor=3a1410&amp;color=e4573c" alt="License: GPL-3.0"></a>
 </p>
 
-**Arcturus is a [Zen Browser](https://zen-browser.app/) theme and mod that makes Zen look and work more like the Arc browser.** The sidebar floats over the page as glass in your workspace color, a tab switcher shows previews, and videos pop out in an Arc-style picture in picture window.
+**Arcturus is a [Zen Browser](https://zen-browser.app/) theme and mod that makes Zen look and work more like the Arc browser.** The sidebar floats over the page as glass in your workspace color, a tab switcher shows previews, the address bar searches the site you are on, and videos pop out in an Arc-style picture in picture window.
 
 It installs with [Sine](https://github.com/CosmoCreeper/Sine), and one settings page covers everything, with no CSS to write. It is based on [Nebula Nova](https://github.com/ItsTatsuya/Nebula-Nova).
 
@@ -19,19 +19,41 @@ The window, the sidebar and the empty page all follow the color of your workspac
 <p align="center">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png" alt="Arcturus theme for Zen Browser in blue: the empty page with the time and weather, and a closed folder in the sidebar" width="49%">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png" alt="Arcturus theme for Zen Browser in green: an open folder and the music player in the glass sidebar" width="49%">
-  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png" alt="Arcturus theme for Zen Browser in orange: new tab search, a wide sidebar and a small picture in picture window" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-ember.png?v=1.3" alt="Arcturus theme for Zen Browser in orange: new tab search, a wide sidebar and a small picture in picture window" width="49%">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-rose.png" alt="Arcturus theme for Zen Browser in pink: the workspace color panel, a wide sidebar and a large picture in picture window with all its controls" width="49%">
 </p>
 
-## What it adds to Nebula Nova
+## Search from one bar
+
+Type, and the bar itself tells you what Enter does: **Search with Google**, or whichever search engine you use. On a site with its own search, such as YouTube, Wikipedia or GitHub, its name appears on the right. Press Tab, then Enter, to search there instead. Where the site allows it, the results open in the page you are on, as with its own search box.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png" alt="The Arcturus address bar in Zen Browser on YouTube: the typed text, Search with Google written after it, and a YouTube button to search the site" width="100%"></p>
+
+## Screenshots with the right corners
+
+Pick a card, a video or a picture with Zen's screenshot tool, and it is saved with its own rounded corners, without the page showing behind them. The outline shows the shape you will get, and the tool has the same glass as everything else.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/screenshot-tool.png" alt="Zen Browser's screenshot tool with the Arcturus theme: a rounded picture selected in a page, with Copy and Download buttons in glass" width="100%"></p>
+
+## Everything it adds to Nebula Nova
+
+**Look**
 
 - **Glass sidebar and Library** that show the window's own background, like the border around the page, so the page behind never changes their color.
-- **Tab switcher** with see-through previews, centered on the window, opened with Ctrl+Tab, Option+Tab or both. The number of tabs and their size are up to you.
-- **Picture in picture** laid out like Arc's, in a video window that opens in a corner and moves between corners with a two-finger swipe.
-- **Automatic tab clean-up**: unused tabs are closed after 24 hours, or unloaded, or after another time you choose. Essentials, pinned tabs, and tabs in folders or containers are kept. You can turn it off under **Unused tabs**.
-- **Address bar** edited in place when you click it in the sidebar.
-- **Empty page** with the time, a greeting and the weather for a city you choose.
 - **Essentials** with a border in the icon's colors, and icons of even size that stay steady while pages load.
+- **Empty page** with the time, a greeting and the weather for a city you choose.
+- **Matching pop-ups**: notices, link addresses, page questions, the screenshot tool and the back and forward swipe use the same glass.
+
+**Tabs**
+
+- **Tab switcher** with see-through previews, centered on the window, opened with Ctrl+Tab, Option+Tab or both. The number of tabs and their size are up to you.
+- **Automatic tab clean-up**: unused tabs are closed after 24 hours, or unloaded, or after another time you choose. Essentials, pinned tabs, and tabs in folders or containers are kept. You can turn it off under **Unused tabs**.
+
+**Tools**
+
+- **Address bar** that searches the web or the site you are on, and is edited in place when you click it in the sidebar.
+- **Screenshots** cut to the shape of what you pick.
+- **Picture in picture** laid out like Arc's, in a video window that opens in a corner and moves between corners with a two-finger swipe.
 
 ## Install on Zen Browser
 
@@ -43,9 +65,9 @@ The window, the sidebar and the empty page all follow the color of your workspac
 
 ## Settings
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png" alt="The Arcturus settings page in Zen Browser: the menu on the left, the tab settings, and a live preview beside them" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png?v=1.3" alt="The Arcturus settings page in Zen Browser: the menu on the left, the sidebar and tab settings, and a live preview beside them" width="100%"></p>
 
-Open **Settings → Sine Mods → Arcturus → ⚙**. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
+Open **Settings → Sine Mods → Arcturus → ⚙**. Over 100 options are sorted by what they change: appearance, tabs and sidebar, address bar, tab switcher, unused tabs, window and toolbar, media and video, screenshots, and the empty page. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
 
 The sidebar's window background needs compact mode with the sidebar on the left. Elsewhere, Nebula's glass is used.
 
