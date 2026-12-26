@@ -74,7 +74,7 @@ The video opens in a clean window in a corner, with the controls laid out like A
 ## Install on Zen Browser
 
 1. Install [Sine](https://github.com/CosmoCreeper/Sine).
-2. If you have Nebula Nova, remove it: this mod already contains it. Your Nebula settings are kept.
+2. If you have Nebula Nova, remove it: this mod already contains it. Its settings are not carried over.
 3. In `about:config`, set `sine.allow-unsafe-js` to `true`. Sine needs this to run the scripts of mods that are not in its store.
 4. In Zen, open **Settings → Sine Mods** (Cosine Mods in the Cosine version) and install from `https://github.com/Vierre3/Arcturus`.
 5. Restart Zen.
