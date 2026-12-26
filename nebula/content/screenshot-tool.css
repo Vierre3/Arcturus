@@ -1,0 +1,114 @@
+/* The screenshot tool inside the page: the bar with Copy and Download, the
+ * outline and the instructions. js/page.sys.mjs adds this file and the glass
+ * settings to the tool, since styles for pages and windows do not reach it. */
+
+#screenshots-component {
+  color-scheme: var(--nebula-window-scheme);
+}
+
+/* ------------------ Glass ------------------ */
+
+#buttons-container,
+#selection-size,
+#preview-container:not(:has(.preview-header))
+  :is(.preview-instructions, #screenshots-cancel-button) {
+  border: none;
+  color: light-dark(rgb(30 30 30), rgb(235 235 235));
+  background: var(--nebula-glass-panel);
+  backdrop-filter: var(--nebula-glass);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 20%);
+}
+
+/* ------------------ Copy and Download ------------------ */
+
+#buttons-container {
+  padding: 4px;
+  border-radius: var(--nebula-border-radius);
+}
+
+.buttons-wrapper {
+  gap: 2px;
+}
+
+/* The focused button is filled in, without a ring around it. */
+#buttons-container .screenshots-button {
+  min-height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--nebula-radius-inner);
+  outline: none;
+  color: inherit;
+  background: none;
+  font-size: 13px;
+
+  &:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, currentcolor 14%, transparent);
+  }
+}
+
+#buttons-container #cancel {
+  width: 32px;
+  padding: 0;
+}
+
+/* ------------------ Selection ------------------ */
+
+#selection-size {
+  padding: 4px 8px;
+  border-radius: var(--nebula-radius-small);
+}
+
+.highlight {
+  border: 2px solid rgb(255 255 255 / 90%);
+}
+
+.mover {
+  width: 12px;
+  height: 12px;
+}
+
+.small-selection .mover {
+  width: 8px;
+  height: 8px;
+}
+
+/* ------------------ Instructions ------------------ */
+
+/* A bar at the bottom, so nothing hides what can be picked. The mini window's
+ * instructions, which have a title, stay as they are. */
+#preview-container:not(:has(.preview-header)) {
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 8px;
+  padding-bottom: 24px;
+
+  /* The face still takes the keyboard focus. */
+  & #face-container {
+    position: absolute;
+    top: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  & :is(.preview-instructions, #screenshots-cancel-button) {
+    box-sizing: border-box;
+    width: auto;
+    height: 40px;
+    min-height: 0;
+    margin: 0;
+    padding: 0 16px;
+    border-radius: var(--nebula-border-radius);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  & #screenshots-cancel-button:is(:hover, :focus-visible) {
+    outline: none;
+    background:
+      linear-gradient(color-mix(in srgb, currentcolor 14%, transparent) 0 0),
+      var(--nebula-glass-panel);
+  }
+}

@@ -1,0 +1,113 @@
+/* ------------------------- SCREENSHOTS ------------------------- */
+/* The two buttons at the top of the page, and the window shown after them. What
+ * is drawn in the page itself is in content/screenshot-tool.css. */
+
+screenshots-buttons {
+  --screenshots-icon-background-color: light-dark(
+    rgb(170 170 170),
+    rgb(110 110 110)
+  ) !important;
+
+  top: calc(var(--zen-element-separation) * 2) !important;
+  inset-inline-end: calc(var(--zen-element-separation) * 2) !important;
+  color-scheme: var(--nebula-window-scheme) !important;
+  color: light-dark(rgb(30 30 30), rgb(235 235 235)) !important;
+  background: var(--nebula-glass-panel) !important;
+  backdrop-filter: var(--nebula-glass-over-page) !important;
+  border-radius: var(--nebula-border-radius) !important;
+  box-shadow: var(--nebula-glass-shadow) !important;
+}
+
+screenshots-buttons[mode="screenshots"] {
+  padding: 4px !important;
+}
+
+/* The focused button is filled in, without a ring around it. */
+.screenshot-button {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: var(--nebula-radius-inner) !important;
+  background-color: transparent !important;
+  color: inherit !important;
+  outline: none !important;
+
+  &:is(:hover, :focus-visible) {
+    background-color: color-mix(
+      in srgb,
+      currentcolor 14%,
+      transparent
+    ) !important;
+  }
+}
+
+/* The window has no name of its own; besides printing, it is the only one that
+ * takes all the room there is. */
+.dialogBox[sizeto="available"]:not(.printDialogBox) {
+  margin-top: calc(var(--zen-element-separation) * 2) !important;
+  outline: none !important;
+  border-radius: var(--nebula-radius-panel) !important;
+  color-scheme: var(--nebula-window-scheme) !important;
+  background: var(--nebula-glass-panel) !important;
+  backdrop-filter: var(--nebula-glass-over-page) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 25%) !important;
+}
+
+@-moz-document url-prefix("chrome://browser/content/screenshots/screenshots-preview.html") {
+  :root {
+    --button-border-radius: var(--nebula-radius-inner) !important;
+    --button-background-color: color-mix(
+      in srgb,
+      currentcolor 10%,
+      transparent
+    ) !important;
+    --button-background-color-hover: color-mix(
+      in srgb,
+      currentcolor 18%,
+      transparent
+    ) !important;
+    --button-background-color-primary: var(--button-background-color) !important;
+    --button-background-color-primary-hover: var(
+      --button-background-color-hover
+    ) !important;
+    --button-text-color-primary: currentcolor !important;
+    --button-text-color-primary-hover: currentcolor !important;
+    --button-border-color-primary: transparent !important;
+    --button-border-color-primary-hover: transparent !important;
+
+    background: none !important;
+  }
+
+  body {
+    background: none !important;
+  }
+
+  .button-background {
+    outline: none !important;
+  }
+
+  button:focus-visible > .button-background {
+    background-color: var(--button-background-color-hover) !important;
+  }
+
+  .image-view {
+    box-sizing: border-box;
+    padding: 12px;
+  }
+
+  .preview-buttons {
+    width: auto !important;
+    padding: 0 0 12px !important;
+  }
+
+  #preview-image-container {
+    display: grid;
+    align-content: safe center;
+    padding: 0 !important;
+    border-radius: var(--nebula-radius-inner);
+  }
+
+  #preview-image {
+    display: block;
+    border-radius: var(--nebula-radius-inner);
+  }
+}

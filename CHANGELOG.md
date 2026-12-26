@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.2.10 (2026-12-26)
+
+- The screenshot tool cuts a selected element to its rounded corners, exactly as its outline shows. It can be turned off in the settings.
+- The screenshot tool looks like the rest of Arcturus: glass panels and buttons, a cleaner outline, and instructions at the bottom instead of over the page.
+
 ## Arcturus 1.2.9 (2026-12-26)
 
 - Search with the website you are on: its tag appears in the search bar, Tab or a click uses it, and an option lets Enter do it. Where the site allows it, the page stays and only its content changes.

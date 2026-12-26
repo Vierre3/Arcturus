@@ -16,6 +16,10 @@
     } catch {}
   }
 
+  const { runInPage } = ChromeUtils.importESModule(
+    "chrome://sine/content/arcturus/js/page.sys.mjs",
+  );
+
   window.Nebula = {
     _modules: [],
     _watched: [],
@@ -2039,23 +2043,8 @@
     /** Whether the page itself went to the results at this address. */
     async searchInPage(url, text) {
       const browser = gBrowser.selectedBrowser;
-      const { messageManager, currentURI } = browser;
-      const script = `let tried = false;
-        try {
-          tried = (${this.pageScript})(this, ${JSON.stringify([url, text])});
-        } finally {
-          sendAsyncMessage("Arcturus:SiteSearch", tried);
-        }`;
-      const tried = await new Promise((resolve) => {
-        messageManager.addMessageListener("Arcturus:SiteSearch", function done({ data }) {
-          messageManager.removeMessageListener("Arcturus:SiteSearch", done);
-          resolve(data);
-        });
-        messageManager.loadFrameScript(
-          `data:,${encodeURIComponent(script)}`,
-          false,
-        );
-      });
+      const { currentURI } = browser;
+      const tried = await runInPage(browser, this.pageScript, url, text);
       const { filePath } = Services.io.newURI(url);
       for (let i = 0; tried && i < 20; i++) {
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -2070,7 +2059,7 @@
     }
 
     /** Runs in the page: uses its search field, or a link it handles itself. */
-    pageScript = function ({ content }, [url, text]) {
+    pageScript = function ({ content }, url, text) {
       const { document, URL } = content;
       const { pathname, searchParams } = new URL(url);
       const name = [...searchParams].find(([, value]) => value === text)?.[0];
@@ -2388,7 +2377,7 @@
   /**
    * Sine asks for a restart after every update of a mod with scripts. Styles
    * and the settings page are in use right away, so its notice asks only when
-   * this script or the list of settings changed, or another mod with scripts
+   * these scripts or the list of settings changed, or another mod with scripts
    * was updated too.
    */
   class NebulaUpdateNoticeModule {
@@ -2430,6 +2419,7 @@
         );
       return JSON.stringify([
         await hash("js", "nebula.uc.js"),
+        await hash("js", "page.sys.mjs"),
         await hash("preferences.json"),
         Object.values(others)
           .filter((mod) => mod.scripts)

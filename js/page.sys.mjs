@@ -1,0 +1,184 @@
+/* What Arcturus does inside web pages. Loaded once for all windows. */
+
+import { ScreenshotsUtils } from "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs";
+
+let calls = 0;
+
+/** Runs a function in the page of a tab and gives back what it returns. */
+export function runInPage({ messageManager }, run, ...args) {
+  const name = `Arcturus:Page${++calls}`;
+  const script = `{
+    let result = null;
+    try {
+      result = (${run})(this, ...${JSON.stringify(args)}) ?? null;
+    } finally {
+      sendAsyncMessage("${name}", result);
+    }
+  }`;
+  return new Promise((resolve) => {
+    messageManager.addMessageListener(name, function done({ data }) {
+      messageManager.removeMessageListener(name, done);
+      resolve(data);
+    });
+    messageManager.loadFrameScript(
+      `data:,${encodeURIComponent(script)}`,
+      false,
+    );
+  });
+}
+
+/* ------------------ Screenshots cut to the element's shape ------------------ */
+
+/**
+ * Runs in the page: the radii of the selected area's corners, or null when all
+ * are square. Each follows the outermost box drawn in that corner, which can be
+ * the element itself or, for a group of cards, the first or last card.
+ */
+function findCorners({ content }, region) {
+  const { document, scrollX, scrollY } = content;
+
+  const near = (a, b) => Math.abs(a - b) <= 1;
+  const corners = [
+    ["TopLeft", "left", "top"],
+    ["TopRight", "right", "top"],
+    ["BottomRight", "right", "bottom"],
+    ["BottomLeft", "left", "bottom"],
+  ];
+  const radii = [];
+  const look = (root) => {
+    for (const element of root.querySelectorAll("*")) {
+      const box = element.getBoundingClientRect();
+      const left = box.left + scrollX;
+      const top = box.top + scrollY;
+      const sides = { left, top, right: left + box.width, bottom: top + box.height };
+      const touched = corners.map(
+        ([, x, y]) => near(sides[x], region[x]) && near(sides[y], region[y]),
+      );
+      if (
+        touched.some((touches, i) => touches && !radii[i]) &&
+        element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      ) {
+        const style = content.getComputedStyle(element);
+        const paints =
+          style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+          style.backgroundImage !== "none" ||
+          style.borderTopStyle !== "none" ||
+          element.matches("img, video, canvas, iframe");
+        const clips = style.overflowX !== "visible";
+        const inside =
+          box.width <= region.right - region.left + 2 &&
+          box.height <= region.bottom - region.top + 2;
+        const pixels = (value, side) =>
+          value.endsWith("%")
+            ? (parseFloat(value) / 100) * side
+            : parseFloat(value) || 0;
+        const own = corners.map(([corner]) => {
+          const [x, y = x] = style[`border${corner}Radius`].split(" ");
+          return { x: pixels(x, box.width), y: pixels(y, box.height) };
+        });
+        // Radii too big for the box shrink together, as the browser draws them.
+        const [a, b, c, d] = own;
+        const shrink = Math.min(
+          1,
+          box.width / Math.max(a.x + b.x, c.x + d.x),
+          box.height / Math.max(b.y + c.y, a.y + d.y),
+        );
+        own.forEach(({ x, y }, i) => {
+          if (!touched[i] || radii[i]) return;
+          // A square corner counts only if it is drawn by the selection itself.
+          if (x && y ? paints || clips : paints && inside)
+            radii[i] = { x: x * shrink, y: y * shrink };
+        });
+      }
+      if (element.openOrClosedShadowRoot) look(element.openOrClosedShadowRoot);
+    }
+  };
+  look(document);
+
+  const found = corners.map((_, i) => radii[i] ?? { x: 0, y: 0 });
+  return found.some(({ x }) => x) ? found : null;
+}
+
+/** Runs in the page: adds a style sheet to the screenshot tool. */
+function styleTool({ content }, css) {
+  const { overlay } = content.windowGlobalChild.getActor("ScreenshotsComponent");
+  const { adoptedStyleSheets } = overlay.content.root;
+  if (adoptedStyleSheets.length) return;
+  const sheet = new content.CSSStyleSheet();
+  sheet.replaceSync(css);
+  adoptedStyleSheets.push(sheet);
+}
+
+/** The look of the tool, with the current glass, corners and light or dark. */
+async function toolStyle({ documentGlobal: window }) {
+  const file = await fetch(
+    "chrome://sine/content/arcturus/nebula/content/screenshot-tool.css",
+  );
+  const css = await file.text();
+  const style = window.getComputedStyle(window.document.documentElement);
+  const values = [...new Set(css.match(/--nebula-[\w-]+/g))].map(
+    (name) => `${name}: ${style.getPropertyValue(name)};`,
+  );
+  return `:host { ${values.join(" ")} } ${css}`;
+}
+
+/**
+ * Runs in the page: gives the outlines of the screenshot tool, while hovering
+ * and once selected, the corners that the picture will have, or Zen's own.
+ */
+const matchOutlines = `function ({ content }, wanted) {
+  const findCorners = ${findCorners};
+  const { overlay } = content.windowGlobalChild.getActor("ScreenshotsComponent");
+  const round = (outline, { dimensions }) => {
+    const radii = findCorners({ content }, dimensions);
+    const list = (axis) => radii.map((radius) => radius[axis] + "px").join(" ");
+    outline.style.borderRadius = radii ? list("x") + " / " + list("y") : "0";
+  };
+  // The page keeps its overlay from one screenshot to the next.
+  delete overlay.drawHoverElementRegion;
+  delete overlay.drawSelectionContainer;
+  if (!wanted) return;
+  const { drawHoverElementRegion, drawSelectionContainer } = overlay;
+  overlay.drawHoverElementRegion = function () {
+    drawHoverElementRegion.call(this);
+    round(this.hoverElementContainer, this.hoverElementRegion);
+  };
+  overlay.drawSelectionContainer = function () {
+    drawSelectionContainer.call(this);
+    if (this.state === "selected") round(this.highlightEl, this.selectionRegion);
+  };
+}`;
+
+const wanted = () =>
+  Services.prefs.getBoolPref("nebula-screenshot-shape", true);
+
+const { createCanvas, setPerBrowserState } = ScreenshotsUtils;
+
+ScreenshotsUtils.createCanvas = async function (region, browser) {
+  const { left, top, right, bottom } = region;
+  const radii = wanted() && (await runInPage(browser, findCorners, region));
+  const canvas = await createCanvas.call(this, region, browser);
+  if (radii) {
+    const scale = region.devicePixelRatio;
+    const context = canvas.getContext("2d");
+    context.globalCompositeOperation = "destination-in";
+    context.beginPath();
+    context.roundRect(
+      (left - region.left) * scale,
+      (top - region.top) * scale,
+      (right - left) * scale,
+      (bottom - top) * scale,
+      radii.map(({ x, y }) => ({ x: x * scale, y: y * scale })),
+    );
+    context.fill();
+  }
+  return canvas;
+};
+
+// "crosshairs" is the tool's first state, before anything is selected.
+ScreenshotsUtils.setPerBrowserState = function (browser, state) {
+  setPerBrowserState.call(this, browser, state);
+  if (state.overlayState !== "crosshairs") return;
+  runInPage(browser, matchOutlines, wanted());
+  toolStyle(browser).then((css) => runInPage(browser, styleTool, css));
+};
