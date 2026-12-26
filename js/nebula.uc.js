@@ -208,6 +208,9 @@
           Nebula.logger.warn(`[Config] Could not migrate UI font pref: ${err}`);
         }
         const defaults = prefs.getDefaultBranch("");
+        // Minus the width of the arrow in nebula/modules/swipe-arrow.css, so
+        // that it starts outside the page.
+        defaults.setIntPref("browser.swipe.navigation-icon-start-position", -70);
         for (const entry of this._configPrefs) {
           // Firefox and Zen own the other options; keep their native defaults,
           // unless the manifest asks for its own.

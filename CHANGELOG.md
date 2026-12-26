@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.2.6 (2026-12-26)
+
+- The arrow shown when you swipe back or forward with two fingers looks and moves like Arc's: a big half circle with a bold arrow that slides in with your fingers and pops when you have gone far enough.
+
 ## Arcturus 1.2.5 (2026-12-26)
 
 - After an update, Sine's popup asks for a restart only when one is needed. Otherwise it says that Arcturus has been updated.

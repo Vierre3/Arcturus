@@ -1,0 +1,87 @@
+/* The arrow shown while two fingers swipe back or forward: Arc's half disc and
+ * bold arrow, in the glass of the panels. */
+#historySwipeAnimationPreviousArrow,
+#historySwipeAnimationNextArrow {
+  --outside: -80px;
+
+  /* It follows the fingers with a little delay, so a quick swipe still shows
+   * it coming in, and slides back out where Zen would fade it. */
+  opacity: 1 !important;
+  transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+
+  &[style*="opacity: 0"] {
+    translate: var(--outside) !important;
+
+    /* Zen removes the arrow when the first animation in it ends. */
+    & * {
+      transition: none !important;
+    }
+  }
+
+  &[collapsed] {
+    translate: var(--outside) !important;
+    transition: none !important;
+  }
+
+  > svg {
+    /* The start position in js/nebula.uc.js goes with this width. */
+    width: 70px !important;
+    height: 140px !important;
+    border-radius: 0 70px 70px 0;
+    /* The panels' tint, over a stand-in for what macOS puts behind them: the
+     * floor colors of nebula/filters/, partly see-through. */
+    background:
+      linear-gradient(var(--nebula-color-glass) 0 0),
+      light-dark(rgb(235 235 235 / 60%), rgb(64 64 64 / 60%));
+    backdrop-filter: var(--nebula-glass-over-page);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, currentcolor 12%, transparent),
+      0 4px 20px rgb(0 0 0 / 25%);
+    color: light-dark(rgb(30 30 30), rgb(235 235 235));
+    transform-origin: left;
+    transition: scale 0.25s cubic-bezier(0.3, 1.8, 0.6, 1);
+
+    /* Far enough: letting go changes the page. */
+    &.will-navigate {
+      scale: 1.07;
+    }
+  }
+}
+
+/* Zen mirrors the whole forward arrow, which breaks the glass. Mirror its
+ * shapes instead. */
+#historySwipeAnimationNextArrow {
+  --outside: 80px;
+
+  transform: none !important;
+
+  > svg {
+    margin-inline-start: auto !important;
+    border-radius: 70px 0 0 70px;
+    transform-origin: right;
+  }
+
+  & .swipe-nav-icon-arrow {
+    d: path("M13 19 18.5 24.5 13 30M18.5 24.5H7") !important;
+  }
+}
+
+.swipe-nav-icon-circle,
+.swipe-nav-icon-circle-outline {
+  display: none;
+}
+
+.swipe-nav-icon-arrow {
+  d: path("M12 19 6.5 24.5 12 30M6.5 24.5H18") !important;
+  fill: none !important;
+  stroke: currentcolor;
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.45;
+  transition: opacity 0.2s !important;
+
+  .will-navigate > & {
+    opacity: 1;
+  }
+}
