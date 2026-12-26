@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.5.1 (2026-12-26)
+
+- Pinned tabs and Essentials load when Zen starts, instead of on the first click. You can change this under Tabs and sidebar.
+
 ## Arcturus 1.5.0 (2026-12-26)
 
 - Everything in the mod is now named Arcturus instead of Nebula: files, code and settings.

@@ -535,6 +535,26 @@
     "margin": "12px 0"
   },
   {
+    "type": "dropdown",
+    "property": "browser.sessionstore.restore_pinned_tabs_on_demand",
+    "label": "Load pinned tabs and Essentials",
+    "value": "boolean",
+    "placeholder": false,
+    "defaultValue": false,
+    "setDefault": true,
+    "options": [
+      {
+        "value": false,
+        "label": "At startup"
+      },
+      {
+        "value": true,
+        "label": "On click"
+      }
+    ],
+    "margin": "12px 0"
+  },
+  {
     "type": "checkbox",
     "property": "arcturus-disable-container-styling",
     "label": "Turn off container tab colors",

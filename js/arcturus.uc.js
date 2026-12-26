@@ -1851,6 +1851,24 @@
     }
   }
 
+  // ========== ArcturusPinnedTabsModule ==========
+  /** Zen reads this option before mods run, so the waiting tabs are woken here. */
+  class ArcturusPinnedTabsModule {
+    async init() {
+      await Arcturus.ready;
+      await SessionStore.promiseAllWindowsRestored;
+      // Later windows would wake tabs that were unloaded since.
+      const first = Services.wm.getEnumerator("navigator:browser").getNext();
+      if (
+        window !== first ||
+        Arcturus.getPref("browser.sessionstore.restore_pinned_tabs_on_demand")
+      )
+        return;
+      for (const tab of gZenWorkspaces.allStoredTabs)
+        if (tab.pinned) gBrowser.insertBrowser(tab);
+    }
+  }
+
   // ========== ArcturusTabSweeperModule ==========
   /**
    * Closes or unloads tabs that have not been used for a while. Each window
@@ -2535,6 +2553,7 @@
     ArcturusEssentialsIconModule,
     ArcturusWindowBackgroundModule,
     ArcturusShortAddressModule,
+    ArcturusPinnedTabsModule,
     ArcturusTabSweeperModule,
     ArcturusSearchSuggestionsModule,
     ArcturusSiteSearchModule,
