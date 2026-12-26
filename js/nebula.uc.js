@@ -2102,6 +2102,10 @@
               cancelable: true,
             }),
           );
+        // Closes its suggestions, which would cover the page until the results.
+        // Some sites open them without the focus, so tell the page it is gone.
+        field.blur();
+        field.dispatchEvent(new content.FocusEvent("focusout", { bubbles: true }));
         return true;
       }
       let handled = false;

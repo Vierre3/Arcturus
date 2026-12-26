@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.3.1 (2026-12-26)
+
+- Searching the site you are on from the address bar no longer shows the site's own suggestions over the page before the results load.
+
 ## Arcturus 1.3.0 (2026-12-26)
 
 - The web search that Enter does ("Search with Google") is written in the address bar after your text, instead of in a row under it. Tab goes to the search of the site you are on.
