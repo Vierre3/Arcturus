@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.6.4 (2026-12-27)
+
+- Back, forward, reload and the + button get a background on hover, like the other sidebar buttons.
+
 ## Arcturus 1.6.3 (2026-12-27)
 
 - The picture-in-picture buttons follow the Corner radius setting, like the media player and sidebar buttons, instead of a setting of their own.

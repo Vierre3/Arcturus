@@ -61,6 +61,30 @@
   height: 13px;
 }
 
+/* Buttons of the sidebar: the icon, on a background that shows on hover. */
+#preview :is(.toolbar, .bottom) > .icon {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  margin: -4px;
+  border-radius: var(--arcturus-radius-inner);
+  background: none;
+  mask: none;
+
+  &:hover {
+    background: rgb(from currentColor r g b / 13%);
+  }
+
+  &::after {
+    width: 13px;
+    height: 13px;
+    background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+    content: "";
+  }
+}
+
 /* A site's icon. */
 #preview b {
   display: grid;
@@ -787,10 +811,9 @@
     opacity: 0.75;
 
     /* Its drawing has more empty space around it. */
-    &:first-child {
+    &:first-child::after {
       width: 19px;
       height: 19px;
-      margin-inline: -3px;
     }
   }
 }
