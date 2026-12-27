@@ -463,19 +463,10 @@
       this._iconSites.set(tab, site);
 
       const size = 16; // smaller canvas
-      if (!this._faviconCanvas) {
-        this._faviconCanvas = document.createElementNS(
-          "http://www.w3.org/1999/xhtml",
-          "canvas",
-        );
-        this._faviconCanvas.width = size;
-        this._faviconCanvas.height = size;
-        this._faviconCtx = this._faviconCanvas.getContext("2d", {
-          willReadFrequently: true,
-        });
-      }
-
-      const ctx = this._faviconCtx;
+      const ctx = (this._iconContext ??= new OffscreenCanvas(
+        size,
+        size,
+      ).getContext("2d", { willReadFrequently: true }));
       ctx.clearRect(0, 0, size, size);
       ctx.drawImage(img, 0, 0, size, size);
 
@@ -483,12 +474,7 @@
       const counts = new Map();
 
       for (let i = 0; i < data.length; i += 4) {
-        const [r, g, b, a] = [
-          data[i],
-          data[i + 1],
-          data[i + 2],
-          data[i + 3],
-        ];
+        const [r, g, b, a] = data.subarray(i, i + 4);
         if (a < 128) continue;
         const key = `${r & 0xfc},${g & 0xfc},${b & 0xfc}`; // round to multiple of 4
         const color = counts.get(key);
@@ -509,13 +495,12 @@
         const score = c.freq * vibrancy * brightness;
 
         if (score > 0 && (!best || score > best.score))
-          best = { ...c, score, brightness, hsl };
-        else if (!grayFallback)
-          grayFallback = { ...c, score, brightness, hsl };
+          best = { ...c, score, hsl };
+        else if (!grayFallback) grayFallback = { ...c, score, hsl };
         // White highlights should not replace a darker logo color.
         if (brightness > 0.5 && hsl.s > 0.15) {
           if (!brightCandidate || score > brightCandidate.score)
-            brightCandidate = { ...c, score, brightness, hsl };
+            brightCandidate = { ...c, score, hsl };
         }
       }
 
@@ -2273,7 +2258,7 @@
       let found;
       if (offer && text && gURLBar.hasAttribute("zen-floating-urlbar")) {
         const db = await PlacesUtils.promiseLargeCacheDBConnection();
-        const rows = await db.executeCached(
+        await db.executeCached(
           `SELECT url FROM moz_places
            WHERE rev_host BETWEEN get_unreversed_host(:site || '.') || '.'
                               AND get_unreversed_host(:site || '.') || '/'
@@ -2284,16 +2269,15 @@
             // The rest can be written in several ways in an address.
             pattern: `%=${text.match(/^[a-z0-9]*/)[0]}%`,
           },
+          (row, stop) => {
+            found = [...new URL(row.getResultByName("url")).searchParams].find(
+              ([name, value]) =>
+                /^[kqs]$|keyword|query|search|term|text/i.test(name) &&
+                value.toLowerCase().startsWith(text),
+            );
+            if (found) stop();
+          },
         );
-        found = rows
-          .flatMap((row) => [
-            ...new URL(row.getResultByName("url")).searchParams,
-          ])
-          .find(
-            ([name, value]) =>
-              /^[kqs]$|keyword|query|search|term|text/i.test(name) &&
-              value.toLowerCase().startsWith(text),
-          );
       }
       if (gURLBar.view.queryContext !== context) return;
       this.lastSearch = found?.[1] ?? "";
@@ -2460,7 +2444,7 @@
   // ========== ArcturusEmptyPageModule ==========
   /**
    * Shows the time, a greeting and the weather on Zen's empty page. The
-   * weather comes from Open-Meteo, and only once a city is set.
+   * weather comes from Open-Meteo, for your location or the city you set.
    */
   class ArcturusEmptyPageModule {
     static WEATHER_AGE = 15 * 60_000;

@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.7.1 (2026-12-27)
+
+- Simpler code for the glows, the address bar and the settings page, with no change in how they work.
+- In the settings preview, the close button of the tab in the folder shows properly.
+
 ## Arcturus 1.7.0 (2026-12-27)
 
 - On a site with its own search, the address bar adds the end of a past search there in gray as you type. Press Tab, then Enter, to search the site for all of it.

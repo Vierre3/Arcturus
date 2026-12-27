@@ -217,9 +217,8 @@ function draw() {
   preview.querySelector(".switcher").replaceChildren(
     ...Array.from({ length: tabs }, (_, index) => {
       const [name, , title, glyph, color] = VIEWS[index % VIEWS.length];
-      const favicon = el("b");
-      favicon.style = `--icon: ${iconURL(glyph)}; --c: ${color}`;
-      return el("div", {}, art(name), favicon, el("p", {}, title));
+      const style = `--icon: ${iconURL(glyph)}; --c: ${color}`;
+      return el("div", {}, art(name), el("b", { style }), el("p", {}, title));
     }),
   );
   preview.style.setProperty(
@@ -606,12 +605,8 @@ function control(entry, id) {
 
 /* -------------------------------- Rows -------------------------------- */
 
-const ICONS = "chrome://browser/skin/zen-icons";
-function icon(name) {
-  const node = el("i", { className: "icon" });
-  node.style.setProperty("--icon", `url("${ICONS}/${name}.svg")`);
-  return node;
-}
+const icon = (name) =>
+  el("i", { className: "icon", style: `--icon: ${iconURL(name)}` });
 
 const domId = (name) => name.replaceAll(".", "-");
 
@@ -858,7 +853,8 @@ count();
 const observer = {
   observe(_subject, _topic, name) {
     fields.get(name).update();
-    draw();
+    // Colors and sizes reach the preview as CSS variables.
+    if (!name.startsWith("var-")) draw();
     count();
   },
 };

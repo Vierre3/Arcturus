@@ -31,10 +31,6 @@ tab[label$=".pdf"] .tab-label-container {
     display: none !important;
   }
 
-  .tabbrowser-tab[usercontextid] .tab-background {
-    position: relative !important;
-  }
-
   /* Container gradient only for container tabs, on ::before */
   .tabbrowser-tab[usercontextid] .tab-background::before {
     content: "" !important;
@@ -220,7 +216,6 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
 /* ------------------- Multi Selected Tab Glow ------------------- */
 
 .tabbrowser-tab[multiselected] .tab-background {
-  position: relative !important;
   overflow: hidden !important;
   background-color: var(--arcturus-color-selected) !important;
   box-shadow: var(--arcturus-hover-shadow) !important;
@@ -231,9 +226,8 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
  * of animating background-position, which repainted the blurred layer every
  * frame. The layer is three tab-widths wide (the overflow is clipped by
  * .tab-background) and tiles the gradient every two, so shifting it by two
- * widths loops seamlessly. The width needs !important to beat the generic
- * `#zen-main-app-wrapper .tab-background::after` rule in essentials.css,
- * which already made the visible glow one full tab wide. */
+ * widths loops seamlessly. The width needs !important to beat the ::after rule
+ * for Essentials in essentials.css. */
 .tabbrowser-tab[multiselected] .tab-background::after {
   content: "";
   position: absolute;
@@ -271,82 +265,6 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
 .tabbrowser-tab {
   position: relative;
   overflow: hidden;
-}
-
-/* The glow's color, shape and motion: on hover for tabs, address bar rows and
- * pinned extensions, then the selected tab's own. Set here and not on :root,
- * because Zen gives each space its own primary color. */
-.tabbrowser-tab,
-#urlbar-results > *,
-.unified-extensions-item {
-  --arcturus-glow-color: var(--zen-primary-color);
-  --arcturus-glow-shades: linear-gradient(
-    45deg,
-    color-mix(in srgb, var(--arcturus-glow-color) 5%, black),
-    color-mix(in srgb, var(--arcturus-glow-color) 30%, black),
-    color-mix(in srgb, var(--arcturus-glow-color) 75%, black),
-    var(--arcturus-glow-color),
-    color-mix(in srgb, var(--arcturus-glow-color) 50%, black),
-    color-mix(in srgb, var(--arcturus-glow-color) 15%, black)
-  );
-  --arcturus-glow: var(--arcturus-glow-shades);
-
-  @media (-moz-pref("arcturus-glow-gradient", 2)) {
-    --arcturus-glow: var(--arcturus-glow-mono);
-  }
-
-  @media (-moz-pref("arcturus-glow-gradient", 3)) {
-    --arcturus-glow: var(--arcturus-glow-rainbow);
-  }
-
-  @media (-moz-pref("arcturus-glow-gradient", 4)) {
-    --arcturus-glow: var(--arcturus-glow-custom);
-  }
-
-  /* Rows and extensions have no tab icon: they keep Zen's color. */
-  @media (-moz-pref("arcturus-glow-gradient", 5)) {
-    --arcturus-glow-color: var(--arcturus-icon-color, var(--zen-primary-color));
-  }
-
-  @media (-moz-pref("arcturus-hover-glow-style", 0)) {
-    --arcturus-glow-mask: var(--arcturus-glow-bottom);
-  }
-
-  @media (-moz-pref("arcturus-hover-glow-still")) {
-    --arcturus-glow-motion: paused;
-  }
-}
-
-/* Zen uses boolean attributes whose present value can be an empty string. */
-.tabbrowser-tab:is([selected], [visuallyselected]):not([multiselected]) {
-  --arcturus-glow-color: var(--zen-primary-color);
-  --arcturus-glow: var(--arcturus-glow-shades);
-  --arcturus-glow-mask: none;
-  --arcturus-glow-motion: running;
-
-  @media (-moz-pref("arcturus-active-tab-glow", 2)) {
-    --arcturus-glow-color: var(--arcturus-icon-color, var(--zen-primary-color));
-  }
-
-  @media (-moz-pref("arcturus-active-tab-glow", 3)) {
-    --arcturus-glow: var(--arcturus-active-tab-glow-custom);
-  }
-
-  @media (-moz-pref("arcturus-active-tab-glow", 4)) {
-    --arcturus-glow: var(--arcturus-glow-mono);
-  }
-
-  @media (-moz-pref("arcturus-active-tab-glow", 5)) {
-    --arcturus-glow: var(--arcturus-glow-rainbow);
-  }
-
-  @media (-moz-pref("arcturus-active-tab-glow-style", 0)) {
-    --arcturus-glow-mask: var(--arcturus-glow-bottom);
-  }
-
-  @media (-moz-pref("arcturus-active-tab-glow-still")) {
-    --arcturus-glow-motion: paused;
-  }
 }
 
 /* Ordinary tabs: the glow lives in the tab background's ::after, which these
@@ -387,21 +305,14 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
 }
 
 @media not (-moz-pref("arcturus-glow-gradient", 0)) {
-  .tabbrowser-tab:hover:not(
-      [selected],
-      [visuallyselected],
-      .zen-essentials-container .tabbrowser-tab
-    )
+  .tabbrowser-tab:hover:not([selected], [visuallyselected])
     .tab-background::after {
     content: "";
   }
 }
 
 @media not (-moz-pref("arcturus-active-tab-glow", 0)) {
-  .tabbrowser-tab:is([selected], [visuallyselected]):not(
-      .zen-essentials-container .tabbrowser-tab
-    )
-    .tab-background::after {
+  .tabbrowser-tab:is([selected], [visuallyselected]) .tab-background::after {
     content: "";
   }
 }
@@ -416,9 +327,8 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   }
 }
 
-/* Selected, multiselected and Essentials tabs use their background's ::after
- * for other glows, so they keep this layer. It exists only while the tab is
- * hovered: a blurred layer on every tab, even fully transparent, slowed each
+/* Multiselected and Essentials tabs use their background's ::after for other
+ * glows, so they keep this layer. It exists only while the tab is hovered: a blurred layer on every tab, even fully transparent, slowed each
  * repaint of the tab list. @starting-style fades it in. */
 .tabbrowser-tab::before {
   position: absolute;
@@ -446,6 +356,9 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   .tabbrowser-tab:hover:is(
       [multiselected],
       .zen-essentials-container .tabbrowser-tab
+    ):not(
+      .zen-essentials-container [selected],
+      :has(.tab-close-button:hover, .tab-reset-button:hover)
     )::before {
     content: "";
   }
@@ -455,11 +368,6 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   .tabbrowser-tab:hover::before {
     opacity: 0;
   }
-}
-
-.tabbrowser-tab:has(.tab-close-button:hover, .tab-reset-button:hover)::before,
-.zen-essentials-container .tabbrowser-tab[selected]::before {
-  content: none !important;
 }
 
 /* Animation */
