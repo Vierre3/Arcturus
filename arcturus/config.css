@@ -31,14 +31,43 @@
   --arcturus-color-solid: light-dark(#fafafa, #242424) !important;
   --arcturus-color-solid-text: light-dark(#1a1a1a, #f0f0f0) !important;
 
-  /* Custom hover glow. The first color closes the loop, so the sliding
-   * gradient repeats without a seam. */
+  /* Glows. The first color closes the loop, so a sliding gradient repeats
+   * without a seam. */
+  --arcturus-glow-mono: linear-gradient(
+    45deg,
+    light-dark(#ddd, #fff),
+    light-dark(#eee, #ddd),
+    light-dark(#ddd, #bbb),
+    light-dark(#fff, #000),
+    light-dark(#eee, #ddd),
+    light-dark(#ddd, #fff)
+  ) !important;
+  --arcturus-glow-rainbow: linear-gradient(
+    45deg,
+    #ff8a00,
+    #e52e71,
+    #7f00ff,
+    #00c9ff,
+    #ff8a00
+  ) !important;
   --arcturus-glow-custom: linear-gradient(
     45deg,
     var(--var-arcturus-glow-color-1, #ff8a00),
     var(--var-arcturus-glow-color-2, #e52e71),
     var(--var-arcturus-glow-color-3, #00c9ff),
     var(--var-arcturus-glow-color-1, #ff8a00)
+  ) !important;
+  --arcturus-active-tab-glow-custom: linear-gradient(
+    45deg,
+    var(--var-arcturus-active-tab-glow-color, #ff8a00),
+    var(--var-arcturus-active-tab-glow-color-2, #e52e71),
+    var(--var-arcturus-active-tab-glow-color-3, #00c9ff),
+    var(--var-arcturus-active-tab-glow-color, #ff8a00)
+  ) !important;
+  --arcturus-glow-bottom: linear-gradient(
+    to top,
+    black,
+    transparent 85%
   ) !important;
 
   /* Layout */
@@ -74,10 +103,6 @@
   --arcturus-workspace-grayscale: var(
     --var-arcturus-workspace-grayscale,
     100%
-  ) !important;
-  --arcturus-active-tab-glow-color: var(
-    --var-arcturus-active-tab-glow-color,
-    #00c9ff
   ) !important;
   --arcturus-folder-color: var(--var-arcturus-folder-color, #4f8cff) !important;
   --arcturus-media-player-offset: var(

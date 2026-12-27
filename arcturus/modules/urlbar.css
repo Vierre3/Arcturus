@@ -429,7 +429,8 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: var(--arcturus-hover-glow);
+  background: var(--arcturus-glow);
+  mask-image: var(--arcturus-glow-mask, none);
   background-size: 300% 100%;
   /* Only advance the gradient while a row shows it (on hover). */
   animation: urlbar-gradient 8s linear infinite paused;
@@ -457,14 +458,7 @@
 /* Smooth opacity transition on hover */
 #urlbar[open] #urlbar-results > *:hover::before {
   opacity: 0.81;
-  animation-play-state: running;
-}
-
-/* Keep the hover glow still (Tabs and sidebar setting). */
-@media (-moz-pref("arcturus-hover-glow-still")) {
-  #urlbar[open] #urlbar-results > *:hover::before {
-    animation-play-state: paused;
-  }
+  animation-play-state: var(--arcturus-glow-motion, running);
 }
 
 @keyframes urlbar-gradient {

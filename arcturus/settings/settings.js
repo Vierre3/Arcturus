@@ -85,6 +85,17 @@ const art = (name) => {
 const iconURL = (name) =>
   `url("${name.includes(":") ? name : `chrome://browser/skin/zen-icons/${name}.svg`}")`;
 
+// The button Zen shows on a hovered tab: close, or unload when pinned.
+for (const tab of previewTabs)
+  if (tab.matches(".tabs *"))
+    tab.append(
+      el(
+        "span",
+        { className: "close" },
+        el("i", { "data-icon": tab.matches(".pinned") ? "unpin" : "close" }),
+      ),
+    );
+
 for (const node of preview.querySelectorAll("[data-icon]")) {
   if (node.localName === "i") node.classList.add("icon");
   node.style.setProperty("--icon", iconURL(node.dataset.icon));
@@ -113,8 +124,12 @@ const PLAYS = {
   "zen.theme.essentials-favicon-bg": "essential",
   "arcturus-active-tab-glow": "tab",
   "arcturus-active-tab-glow-style": "tab",
+  "arcturus-active-tab-glow-still": "tab",
   "var-arcturus-active-tab-glow-color": "tab",
+  "var-arcturus-active-tab-glow-color-2": "tab",
+  "var-arcturus-active-tab-glow-color-3": "tab",
   "arcturus-glow-gradient": "hover",
+  "arcturus-hover-glow-style": "hover",
   "arcturus-hover-glow-still": "hover",
   "var-arcturus-glow-color-1": "hover",
   "var-arcturus-glow-color-2": "hover",
@@ -268,7 +283,11 @@ function dropdown(entry, id) {
 
 /** A short list of choices, all in view. */
 function choices(entry, id) {
-  const swatches = ["arcturus-glass-preset", "arcturus-glow-gradient"];
+  const swatches = [
+    "arcturus-glass-preset",
+    "arcturus-glow-gradient",
+    "arcturus-active-tab-glow",
+  ];
   const inputs = entry.options.map(({ value }, index) =>
     el("input", {
       type: "radio",

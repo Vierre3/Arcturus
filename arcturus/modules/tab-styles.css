@@ -65,10 +65,8 @@ tab[label$=".pdf"] .tab-label-container {
     opacity: 0.5 !important;
   }
 
-  /* Disable ONLY the gradient overlay (before) when glow pref = 1 or 2 AND tab is selected */
-  @media (-moz-pref("arcturus-active-tab-glow", 1)),
-    (-moz-pref("arcturus-active-tab-glow", 2)),
-    (-moz-pref("arcturus-active-tab-glow", 3)) {
+  /* The selected tab's own glow replaces it. */
+  @media not (-moz-pref("arcturus-active-tab-glow", 0)) {
     .tabbrowser-tab[selected][usercontextid] .tab-background::before {
       display: none !important;
     }
@@ -219,75 +217,6 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   box-shadow: var(--arcturus-hover-shadow) !important;
 }
 
-/* ------------------- Active Tab Glow ------------------- */
-
-/* Zen uses boolean attributes whose present value can be an empty string. */
-.tabbrowser-tab[selected]:not([multiselected]),
-.tabbrowser-tab[visuallyselected]:not([multiselected]) {
-  /* Exclude essentials tabs and multi selected tabs */
-
-  /* The glow color comes from the setting; one shape serves every mode. */
-  @media (-moz-pref("arcturus-active-tab-glow", 1)) {
-    --arcturus-active-glow-color: var(--zen-primary-color);
-  }
-
-  @media (-moz-pref("arcturus-active-tab-glow", 2)) {
-    --arcturus-active-glow-color: var(--arcturus-selected-favicon-color);
-  }
-
-  @media (-moz-pref("arcturus-active-tab-glow", 3)) {
-    --arcturus-active-glow-color: var(--arcturus-active-tab-glow-color);
-  }
-
-  @media (-moz-pref("arcturus-active-tab-glow", 1)),
-    (-moz-pref("arcturus-active-tab-glow", 2)),
-    (-moz-pref("arcturus-active-tab-glow", 3)) {
-    /* Bottom glow (the default): a radial glow rising from the bottom edge. */
-    @media not (-moz-pref("arcturus-active-tab-glow-style", 1)) {
-      &:not(.zen-essentials-container .tabbrowser-tab) .tab-background::after {
-        content: "";
-        position: absolute;
-        bottom: -6px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 160%;
-        height: 120%;
-        background: radial-gradient(
-          ellipse at bottom center,
-          color-mix(in srgb, var(--arcturus-active-glow-color) 30%, transparent)
-            0%,
-          transparent 70%
-        );
-      }
-    }
-
-    /* Whole tab: the selected highlight itself takes the color. */
-    @media (-moz-pref("arcturus-active-tab-glow-style", 1)) {
-      &:not(.zen-essentials-container .tabbrowser-tab) .tab-background {
-        background-color: color-mix(
-          in srgb,
-          var(--arcturus-active-glow-color) 30%,
-          var(--arcturus-color-selected)
-        ) !important;
-      }
-    }
-  }
-
-  @media (-moz-pref("arcturus-active-tab-glow", 2)) {
-    /* Keep the favicon glow instead of replacing it with the generic
-     * hover gradient, which may be configured as monochrome. */
-    &:hover::before {
-      content: none !important;
-    }
-  }
-
-  @media not (-moz-pref("arcturus-active-tab-glow", 2)) {
-    &:hover .tab-background::after {
-      opacity: 0 !important;
-    }
-  }
-}
-
 /* ------------------- Multi Selected Tab Glow ------------------- */
 
 .tabbrowser-tab[multiselected] .tab-background {
@@ -313,7 +242,7 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   width: 300% !important;
   height: calc(100% - 6px);
 
-  background-image: var(--arcturus-hover-glow);
+  background-image: var(--arcturus-glow);
   background-position: 0% 50%;
   background-size: calc(200% / 3) 200%;
   filter: blur(10px) brightness(1) contrast(120%);
@@ -344,46 +273,79 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
   overflow: hidden;
 }
 
-/* The hover gradient, for tabs, address bar rows and pinned extensions. Set
- * here and not on :root, because Zen gives each space its own primary color. */
+/* The glow's color, shape and motion: on hover for tabs, address bar rows and
+ * pinned extensions, then the selected tab's own. Set here and not on :root,
+ * because Zen gives each space its own primary color. */
 .tabbrowser-tab,
 #urlbar-results > *,
 .unified-extensions-item {
-  --arcturus-hover-glow: linear-gradient(
+  --arcturus-glow-color: var(--zen-primary-color);
+  --arcturus-glow-shades: linear-gradient(
     45deg,
-    color-mix(in srgb, var(--zen-primary-color) 5%, black),
-    color-mix(in srgb, var(--zen-primary-color) 30%, black),
-    color-mix(in srgb, var(--zen-primary-color) 75%, black),
-    color-mix(in srgb, var(--zen-primary-color) 100%, black),
-    color-mix(in srgb, var(--zen-primary-color) 50%, black),
-    color-mix(in srgb, var(--zen-primary-color) 15%, black)
+    color-mix(in srgb, var(--arcturus-glow-color) 5%, black),
+    color-mix(in srgb, var(--arcturus-glow-color) 30%, black),
+    color-mix(in srgb, var(--arcturus-glow-color) 75%, black),
+    var(--arcturus-glow-color),
+    color-mix(in srgb, var(--arcturus-glow-color) 50%, black),
+    color-mix(in srgb, var(--arcturus-glow-color) 15%, black)
   );
+  --arcturus-glow: var(--arcturus-glow-shades);
 
   @media (-moz-pref("arcturus-glow-gradient", 2)) {
-    --arcturus-hover-glow: linear-gradient(
-      45deg,
-      light-dark(#ddd, #fff),
-      light-dark(#eee, #ddd),
-      light-dark(#ddd, #bbb),
-      light-dark(#fff, #000),
-      light-dark(#eee, #ddd),
-      light-dark(#ddd, #fff)
-    );
+    --arcturus-glow: var(--arcturus-glow-mono);
   }
 
   @media (-moz-pref("arcturus-glow-gradient", 3)) {
-    --arcturus-hover-glow: linear-gradient(
-      45deg,
-      #ff8a00,
-      #e52e71,
-      #7f00ff,
-      #00c9ff,
-      #ff8a00
-    );
+    --arcturus-glow: var(--arcturus-glow-rainbow);
   }
 
   @media (-moz-pref("arcturus-glow-gradient", 4)) {
-    --arcturus-hover-glow: var(--arcturus-glow-custom);
+    --arcturus-glow: var(--arcturus-glow-custom);
+  }
+
+  /* Rows and extensions have no tab icon: they keep Zen's color. */
+  @media (-moz-pref("arcturus-glow-gradient", 5)) {
+    --arcturus-glow-color: var(--arcturus-icon-color, var(--zen-primary-color));
+  }
+
+  @media (-moz-pref("arcturus-hover-glow-style", 0)) {
+    --arcturus-glow-mask: var(--arcturus-glow-bottom);
+  }
+
+  @media (-moz-pref("arcturus-hover-glow-still")) {
+    --arcturus-glow-motion: paused;
+  }
+}
+
+/* Zen uses boolean attributes whose present value can be an empty string. */
+.tabbrowser-tab:is([selected], [visuallyselected]):not([multiselected]) {
+  --arcturus-glow-color: var(--zen-primary-color);
+  --arcturus-glow: var(--arcturus-glow-shades);
+  --arcturus-glow-mask: none;
+  --arcturus-glow-motion: running;
+
+  @media (-moz-pref("arcturus-active-tab-glow", 2)) {
+    --arcturus-glow-color: var(--arcturus-icon-color, var(--zen-primary-color));
+  }
+
+  @media (-moz-pref("arcturus-active-tab-glow", 3)) {
+    --arcturus-glow: var(--arcturus-active-tab-glow-custom);
+  }
+
+  @media (-moz-pref("arcturus-active-tab-glow", 4)) {
+    --arcturus-glow: var(--arcturus-glow-mono);
+  }
+
+  @media (-moz-pref("arcturus-active-tab-glow", 5)) {
+    --arcturus-glow: var(--arcturus-glow-rainbow);
+  }
+
+  @media (-moz-pref("arcturus-active-tab-glow-style", 0)) {
+    --arcturus-glow-mask: var(--arcturus-glow-bottom);
+  }
+
+  @media (-moz-pref("arcturus-active-tab-glow-still")) {
+    --arcturus-glow-motion: paused;
   }
 }
 
@@ -395,39 +357,52 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
  * the main thread every frame, which was most of the sidebar's hover cost.
  * It sits above the background tint, so it is drawn a little fainter than the
  * fallback layer below, which the tint covers. */
-@media not (-moz-pref("arcturus-glow-gradient", 0)) {
-  #zen-main-app-wrapper
-    .tabbrowser-tab:hover:not(
-      [selected],
-      [visuallyselected],
-      [multiselected],
-      .zen-essentials-container .tabbrowser-tab,
-      :has(.tab-close-button:hover, .tab-reset-button:hover)
-    )
-    > .tab-stack
-    > .tab-background::after {
-    content: "";
-    position: absolute;
-    inset: 1px auto 1px 1px;
-    z-index: -1;
-    width: 300%;
-    height: auto;
-    background-image: var(--arcturus-hover-glow);
-    background-position: 0% 50%;
-    background-size: calc(200% / 3) 200%;
-    filter: blur(10px) contrast(120%);
-    opacity: 0.4;
-    animation: tab-hover-glide 3.5s linear infinite;
-    pointer-events: none;
+#zen-main-app-wrapper
+  .tabbrowser-tab:not(
+    [multiselected],
+    .zen-essentials-container .tabbrowser-tab,
+    :has(.tab-close-button:hover, .tab-reset-button:hover)
+  )
+  > .tab-stack
+  > .tab-background::after {
+  position: absolute;
+  inset: 1px auto 1px 1px;
+  z-index: -1;
+  width: 300%;
+  height: auto;
+  background-image: var(--arcturus-glow);
+  background-position: 0% 50%;
+  background-size: calc(200% / 3) 200%;
+  filter: blur(10px) contrast(120%);
+  mask-image: var(--arcturus-glow-mask, none);
+  opacity: 0.4;
+  animation: tab-hover-glide 3.5s linear infinite
+    var(--arcturus-glow-motion, running);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+
+  @starting-style {
+    opacity: 0;
   }
 }
 
-@starting-style {
-  #zen-main-app-wrapper
-    .tabbrowser-tab:hover
-    > .tab-stack
-    > .tab-background::after {
-    opacity: 0;
+@media not (-moz-pref("arcturus-glow-gradient", 0)) {
+  .tabbrowser-tab:hover:not(
+      [selected],
+      [visuallyselected],
+      .zen-essentials-container .tabbrowser-tab
+    )
+    .tab-background::after {
+    content: "";
+  }
+}
+
+@media not (-moz-pref("arcturus-active-tab-glow", 0)) {
+  .tabbrowser-tab:is([selected], [visuallyselected]):not(
+      .zen-essentials-container .tabbrowser-tab
+    )
+    .tab-background::after {
+    content: "";
   }
 }
 
@@ -448,11 +423,13 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
 .tabbrowser-tab::before {
   position: absolute;
   inset: 3px;
-  background: var(--arcturus-hover-glow);
+  background: var(--arcturus-glow);
   background-size: 200% 200%;
   border-radius: var(--arcturus-border-radius);
   clip-path: inset(0 round var(--arcturus-border-radius));
-  animation: tab-hover-gradient 3.5s linear infinite;
+  mask-image: var(--arcturus-glow-mask, none);
+  animation: tab-hover-gradient 3.5s linear infinite
+    var(--arcturus-glow-motion, running);
   opacity: 0.5;
   filter: blur(10px) contrast(120%);
   transition: opacity 0.7s ease-in-out;
@@ -493,23 +470,6 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
 
   to {
     background-position: 200% 50%;
-  }
-}
-
-/* Keep the hover glow still: the same gradient without the slide, so
- * hovering costs no animation work at all. */
-@media (-moz-pref("arcturus-hover-glow-still")) {
-  .tabbrowser-tab::before,
-  #zen-main-app-wrapper
-    .tabbrowser-tab:hover:not(
-      [selected],
-      [visuallyselected],
-      [multiselected],
-      .zen-essentials-container .tabbrowser-tab
-    )
-    > .tab-stack
-    > .tab-background::after {
-    animation-play-state: paused !important;
   }
 }
 

@@ -657,7 +657,7 @@
   },
   {
     "type": "separator",
-    "label": "🌈 Glow",
+    "label": "🌈 Glow on hover",
     "margin": "16px 0 12px"
   },
   {
@@ -677,6 +677,10 @@
         "value": 1
       },
       {
+        "label": "Tab icon color",
+        "value": 5
+      },
+      {
         "label": "Monochrome",
         "value": 2
       },
@@ -694,7 +698,7 @@
   {
     "type": "string",
     "property": "var-arcturus-glow-color-1",
-    "label": "Custom glow start color",
+    "label": "Hover glow start color",
     "defaultValue": "#ff8a00",
     "placeholder": "#ff8a00",
     "border": "value",
@@ -703,7 +707,7 @@
   {
     "type": "string",
     "property": "var-arcturus-glow-color-2",
-    "label": "Custom glow middle color",
+    "label": "Hover glow middle color",
     "defaultValue": "#e52e71",
     "placeholder": "#e52e71",
     "border": "value",
@@ -712,10 +716,29 @@
   {
     "type": "string",
     "property": "var-arcturus-glow-color-3",
-    "label": "Custom glow end color",
+    "label": "Hover glow end color",
     "defaultValue": "#00c9ff",
     "placeholder": "#00c9ff",
     "border": "value",
+    "margin": "12px 0"
+  },
+  {
+    "type": "dropdown",
+    "property": "arcturus-hover-glow-style",
+    "label": "Hover glow shape",
+    "value": "number",
+    "defaultValue": 1,
+    "placeholder": false,
+    "options": [
+      {
+        "label": "Bottom glow",
+        "value": 0
+      },
+      {
+        "label": "Whole tab",
+        "value": 1
+      }
+    ],
     "margin": "12px 0"
   },
   {
@@ -724,6 +747,11 @@
     "label": "Keep the hover glow still",
     "defaultValue": false,
     "margin": "12px 0"
+  },
+  {
+    "type": "separator",
+    "label": "✨ Glow on the selected tab",
+    "margin": "16px 0 12px"
   },
   {
     "type": "dropdown",
@@ -746,16 +774,51 @@
         "value": 2
       },
       {
-        "label": "Custom color",
+        "label": "Monochrome",
+        "value": 4
+      },
+      {
+        "label": "Rainbow",
+        "value": 5
+      },
+      {
+        "label": "Custom",
         "value": 3
       }
     ],
     "margin": "12px 0"
   },
   {
+    "type": "string",
+    "property": "var-arcturus-active-tab-glow-color",
+    "label": "Selected tab glow start color",
+    "defaultValue": "#ff8a00",
+    "placeholder": "#ff8a00",
+    "border": "value",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-arcturus-active-tab-glow-color-2",
+    "label": "Selected tab glow middle color",
+    "defaultValue": "#e52e71",
+    "placeholder": "#e52e71",
+    "border": "value",
+    "margin": "12px 0"
+  },
+  {
+    "type": "string",
+    "property": "var-arcturus-active-tab-glow-color-3",
+    "label": "Selected tab glow end color",
+    "defaultValue": "#00c9ff",
+    "placeholder": "#00c9ff",
+    "border": "value",
+    "margin": "12px 0"
+  },
+  {
     "type": "dropdown",
     "property": "arcturus-active-tab-glow-style",
-    "label": "Selected tab glow style",
+    "label": "Selected tab glow shape",
     "value": "number",
     "defaultValue": 0,
     "placeholder": false,
@@ -772,12 +835,10 @@
     "margin": "12px 0"
   },
   {
-    "type": "string",
-    "property": "var-arcturus-active-tab-glow-color",
-    "label": "Selected tab glow color",
-    "defaultValue": "#00c9ff",
-    "placeholder": "#00c9ff",
-    "border": "value",
+    "type": "checkbox",
+    "property": "arcturus-active-tab-glow-still",
+    "label": "Keep the selected tab glow still",
+    "defaultValue": true,
     "margin": "12px 0"
   },
   {

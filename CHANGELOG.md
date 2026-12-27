@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.6.2 (2026-12-27)
+
+- The glow on hover and the glow on the selected tab have the same options: Zen color, tab icon color, monochrome, rainbow or three colors of your own, at the bottom or on the whole tab, moving or still.
+- The settings preview shows the close button on hovered tabs, and every glow as it looks in Zen.
+
 ## Arcturus 1.6.1 (2026-12-27)
 
 - Container tabs in the settings previews have the same soft glow as in Zen, instead of a blue background.

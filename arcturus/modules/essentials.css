@@ -169,7 +169,7 @@
         opacity: 0;
       }
 
-      &::after {
+      .zen-essentials-container &::after {
         content: "";
         position: absolute;
         width: 100%;
@@ -182,7 +182,7 @@
     &[selected]:not([zen-glance-tab="true"]),
     &[visuallyselected]:not([zen-glance-tab="true"]) {
       > .tab-stack > .tab-background {
-        &::after {
+        .zen-essentials-container &::after {
           width: 100%;
           opacity: 1;
         }

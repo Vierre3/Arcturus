@@ -682,12 +682,21 @@ main {
   isolation: isolate;
 }
 
-/* The theme's hover glows, as in arcturus/modules/tab-styles.css. */
-[name="arcturus-glow-gradient"] + .swatch {
-  background: var(--glow);
+/* The theme's glows, as in arcturus/modules/tab-styles.css. */
+:is([name="arcturus-glow-gradient"], [name="arcturus-active-tab-glow"])
+  + .swatch {
+  --glow: var(--window-color);
+
+  background: linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--glow) 25%, black),
+    var(--glow),
+    color-mix(in srgb, var(--glow) 40%, black)
+  );
 }
 
-[name="arcturus-glow-gradient"][value="0"] + .swatch {
+:is([name="arcturus-glow-gradient"], [name="arcturus-active-tab-glow"])[value="0"]
+  + .swatch {
   background: linear-gradient(
     to bottom right,
     transparent calc(50% - 0.8px),
@@ -696,25 +705,37 @@ main {
   );
 }
 
-[value="1"] + .swatch {
-  --glow: linear-gradient(
-    45deg,
-    color-mix(in srgb, var(--window-color) 25%, black),
-    var(--window-color),
-    color-mix(in srgb, var(--window-color) 40%, black)
-  );
+/* The icon of the preview's selected tab. */
+:is(
+    [name="arcturus-glow-gradient"][value="5"],
+    [name="arcturus-active-tab-glow"][value="2"]
+  )
+  + .swatch {
+  --glow: #f04438;
 }
 
-[value="2"] + .swatch {
-  --glow: linear-gradient(45deg, #ddd, #777, #eee);
+:is(
+    [name="arcturus-glow-gradient"][value="2"],
+    [name="arcturus-active-tab-glow"][value="4"]
+  )
+  + .swatch {
+  background: linear-gradient(45deg, #ddd, #777, #eee);
 }
 
-[value="3"] + .swatch {
-  --glow: linear-gradient(45deg, #ff8a00, #e52e71, #7f00ff, #00c9ff, #ff8a00);
+:is(
+    [name="arcturus-glow-gradient"][value="3"],
+    [name="arcturus-active-tab-glow"][value="5"]
+  )
+  + .swatch {
+  background: var(--arcturus-glow-rainbow);
 }
 
-[value="4"] + .swatch {
-  --glow: var(--arcturus-glow-custom);
+[name="arcturus-glow-gradient"][value="4"] + .swatch {
+  background: var(--arcturus-glow-custom);
+}
+
+[name="arcturus-active-tab-glow"][value="3"] + .swatch {
+  background: var(--arcturus-active-tab-glow-custom);
 }
 
 /* Glass over the preview's moon, at a radius that suits the small tile. */

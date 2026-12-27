@@ -125,9 +125,7 @@
   class ArcturusPolyfillModule {
     constructor() {
       this.root = document.documentElement;
-      this._faviconTimeout = null;
-      this._faviconRequest = 0;
-      this._faviconLoadCancel = null;
+      this._iconSites = new WeakMap(); // tab → the site its icon color is from
       this._configVariablesSheet = null;
       this._configSyncTimer = null;
       this._destroyed = false;
@@ -167,7 +165,9 @@
         { now: false },
       );
 
-      Arcturus.watch(["arcturus-active-tab-glow"], () => this.updateFaviconColor());
+      Arcturus.watch(["arcturus-active-tab-glow"], () =>
+        this.updateIconColor(gBrowser.selectedTab),
+      );
       Arcturus.watch(["arcturus-tab-loading-animation"], () =>
         this.updateLoadingState(),
       );
@@ -176,11 +176,24 @@
         gBrowser.tabContainer.addEventListener(
           type,
           (event) => {
-            this.updateFaviconColor(event);
+            this.updateIconColor(event.target);
             this.updateLoadingState(event);
           },
           { signal },
         );
+      gBrowser.tabContainer.addEventListener(
+        "TabHoverStart",
+        ({ target }) => this.updateIconColor(target),
+        { signal },
+      );
+      gBrowser.tabContainer.addEventListener(
+        "load",
+        ({ target }) => {
+          if (target.matches(".tab-icon-image"))
+            this.updateIconColor(target.closest(".tabbrowser-tab"));
+        },
+        { capture: true, signal },
+      );
 
       Arcturus.logger.log("✅ [Polyfill] Detection active.");
     }
@@ -432,174 +445,97 @@
       }
     }
 
-    updateFaviconColor(e) {
-      if (this._destroyed) return;
-      const { style } = gBrowser.tabContainer;
-
-      if (
-        e?.type === "TabAttrModified" &&
-        (e.target !== gBrowser.selectedTab ||
-          !e.detail?.changed?.includes("image"))
-      )
-        return;
-
-      // The favicon is only needed for the icon-color active-tab glow.
-      if (Arcturus.getPref("arcturus-active-tab-glow") !== 2) {
-        this._faviconTab = null;
-        this._faviconRequest++;
-        clearTimeout(this._faviconTimeout);
-        this._faviconLoadCancel?.();
-        style.removeProperty("--arcturus-selected-favicon-color");
+    /** Gives a tab the main color of its icon, while a glow uses it. */
+    updateIconColor(tab) {
+      const wanted = tab.selected
+        ? Arcturus.getPref("arcturus-active-tab-glow") === 2
+        : Arcturus.getPref("arcturus-glow-gradient") === 5 &&
+          tab.matches(":hover");
+      if (!wanted) return;
+      if (!tab.hasAttribute("image")) {
+        tab.style.removeProperty("--arcturus-icon-color");
         return;
       }
+      const img = tab.iconImage;
+      if (!img?.complete || !img.naturalWidth) return; // once it has loaded
+      const site = tab.linkedBrowser?.currentURI?.prePath;
+      const sameSite = this._iconSites.get(tab) === site;
+      this._iconSites.set(tab, site);
 
-      const tab = gBrowser.selectedTab;
-      const iconUrl = tab?.getAttribute("image");
-      const requestId = ++this._faviconRequest;
-      clearTimeout(this._faviconTimeout);
-      this._faviconLoadCancel?.();
-      // Sites with animated favicons (a progress ring on the logo) swap the
-      // icon many times a second. Clearing the color on every frame made the
-      // glow flash, so the same tab on the same site keeps its color until
-      // the next one is sampled; a tab switch or navigation starts from none.
-      let site = "";
-      try {
-        site = tab?.linkedBrowser?.currentURI?.prePath || "";
-      } catch {}
-      const sameTab =
-        this._faviconTab?.deref() === tab && this._faviconSite === site;
-      this._faviconTab = tab ? new WeakRef(tab) : null;
-      this._faviconSite = site;
-      if (!sameTab || !iconUrl)
-        style.removeProperty("--arcturus-selected-favicon-color");
-      if (!iconUrl) return;
+      const size = 16; // smaller canvas
+      if (!this._faviconCanvas) {
+        this._faviconCanvas = document.createElementNS(
+          "http://www.w3.org/1999/xhtml",
+          "canvas",
+        );
+        this._faviconCanvas.width = size;
+        this._faviconCanvas.height = size;
+        this._faviconCtx = this._faviconCanvas.getContext("2d", {
+          willReadFrequently: true,
+        });
+      }
 
-      // Sample the icon Zen already loaded, including remotely decoded SVGs.
-      // Reloading it with anonymous CORS can fail for internal favicon URLs.
-      this._faviconTimeout = setTimeout(async () => {
-        try {
-          const img = tab.iconImage || tab.querySelector(".tab-icon-image");
-          if (!img) throw new Error("Selected tab has no favicon image");
-          if (!img.complete || !img.naturalWidth) {
-            // No timeout: a slow icon must still paint when it arrives. A tab
-            // switch, icon change, or destroy() cancels the wait instead.
-            await new Promise((resolve, reject) => {
-              const finish = (error) => {
-                img.removeEventListener("load", loaded);
-                img.removeEventListener("error", failed);
-                if (this._faviconLoadCancel === cancel)
-                  this._faviconLoadCancel = null;
-                if (error) reject(error);
-                else resolve();
-              };
-              const loaded = () =>
-                finish(
-                  img.naturalWidth ? null : new Error("Favicon has no pixels"),
-                );
-              const failed = () => finish(new Error("Favicon failed to load"));
-              const cancel = () =>
-                finish(new Error("Favicon request cancelled"));
-              this._faviconLoadCancel = cancel;
-              img.addEventListener("load", loaded);
-              img.addEventListener("error", failed);
-              // A cached icon may finish between the first check and listeners.
-              if (img.complete) loaded();
-            });
-          }
+      const ctx = this._faviconCtx;
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(img, 0, 0, size, size);
 
-          // A tab switch or favicon update may have happened while the image
-          // was loading. Never let an old request paint a current-tab color.
-          if (
-            this._destroyed ||
-            requestId !== this._faviconRequest ||
-            gBrowser.selectedTab !== tab ||
-            tab.getAttribute("image") !== iconUrl
-          )
-            return;
+      const data = ctx.getImageData(0, 0, size, size).data;
+      const counts = new Map();
 
-          const size = 16; // smaller canvas
-          if (!this._faviconCanvas) {
-            this._faviconCanvas = document.createElementNS(
-              "http://www.w3.org/1999/xhtml",
-              "canvas",
-            );
-            this._faviconCanvas.width = size;
-            this._faviconCanvas.height = size;
-            this._faviconCtx = this._faviconCanvas.getContext("2d", {
-              willReadFrequently: true,
-            });
-          }
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b, a] = [
+          data[i],
+          data[i + 1],
+          data[i + 2],
+          data[i + 3],
+        ];
+        if (a < 128) continue;
+        const key = `${r & 0xfc},${g & 0xfc},${b & 0xfc}`; // round to multiple of 4
+        const color = counts.get(key);
+        if (color) color.freq++;
+        else counts.set(key, { r, g, b, freq: 1 });
+      }
 
-          const ctx = this._faviconCtx;
-          ctx.clearRect(0, 0, size, size);
-          ctx.drawImage(img, 0, 0, size, size);
+      let best = null;
+      let brightCandidate = null;
+      // Fully gray icons (black, white, gray) have no vibrancy; use the
+      // first one so a monochrome favicon still gets a neutral glow.
+      let grayFallback = null;
 
-          const data = ctx.getImageData(0, 0, size, size).data;
-          const counts = new Map();
+      for (const c of counts.values()) {
+        const hsl = this.rgbToHsl(c.r, c.g, c.b);
+        const vibrancy = hsl.s * (1 - Math.abs(0.5 - hsl.l) * 2);
+        const brightness = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+        const score = c.freq * vibrancy * brightness;
 
-          for (let i = 0; i < data.length; i += 4) {
-            const [r, g, b, a] = [
-              data[i],
-              data[i + 1],
-              data[i + 2],
-              data[i + 3],
-            ];
-            if (a < 128) continue;
-            const key = `${r & 0xfc},${g & 0xfc},${b & 0xfc}`; // round to multiple of 4
-            const color = counts.get(key);
-            if (color) color.freq++;
-            else counts.set(key, { r, g, b, freq: 1 });
-          }
-
-          let best = null;
-          let brightCandidate = null;
-          // Fully gray icons (black, white, gray) have no vibrancy; use the
-          // first one so a monochrome favicon still gets a neutral glow.
-          let grayFallback = null;
-
-          for (const c of counts.values()) {
-            const hsl = this.rgbToHsl(c.r, c.g, c.b);
-            const vibrancy = hsl.s * (1 - Math.abs(0.5 - hsl.l) * 2);
-            const brightness = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
-            const score = c.freq * vibrancy * brightness;
-
-            if (score > 0 && (!best || score > best.score))
-              best = { ...c, score, brightness, hsl };
-            else if (!grayFallback)
-              grayFallback = { ...c, score, brightness, hsl };
-            // White highlights should not replace a darker logo color.
-            if (brightness > 0.5 && hsl.s > 0.15) {
-              if (!brightCandidate || score > brightCandidate.score)
-                brightCandidate = { ...c, score, brightness, hsl };
-            }
-          }
-
-          if (best && best.r + best.g + best.b < 300 && brightCandidate)
-            best = brightCandidate;
-          // An animated frame that is only gray keeps the last color.
-          if (!best && !sameTab) best = grayFallback;
-
-          if (best) {
-            const { r, g, b, hsl } = best;
-            let color = `rgb(${r}, ${g}, ${b})`;
-            if (r + g + b < 180) {
-              // very dark
-              const lightness = Math.min(Math.max(hsl.l, 0.4) * 1.6, 0.8);
-              const saturation = Math.min(hsl.s * 1.2, 1);
-              color = `hsl(${hsl.h * 360} ${saturation * 100}% ${lightness * 100}%)`;
-            }
-            style.setProperty("--arcturus-selected-favicon-color", color);
-          } else if (!sameTab) {
-            // A frame with no usable color (blank or gray) keeps the last one.
-            style.removeProperty("--arcturus-selected-favicon-color");
-          }
-        } catch (err) {
-          if (!this._destroyed && requestId === this._faviconRequest) {
-            style.removeProperty("--arcturus-selected-favicon-color");
-            Arcturus.logger.warn(`[Polyfill] Favicon color unavailable: ${err}`);
-          }
+        if (score > 0 && (!best || score > best.score))
+          best = { ...c, score, brightness, hsl };
+        else if (!grayFallback)
+          grayFallback = { ...c, score, brightness, hsl };
+        // White highlights should not replace a darker logo color.
+        if (brightness > 0.5 && hsl.s > 0.15) {
+          if (!brightCandidate || score > brightCandidate.score)
+            brightCandidate = { ...c, score, brightness, hsl };
         }
-      }, 100);
+      }
+
+      if (best && best.r + best.g + best.b < 300 && brightCandidate)
+        best = brightCandidate;
+      // Some sites animate their icon (a progress ring on the logo): a frame
+      // that is only gray keeps the last color.
+      if (!best && !sameSite) best = grayFallback;
+
+      if (best) {
+        const { r, g, b, hsl } = best;
+        let color = `rgb(${r}, ${g}, ${b})`;
+        if (r + g + b < 180) {
+          // very dark
+          const lightness = Math.min(Math.max(hsl.l, 0.4) * 1.6, 0.8);
+          const saturation = Math.min(hsl.s * 1.2, 1);
+          color = `hsl(${hsl.h * 360} ${saturation * 100}% ${lightness * 100}%)`;
+        }
+        tab.style.setProperty("--arcturus-icon-color", color);
+      }
     }
 
     // helper: convert RGB to HSL
@@ -638,9 +574,6 @@
       this._destroyed = true;
       this._listeners.abort();
       clearTimeout(this._configSyncTimer);
-      clearTimeout(this._faviconTimeout);
-      this._faviconRequest++;
-      this._faviconLoadCancel?.();
 
       // The variables sheet is shared; only the last browser window drops it.
       const otherWindow = [
@@ -652,9 +585,8 @@
         } catch {}
       }
 
-      gBrowser.tabContainer.style.removeProperty(
-        "--arcturus-selected-favicon-color",
-      );
+      for (const tab of gBrowser.tabs)
+        tab.style.removeProperty("--arcturus-icon-color");
       this.root.removeAttribute("arcturus-page-loading");
       Arcturus.logger.log("🧹 [Polyfill] Destroyed.");
     }

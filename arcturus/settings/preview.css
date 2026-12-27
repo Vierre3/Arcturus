@@ -376,8 +376,27 @@
     background: var(--arcturus-color-hover);
   }
 
+  & .close {
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    margin-inline: auto -5px;
+    border-radius: var(--arcturus-radius-inner);
+    opacity: 0.4;
+
+    &:hover {
+      background: rgb(from currentColor r g b / 9%);
+      opacity: 1;
+    }
+  }
+
+  &:not(:hover, .hovered) .close {
+    display: none;
+  }
+
   /* No tab is selected on the empty page. */
-  #preview:not([data-page="Empty page"]) &.selected {
+  :where(#preview:not([data-page="Empty page"])) &.selected {
     background: var(--arcturus-color-selected);
   }
 
@@ -404,89 +423,102 @@
   }
 }
 
-/* Hover glow: a wide blurred strip that slides under the tab. */
-@media not (-moz-pref("arcturus-glow-gradient", 0)) {
-  #preview .tab:is(:hover, .hovered):not(.selected)::after {
+/* The glows of tab-styles.css: a wide blurred strip that slides under the
+ * tab, on hover and on the selected tab. */
+#preview .tab {
+  --glow-color: var(--window-color);
+  --shades: linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--glow-color) 5%, black),
+    color-mix(in srgb, var(--glow-color) 30%, black),
+    color-mix(in srgb, var(--glow-color) 75%, black),
+    var(--glow-color),
+    color-mix(in srgb, var(--glow-color) 50%, black),
+    color-mix(in srgb, var(--glow-color) 15%, black)
+  );
+  --glow: var(--shades);
+
+  @media (-moz-pref("arcturus-glow-gradient", 2)) {
+    --glow: var(--arcturus-glow-mono);
+  }
+
+  @media (-moz-pref("arcturus-glow-gradient", 3)) {
+    --glow: var(--arcturus-glow-rainbow);
+  }
+
+  @media (-moz-pref("arcturus-glow-gradient", 4)) {
+    --glow: var(--arcturus-glow-custom);
+  }
+
+  @media (-moz-pref("arcturus-glow-gradient", 5)) {
+    --glow-color: var(--c, var(--window-color));
+  }
+
+  @media (-moz-pref("arcturus-hover-glow-style", 0)) {
+    --glow-mask: var(--arcturus-glow-bottom);
+  }
+
+  @media (-moz-pref("arcturus-hover-glow-still")) {
+    --glow-motion: paused;
+  }
+
+  &.selected {
+    --glow-color: var(--window-color);
+    --glow: var(--shades);
+    --glow-mask: none;
+    --glow-motion: running;
+
+    @media (-moz-pref("arcturus-active-tab-glow", 2)) {
+      --glow-color: var(--c);
+    }
+
+    @media (-moz-pref("arcturus-active-tab-glow", 3)) {
+      --glow: var(--arcturus-active-tab-glow-custom);
+    }
+
+    @media (-moz-pref("arcturus-active-tab-glow", 4)) {
+      --glow: var(--arcturus-glow-mono);
+    }
+
+    @media (-moz-pref("arcturus-active-tab-glow", 5)) {
+      --glow: var(--arcturus-glow-rainbow);
+    }
+
+    @media (-moz-pref("arcturus-active-tab-glow-style", 0)) {
+      --glow-mask: var(--arcturus-glow-bottom);
+    }
+
+    @media (-moz-pref("arcturus-active-tab-glow-still")) {
+      --glow-motion: paused;
+    }
+  }
+
+  &::after {
     inset: 1px auto 1px 1px;
     width: 300%;
     background: var(--glow) 0 50% / calc(200% / 3) 200%;
     filter: blur(10px) contrast(120%);
+    mask-image: var(--glow-mask, none);
     opacity: 0.4;
-    animation: preview-glide 3.5s linear infinite;
-    content: "";
+    animation: preview-glide 3.5s linear infinite var(--glow-motion, running);
+  }
+}
 
-    @media (-moz-pref("arcturus-hover-glow-still")) {
-      animation: none;
-    }
+@media not (-moz-pref("arcturus-glow-gradient", 0)) {
+  #preview .tab:is(:hover, .hovered):not(.selected)::after {
+    content: "";
+  }
+}
+
+@media not (-moz-pref("arcturus-active-tab-glow", 0)) {
+  #preview:not([data-page="Empty page"]) .tabs .tab.selected::after {
+    content: "";
   }
 }
 
 @keyframes preview-glide {
   to {
     translate: calc(-200% / 3);
-  }
-}
-
-@media (-moz-pref("arcturus-glow-gradient", 2)) {
-  #preview {
-    --glow: linear-gradient(
-      45deg,
-      light-dark(#ddd, #fff),
-      light-dark(#ddd, #bbb),
-      light-dark(#fff, #000),
-      light-dark(#ddd, #fff)
-    );
-  }
-}
-
-@media (-moz-pref("arcturus-glow-gradient", 3)) {
-  #preview {
-    --glow: linear-gradient(45deg, #ff8a00, #e52e71, #7f00ff, #00c9ff, #ff8a00);
-  }
-}
-
-@media (-moz-pref("arcturus-glow-gradient", 4)) {
-  #preview {
-    --glow: var(--arcturus-glow-custom);
-  }
-}
-
-/* Selected tab glow. The shapes have no icon colors, so "Tab icon color"
- * shows the accent. */
-#preview {
-  --active-glow: var(--window-color);
-
-  @media (-moz-pref("arcturus-active-tab-glow", 3)) {
-    --active-glow: var(--arcturus-active-tab-glow-color);
-  }
-}
-
-@media (-moz-pref("arcturus-active-tab-glow", 1)),
-  (-moz-pref("arcturus-active-tab-glow", 2)),
-  (-moz-pref("arcturus-active-tab-glow", 3)) {
-  #preview .tabs .tab.selected {
-    @media not (-moz-pref("arcturus-active-tab-glow-style", 1)) {
-      &::after {
-        bottom: -6px;
-        left: -30%;
-        width: 160%;
-        height: 120%;
-        background: radial-gradient(
-          ellipse at bottom center,
-          color-mix(in srgb, var(--active-glow) 30%, transparent),
-          transparent 70%
-        );
-        content: "";
-      }
-    }
-
-    @media (-moz-pref("arcturus-active-tab-glow-style", 1)) {
-      background: color-mix(
-        in srgb,
-        var(--active-glow) 30%,
-        var(--arcturus-color-selected)
-      );
-    }
   }
 }
 

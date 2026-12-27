@@ -60,23 +60,27 @@
       }
     }
 
-    /* The custom gradient's colors only matter with the Custom glow. */
+    /* A glow's colors only matter with Custom, the rest while there is one. */
     @media not (-moz-pref("arcturus-glow-gradient", 4)) {
       [id^="var-arcturus-glow-color-"] {
         display: none !important;
       }
     }
 
-    /* The glow style only matters while the selected tab has a glow. */
-    @media (-moz-pref("arcturus-active-tab-glow", 0)) {
-      #arcturus-active-tab-glow-style {
+    @media not (-moz-pref("arcturus-active-tab-glow", 3)) {
+      [id^="var-arcturus-active-tab-glow-color"] {
         display: none !important;
       }
     }
 
-    /* The selected tab's glow color only matters with its Custom color. */
-    @media not (-moz-pref("arcturus-active-tab-glow", 3)) {
-      #var-arcturus-active-tab-glow-color {
+    @media (-moz-pref("arcturus-glow-gradient", 0)) {
+      [id^="arcturus-hover-glow-"] {
+        display: none !important;
+      }
+    }
+
+    @media (-moz-pref("arcturus-active-tab-glow", 0)) {
+      [id^="arcturus-active-tab-glow-"] {
         display: none !important;
       }
     }
@@ -84,12 +88,6 @@
     /* The folder color only matters with its Custom color. */
     @media not (-moz-pref("arcturus-folder-color", 1)) {
       #var-arcturus-folder-color {
-        display: none !important;
-      }
-    }
-
-    @media (-moz-pref("arcturus-glow-gradient", 0)) {
-      #arcturus-hover-glow-still {
         display: none !important;
       }
     }

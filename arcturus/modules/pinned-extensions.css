@@ -125,7 +125,8 @@
     content: "";
     position: absolute;
     inset: -0.1px;
-    background: var(--arcturus-hover-glow);
+    background: var(--arcturus-glow);
+    mask-image: var(--arcturus-glow-mask, none);
     background-size: 200% 200%;
     border-radius: var(--arcturus-radius-inner) !important;
     clip-path: inset(0 round var(--arcturus-radius-inner));
@@ -138,15 +139,8 @@
   }
 
   .unified-extensions-item:hover::before {
-    animation-play-state: running;
+    animation-play-state: var(--arcturus-glow-motion, running);
     opacity: 0.5;
-  }
-
-  /* Keep the hover glow still (Tabs and sidebar setting). */
-  @media (-moz-pref("arcturus-hover-glow-still")) {
-    .unified-extensions-item:hover::before {
-      animation-play-state: paused;
-    }
   }
 
   .unified-extensions-item:has(
