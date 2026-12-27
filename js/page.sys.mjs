@@ -99,33 +99,22 @@ Services.mm.loadFrameScript(
  * Presses the one asked for.
  */
 export function skipButtons({ content }, press) {
+  const { document } = content;
+  const clickable = ":is(button, a, [role=button], [tabindex])";
   const names = ["aria-label", "title", "data-testid", "id", "class"];
-  const find = (root, words, not) => {
-    const query = words.flatMap((word) =>
-      names.map((name) => `[${name}*="${word}" i]`),
+  const find = (root, word) =>
+    [...root.querySelectorAll(`${clickable}, ${clickable} *`)].filter(
+      (element) =>
+        names.some((name) => word.test(element.getAttribute(name))) &&
+        !element.closest(":disabled, [aria-disabled=true]"),
     );
-    const start = new RegExp(`(^|[^a-z])(${words.join("|")})(?!${not})`);
-    return [...root.querySelectorAll(query)]
-      .filter((element) =>
-        names.some((name) =>
-          start.test(
-            (element.getAttribute(name) ?? "")
-              .replace(/([a-z])([A-Z])/g, "$1-$2")
-              .toLowerCase(),
-          ),
-        ),
-      )
-      .filter((element) => {
-        const button = element.closest("button, a, [role=button], [tabindex]");
-        return button && !button.disabled && button.ariaDisabled !== "true";
-      });
-  };
+  const play = /(?<![a-z])(play|pause)(?!er|list)|(Play|Pause)(?!er|list)/;
   const besidePlay = (button) => {
     let box = button.parentElement;
-    for (let i = 0; i < 4 && box && box !== content.document.body; i++) {
+    for (let i = 0; i < 4 && box && box !== document.body; i++) {
       if (/carousel|gallery|slide|swiper/i.test(box.getAttribute("class")))
         return false;
-      if (find(box, ["play", "pause"], "er|list").length) return true;
+      if (find(box, play).length) return true;
       box = box.parentElement;
     }
     return false;
@@ -133,14 +122,14 @@ export function skipButtons({ content }, press) {
   // YouTube hides its button on some videos, but it still works: only prefer
   // one that shows. Take the innermost element, where some sites wait for the
   // click.
-  const pick = (words, not) => {
-    const buttons = find(content.document, words, not).filter(besidePlay);
+  const pick = (word) => {
+    const buttons = find(document, word).filter(besidePlay);
     const first = buttons.find((button) => button.checkVisibility()) ?? buttons[0];
     return buttons.findLast((button) => first.contains(button));
   };
   const buttons = {
-    nexttrack: pick(["next"], "js"),
-    previoustrack: pick(["prev"], "iew"),
+    nexttrack: pick(/(?<![a-z])next(?!js)|Next/),
+    previoustrack: pick(/(?<![a-z])prev(?!iew)|Prev(?!iew)/),
   };
   buttons[press]?.click();
   return {

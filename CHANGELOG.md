@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.6.14 (2026-12-27)
+
+- Simpler code for the media player, with no change in how it works.
+
 ## Arcturus 1.6.13 (2026-12-27)
 
 - Next and previous work on any site with its own buttons beside play, not only on YouTube.

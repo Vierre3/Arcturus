@@ -868,7 +868,7 @@
         (event) => {
           event.stopImmediatePropagation();
           setTimeout(() => {
-            if (controller.isActive || signal.aborted) return;
+            if (controller.isActive) return;
             listeners.abort();
             controller.dispatchEvent(new Event("deactivated"));
           }, 1000);
@@ -928,6 +928,11 @@
       };
       for (const type of ["playbackstatechange", "supportedkeyschange"])
         controller.addEventListener(type, updateButton, { signal });
+      const skip = () => {
+        skipped = duration;
+        show(START);
+        updateButton();
+      };
       // A skip stops the music, then changes the title: reset the time with it.
       // A radio changes its title while it plays.
       let title = find("title").textContent;
@@ -936,19 +941,15 @@
         () => {
           if (title === find("title").textContent) return;
           title = find("title").textContent;
-          if (controller.isPlaying && Date.now() - stopped > 1000) return;
-          skipped = duration;
-          show(START);
-          updateButton();
+          if (!controller.isPlaying || Date.now() - stopped < 1000) skip();
         },
         { signal },
       );
       const onMedia = ({ target, data }) => {
         if (target !== browser) return;
         if (data.skipped) {
-          skipped = duration;
-          hold(START);
-          updateButton();
+          held = START;
+          skip();
         } else if (data.loading) {
           hold(controller.getPositionState());
         } else if (held) {
