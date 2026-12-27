@@ -860,6 +860,7 @@
         () => this._updateCardArtwork(card, controller, browser),
         { signal },
       );
+      this._keepLabelsMoving(card, controller, signal);
 
       // Zen counts the seconds by itself, even while the music is loading.
       // Hold the time until the page says that it plays: at the start after a
@@ -900,6 +901,38 @@
       window.messageManager.addMessageListener("Arcturus:Media", onMedia);
       signal.addEventListener("abort", () =>
         window.messageManager.removeMessageListener("Arcturus:Media", onMedia),
+      );
+    }
+
+    // Zen measures the title and artist again whenever the site repeats them,
+    // which sends a long one that scrolls back to its start. Put it back.
+    _keepLabelsMoving(card, controller, signal) {
+      const labels = [
+        ...card.querySelectorAll(".zen-media-title, .zen-media-artist"),
+      ];
+      let before = [];
+      // Capturing runs before Zen's own listener, the other one after it.
+      controller.addEventListener(
+        "metadatachange",
+        () => {
+          before = labels.map((label) => ({
+            text: label.textContent,
+            time: label.getAnimations()[0]?.currentTime,
+          }));
+        },
+        { capture: true, signal },
+      );
+      controller.addEventListener(
+        "metadatachange",
+        () => {
+          labels.forEach((label, i) => {
+            const [animation] = label.getAnimations();
+            const { text, time } = before[i];
+            if (animation && time && text === label.textContent)
+              animation.currentTime = time;
+          });
+        },
+        { signal },
       );
     }
 

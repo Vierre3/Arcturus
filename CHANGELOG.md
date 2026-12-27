@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.6.8 (2026-12-27)
+
+- The open media player no longer jumps when the next video loads: the close button stays in place and a long title keeps scrolling.
+
 ## Arcturus 1.6.7 (2026-12-27)
 
 - The media player's time waits while the music loads: at 0:00 after a skip, on YouTube too, and where you dropped the handle after a drag.
