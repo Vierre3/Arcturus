@@ -31,7 +31,7 @@
       min-width: 0 !important;
       max-width: none !important;
       padding: 0 !important;
-      border-radius: var(--var-arcturus-pip-button-radius, 28%) !important;
+      border-radius: var(--arcturus-radius-inner) !important;
       background-color: transparent !important;
       background-size: 75% !important;
       fill: white !important;

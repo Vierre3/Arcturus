@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.6.3 (2026-12-27)
+
+- The picture-in-picture buttons follow the Corner radius setting, like the media player and sidebar buttons, instead of a setting of their own.
+
 ## Arcturus 1.6.2 (2026-12-27)
 
 - The glow on hover and the glow on the selected tab have the same options: Zen color, tab icon color, monochrome, rainbow or three colors of your own, at the bottom or on the whole tab, moving or still.

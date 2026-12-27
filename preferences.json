@@ -1526,17 +1526,6 @@
     "margin": "12px 0"
   },
   {
-    "type": "string",
-    "property": "var-arcturus-pip-button-radius",
-    "label": "Roundness of the buttons",
-    "defaultValue": "28%",
-    "placeholder": "e.g. 28%",
-    "min": 0,
-    "max": 50,
-    "unit": "%",
-    "margin": "12px 0"
-  },
-  {
     "type": "separator",
     "label": "📺 Video window",
     "margin": "16px 0 12px"

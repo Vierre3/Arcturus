@@ -354,7 +354,7 @@
             --arcturus-ui-font-custom: ${this.cssValueOf("arcturus-ui-font-custom")} !important;
           }
           .controlsOverlay > #pictureInPictureToggle {
-            --var-arcturus-pip-button-radius: ${this.cssValueOf("pip-button-radius")};
+            --arcturus-radius-inner: max(4px, calc(${this.cssValueOf("arcturus-border-radius")} - 4px));
             --arcturus-pip-button-inset: ${position === 2 || position === 4 ? "0 auto 0 0" : "0 0 0 auto"};
             --arcturus-pip-button-top: ${position >= 3 ? "var(--edge)" : "auto"};
           }`;

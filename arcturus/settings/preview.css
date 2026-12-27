@@ -1182,7 +1182,7 @@
   width: 30px;
   height: 30px;
   margin-top: 125px;
-  border-radius: var(--var-arcturus-pip-button-radius, 28%);
+  border-radius: var(--arcturus-radius-inner);
   background: rgb(0 0 0 / 45%);
   color: white;
 
