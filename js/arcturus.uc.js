@@ -926,6 +926,11 @@
       controller.addEventListener(
         "metadatachange",
         () => {
+          // YouTube drops the artist for a moment while a video loads, and the
+          // player shrinks without that line. Same title: keep the artist.
+          const [title, artist] = labels;
+          if (title.textContent === before[0].text && !artist.textContent)
+            artist.textContent = before[1].text;
           labels.forEach((label, i) => {
             const [animation] = label.getAnimations();
             const { text, time } = before[i];
@@ -1062,10 +1067,20 @@
         overlay.className = this.OVERLAY_CLASS;
         card.prepend(overlay);
       }
-      overlay.style.setProperty(
-        "--arcturus-media-cover-url",
-        `url(${JSON.stringify(coverUrl)})`,
-      );
+      // Keep the last picture until the next one is ready to be drawn.
+      if (overlay.coverUrl !== coverUrl) {
+        overlay.coverUrl = coverUrl;
+        const image = new Image();
+        image.src = coverUrl;
+        const apply = () => {
+          if (overlay.coverUrl !== coverUrl) return;
+          overlay.style.setProperty(
+            "--arcturus-media-cover-url",
+            `url(${JSON.stringify(coverUrl)})`,
+          );
+        };
+        image.decode().then(apply, apply);
+      }
       overlay.classList.add("visible");
       card.setAttribute("arcturus-has-cover-art", "true");
       card.setAttribute("arcturus-media-background-style", this.backgroundStyle);

@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.6.11 (2026-12-27)
+
+- The media player keeps its picture and artist until the next ones are ready, so it no longer flashes or jumps on a skip.
+
 ## Arcturus 1.6.10 (2026-12-27)
 
 - The media player always shows its picture-in-picture button, grayed out when there is no video to use it on.
