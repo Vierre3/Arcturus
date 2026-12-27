@@ -31,11 +31,13 @@ Hold Option or Ctrl and press Tab to go through your recent tabs. The previews s
 
 ## Search from one bar
 
-Type, and the bar itself tells you what Enter does: **Search with Google**, or whichever search engine you use. On a site with its own search, such as YouTube, Wikipedia or GitHub, its name appears on the right. Press Tab, then Enter, to search there instead. Where the site allows it, the results open in the page you are on, as with its own search box.
+The blank bar tells you where your search goes: **Search with Google**, or whichever search engine you use.
+
+On a site with its own search, such as YouTube, Wikipedia or GitHub, its name appears on the right. Press Tab, then Enter, to search there instead. If you type the start of something you have searched on that site before, the rest appears in gray and is searched there too. Where the site allows it, the results open in the page you are on, as with its own search box.
 
 Under it are your past searches, pages you have visited and your open tabs, including those in other workspaces.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.3.12" alt="The Arcturus address bar in Zen Browser: Search with Google written after the text, YouTube on the right, and past searches, a visited page and open tabs listed under it" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.7.0" alt="The Arcturus address bar in Zen Browser: the end of a past search in gray after the typed text, the Tab key and Search in YouTube on the right, and past searches, visited pages and open tabs listed under it" width="100%"></p>
 
 ## Screenshots with the right corners
 
