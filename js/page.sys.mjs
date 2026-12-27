@@ -63,17 +63,29 @@ function followMedia(frame) {
   let current = null;
   let loading = false;
   const onMedia = ({ type, target }) => {
+    // Left over from the page before.
+    if (current && Cu.isDeadWrapper(current)) current = null;
     // Silent videos, such as previews under the mouse, are not the music.
-    if (type === "playing" && !target.muted) current = target;
+    // The next song can also start in another video, once this one has stopped.
+    const next =
+      type === "play" && !target.muted && target !== current && current?.paused;
+    if (next || (type === "playing" && !target.muted)) current = target;
     if (target !== current) return;
-    const skipped = type === "emptied";
+    const skipped = next || type === "emptied";
     const now =
       target.seeking || target.readyState < (target.paused && !skipped ? 1 : 3);
     if (now === loading && !skipped) return;
     loading = now;
     frame.sendAsyncMessage("Arcturus:Media", { loading, skipped });
   };
-  for (const type of ["emptied", "seeking", "seeked", "waiting", "playing"])
+  for (const type of [
+    "emptied",
+    "play",
+    "playing",
+    "seeked",
+    "seeking",
+    "waiting",
+  ])
     frame.addEventListener(type, onMedia, true);
 }
 Services.mm.loadFrameScript(

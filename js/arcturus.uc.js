@@ -866,37 +866,81 @@
       // Zen counts the seconds by itself, even while the music is loading.
       // Hold the time until the page says that it plays: at the start after a
       // skip, where you dropped the handle after a drag.
+      const find = (name) => card.querySelector(`.zen-media-${name}`);
       let held = null;
       let own = false;
+      let { duration } = controller.getPositionState();
+      let skipped = null;
       const show = (state) => {
         own = true;
         controller.dispatchEvent(
           new PositionStateEvent("positionstatechange", state),
         );
         own = false;
+        // Zen leaves the old time when it does not know the new one.
+        if (state.duration) return;
+        find("current-time").textContent = "0:00";
+        find("duration").textContent = "0:00";
+        find("progress-bar").value = 0;
       };
+      const START = { position: 0, duration: 0, playbackRate: 1 };
       const hold = ({ position, duration, playbackRate }) => {
         held = { position, duration, playbackRate };
         show({ ...held, playbackRate: 0 });
       };
       controller.addEventListener(
         "positionstatechange",
-        (event) => held && !own && hold(event),
+        (event) => {
+          if (own) return;
+          // YouTube can send the old video's time once more after a skip.
+          if (held && event.duration === skipped) return hold(START);
+          duration = event.duration;
+          if (held) return hold(event);
+          skipped = null;
+          updateButton();
+        },
+        { signal },
+      );
+      // YouTube says "playing" as soon as you skip. Show a grayed out play button
+      // until the next song is really there.
+      let stopped = 0;
+      const updateButton = () => {
+        const { isPlaying, supportedKeys } = controller;
+        if (!isPlaying) stopped = Date.now();
+        const loading = isPlaying && skipped !== null;
+        card.classList.toggle("playing", isPlaying && !loading);
+        find("playpause-button").disabled =
+          loading || !supportedKeys.includes("playpause");
+      };
+      for (const type of ["playbackstatechange", "supportedkeyschange"])
+        controller.addEventListener(type, updateButton, { signal });
+      // A skip stops the music, then changes the title: reset the time with it.
+      // A radio changes its title while it plays.
+      let title = find("title").textContent;
+      controller.addEventListener(
+        "metadatachange",
+        () => {
+          if (title === find("title").textContent) return;
+          title = find("title").textContent;
+          if (controller.isPlaying && Date.now() - stopped > 1000) return;
+          skipped = duration;
+          show(START);
+          updateButton();
+        },
         { signal },
       );
       const onMedia = ({ target, data }) => {
         if (target !== browser) return;
         if (data.skipped) {
-          hold({ position: 0, duration: 0, playbackRate: 1 });
-          const find = (name) => card.querySelector(`.zen-media-${name}`);
-          find("current-time").textContent = "0:00";
-          find("duration").textContent = "0:00";
-          find("progress-bar").value = 0;
+          skipped = duration;
+          hold(START);
+          updateButton();
         } else if (data.loading) {
           hold(controller.getPositionState());
         } else if (held) {
           show(held);
-          held = null;
+          held = skipped = null;
+          updateButton();
         }
       };
       window.messageManager.addMessageListener("Arcturus:Media", onMedia);

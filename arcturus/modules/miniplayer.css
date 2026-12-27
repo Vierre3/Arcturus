@@ -225,6 +225,14 @@ zen-workspace {
   }
 }
 
+/* Load both icons in advance, or the button is empty for a frame when they swap. */
+.zen-media-playpause-button {
+  background-image:
+    url("chrome://browser/skin/zen-icons/media-play.svg"),
+    url("chrome://browser/skin/zen-icons/media-pause.svg") !important;
+  background-size: 0 !important;
+}
+
 /* Zen looks for this icon in a folder that no longer has it. The drawing is 13
    of 16 units high and centered on 8, 8.5: frame it around that point, so it is
    as high as the close icon (10 of 16) and level with it. */

@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.6.12 (2026-12-27)
+
+- The media player's time goes back to 0:00 together with the new title, and no longer stays stuck on the old time.
+- The play button is grayed out while the next song loads, and no longer disappears for an instant.
+
 ## Arcturus 1.6.11 (2026-12-27)
 
 - The media player keeps its picture and artist until the next ones are ready, so it no longer flashes or jumps on a skip.
