@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.6.13 (2026-12-27)
+
+- Next and previous work on any site with its own buttons beside play, not only on YouTube.
+- The media player no longer disappears after a skip on sites such as Bandcamp.
+
 ## Arcturus 1.6.12 (2026-12-27)
 
 - The media player's time goes back to 0:00 together with the new title, and no longer stays stuck on the old time.

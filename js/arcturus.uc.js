@@ -16,7 +16,7 @@
     } catch {}
   }
 
-  const { runInPage } = ChromeUtils.importESModule(
+  const { runInPage, skipButtons } = ChromeUtils.importESModule(
     "chrome://sine/content/arcturus/js/page.sys.mjs",
   );
 
@@ -861,7 +861,21 @@
       update();
       controller.addEventListener("metadatachange", update, { signal });
       this._keepLabelsMoving(card, controller, signal);
-      this._addYoutubeButtons(card, controller, browser, signal);
+      // On some sites a skip ends the media for an instant, and Zen removes the
+      // player for good. Tell Zen only if the media does not come back.
+      controller.addEventListener(
+        "deactivated",
+        (event) => {
+          event.stopImmediatePropagation();
+          setTimeout(() => {
+            if (controller.isActive || signal.aborted) return;
+            listeners.abort();
+            controller.dispatchEvent(new Event("deactivated"));
+          }, 1000);
+        },
+        { capture: true, signal },
+      );
+      this._addSkipButtons(card, controller, browser, signal);
 
       // Zen counts the seconds by itself, even while the music is loading.
       // Hold the time until the page says that it plays: at the start after a
@@ -986,31 +1000,31 @@
       );
     }
 
-    // YouTube tells the browser about its next and previous buttons only now
-    // and then, which grays out the player's. Press the page's own instead.
-    _addYoutubeButtons(card, controller, browser, signal) {
-      const keys = { nexttrack: "next", previoustrack: "prev" };
+    // Sites do not always tell the browser about their next and previous
+    // buttons, YouTube only now and then, which grays out the player's. Press
+    // the page's own instead, when it has them.
+    _addSkipButtons(card, controller, browser, signal) {
+      const keys = ["nexttrack", "previoustrack"];
       const button = (key) => card.querySelector(`.zen-media-${key}-button`);
+      const announced = (key) => controller.supportedKeys.includes(key);
+      let found = {};
       const enable = () => {
-        if (!/^https:\/\/www\.youtube\.com\/watch\?/.test(browser.currentURI.spec))
-          return;
-        for (const key in keys) button(key).disabled = false;
+        for (const key of keys)
+          button(key).disabled = !announced(key) && !found[key];
       };
-      enable();
-      for (const type of ["supportedkeyschange", "metadatachange"])
-        controller.addEventListener(type, enable, { signal });
-      for (const [key, name] of Object.entries(keys)) {
+      const look = async () => {
+        enable();
+        if (keys.every(announced)) return;
+        found = (await runInPage(browser, skipButtons)) ?? {};
+        if (!signal.aborted) enable();
+      };
+      look();
+      controller.addEventListener("supportedkeyschange", look, { signal });
+      card.addEventListener("mouseenter", look, { signal });
+      for (const key of keys) {
         button(key).addEventListener(
           "command",
-          () => {
-            if (controller.supportedKeys.includes(key)) return;
-            runInPage(
-              browser,
-              ({ content }, selector) =>
-                content.document.querySelector(selector)?.click(),
-              `.ytp-${name}-button`,
-            );
-          },
+          () => announced(key) || runInPage(browser, skipButtons, key),
           { signal },
         );
       }

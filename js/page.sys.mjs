@@ -93,6 +93,62 @@ Services.mm.loadFrameScript(
   true,
 );
 
+/**
+ * Runs in the page: which of the next and previous buttons its player has. They
+ * sit beside a play button, unlike those of a gallery or a list of pages.
+ * Presses the one asked for.
+ */
+export function skipButtons({ content }, press) {
+  const names = ["aria-label", "title", "data-testid", "id", "class"];
+  const find = (root, words, not) => {
+    const query = words.flatMap((word) =>
+      names.map((name) => `[${name}*="${word}" i]`),
+    );
+    const start = new RegExp(`(^|[^a-z])(${words.join("|")})(?!${not})`);
+    return [...root.querySelectorAll(query)]
+      .filter((element) =>
+        names.some((name) =>
+          start.test(
+            (element.getAttribute(name) ?? "")
+              .replace(/([a-z])([A-Z])/g, "$1-$2")
+              .toLowerCase(),
+          ),
+        ),
+      )
+      .filter((element) => {
+        const button = element.closest("button, a, [role=button], [tabindex]");
+        return button && !button.disabled && button.ariaDisabled !== "true";
+      });
+  };
+  const besidePlay = (button) => {
+    let box = button.parentElement;
+    for (let i = 0; i < 4 && box && box !== content.document.body; i++) {
+      if (/carousel|gallery|slide|swiper/i.test(box.getAttribute("class")))
+        return false;
+      if (find(box, ["play", "pause"], "er|list").length) return true;
+      box = box.parentElement;
+    }
+    return false;
+  };
+  // YouTube hides its button on some videos, but it still works: only prefer
+  // one that shows. Take the innermost element, where some sites wait for the
+  // click.
+  const pick = (words, not) => {
+    const buttons = find(content.document, words, not).filter(besidePlay);
+    const first = buttons.find((button) => button.checkVisibility()) ?? buttons[0];
+    return buttons.findLast((button) => first.contains(button));
+  };
+  const buttons = {
+    nexttrack: pick(["next"], "js"),
+    previoustrack: pick(["prev"], "iew"),
+  };
+  buttons[press]?.click();
+  return {
+    nexttrack: !!buttons.nexttrack,
+    previoustrack: !!buttons.previoustrack,
+  };
+}
+
 /* ------------------ Screenshots cut to the element's shape ------------------ */
 
 /**
