@@ -74,13 +74,13 @@
     }
 
     @media (-moz-pref("arcturus-glow-gradient", 0)) {
-      [id^="arcturus-hover-glow-"] {
+      :is(#arcturus-hover-glow-style, #arcturus-hover-glow-still) {
         display: none !important;
       }
     }
 
     @media (-moz-pref("arcturus-active-tab-glow", 0)) {
-      [id^="arcturus-active-tab-glow-"] {
+      :is(#arcturus-active-tab-glow-style, #arcturus-active-tab-glow-still) {
         display: none !important;
       }
     }

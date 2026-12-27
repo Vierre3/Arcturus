@@ -657,7 +657,7 @@
   },
   {
     "type": "separator",
-    "label": "🌈 Glow on hover",
+    "label": "🌈 Glow",
     "margin": "16px 0 12px"
   },
   {
@@ -747,11 +747,6 @@
     "label": "Keep the hover glow still",
     "defaultValue": false,
     "margin": "12px 0"
-  },
-  {
-    "type": "separator",
-    "label": "✨ Glow on the selected tab",
-    "margin": "16px 0 12px"
   },
   {
     "type": "dropdown",

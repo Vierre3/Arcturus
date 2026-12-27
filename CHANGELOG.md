@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.6.6 (2026-12-27)
+
+- Both glows are in one Glow block of the settings, and the glow on the selected tab always shows its name.
+
 ## Arcturus 1.6.5 (2026-12-27)
 
 - The media player goes back to 0:00 when you skip, instead of keeping the old time until the next video has loaded.
