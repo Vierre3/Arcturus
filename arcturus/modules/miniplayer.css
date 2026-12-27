@@ -232,12 +232,11 @@ zen-workspace {
   list-style-image: url("resource://content-accessible/media/picture-in-picture-open.svg#svgView(viewBox(-2.4,-1.9,20.8,20.8))") !important;
 }
 
-/* Zen takes this button away while a video loads. Keep its place, or the close
-   button moves over and back at every skip. */
+/* Zen takes this button away without a video, even while one loads, which moves
+   the close button at every skip. Keep it: the script grays it out instead. */
 .zen-media-card:not([can-pip], [media-sharing]) {
   .zen-media-pip-button {
     display: flex !important;
-    visibility: hidden;
   }
 
   .zen-media-info-vbox {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.6.10 (2026-12-27)
+
+- The media player always shows its picture-in-picture button, grayed out when there is no video to use it on.
+
 ## Arcturus 1.6.9 (2026-12-27)
 
 - The media player's next and previous buttons are no longer grayed out on YouTube videos.

@@ -853,13 +853,13 @@
       const listeners = new AbortController();
       const { signal } = listeners;
       this.cardControllers.set(card, { controller, browser, listeners });
-      this._updateCardArtwork(card, controller, browser);
-
-      controller.addEventListener(
-        "metadatachange",
-        () => this._updateCardArtwork(card, controller, browser),
-        { signal },
-      );
+      const update = () => {
+        this._updateCardArtwork(card, controller, browser);
+        card.querySelector(".zen-media-pip-button").disabled =
+          !card.hasAttribute("can-pip");
+      };
+      update();
+      controller.addEventListener("metadatachange", update, { signal });
       this._keepLabelsMoving(card, controller, signal);
       this._addYoutubeButtons(card, controller, browser, signal);
 
