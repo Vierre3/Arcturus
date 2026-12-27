@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.6.9 (2026-12-27)
+
+- The media player's next and previous buttons are no longer grayed out on YouTube videos.
+
 ## Arcturus 1.6.8 (2026-12-27)
 
 - The open media player no longer jumps when the next video loads: the close button stays in place and a long title keeps scrolling.

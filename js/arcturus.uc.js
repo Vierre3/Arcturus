@@ -861,6 +861,7 @@
         { signal },
       );
       this._keepLabelsMoving(card, controller, signal);
+      this._addYoutubeButtons(card, controller, browser, signal);
 
       // Zen counts the seconds by itself, even while the music is loading.
       // Hold the time until the page says that it plays: at the start after a
@@ -934,6 +935,36 @@
         },
         { signal },
       );
+    }
+
+    // YouTube tells the browser about its next and previous buttons only now
+    // and then, which grays out the player's. Press the page's own instead.
+    _addYoutubeButtons(card, controller, browser, signal) {
+      const keys = { nexttrack: "next", previoustrack: "prev" };
+      const button = (key) => card.querySelector(`.zen-media-${key}-button`);
+      const enable = () => {
+        if (!/^https:\/\/www\.youtube\.com\/watch\?/.test(browser.currentURI.spec))
+          return;
+        for (const key in keys) button(key).disabled = false;
+      };
+      enable();
+      for (const type of ["supportedkeyschange", "metadatachange"])
+        controller.addEventListener(type, enable, { signal });
+      for (const [key, name] of Object.entries(keys)) {
+        button(key).addEventListener(
+          "command",
+          () => {
+            if (controller.supportedKeys.includes(key)) return;
+            runInPage(
+              browser,
+              ({ content }, selector) =>
+                content.document.querySelector(selector)?.click(),
+              `.ytp-${name}-button`,
+            );
+          },
+          { signal },
+        );
+      }
     }
 
     _pruneCards() {
