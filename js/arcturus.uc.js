@@ -855,28 +855,52 @@
       this.cardControllers.set(card, { controller, browser, listeners });
       this._updateCardArtwork(card, controller, browser);
 
-      // After a skip the title is new at once, but Zen keeps the old time until
-      // the next video has loaded. Show 0:00 until it plays.
-      const find = (name) => card.querySelector(`.zen-media-${name}`);
-      let title = find("title").textContent;
-      let changed = 0;
-      const resetTime = () => {
-        if (controller.isPlaying || Date.now() - changed > 1000) return;
-        find("current-time").textContent = find("duration").textContent = "0:00";
-        find("progress-bar").value = 0;
-      };
       controller.addEventListener(
         "metadatachange",
-        () => {
-          this._updateCardArtwork(card, controller, browser);
-          if (title === find("title").textContent) return;
-          title = find("title").textContent;
-          changed = Date.now();
-          resetTime();
-        },
+        () => this._updateCardArtwork(card, controller, browser),
         { signal },
       );
-      controller.addEventListener("playbackstatechange", resetTime, { signal });
+
+      // Zen counts the seconds by itself, even while the music is loading.
+      // Hold the time until the page says that it plays: at the start after a
+      // skip, where you dropped the handle after a drag.
+      let held = null;
+      let own = false;
+      const show = (state) => {
+        own = true;
+        controller.dispatchEvent(
+          new PositionStateEvent("positionstatechange", state),
+        );
+        own = false;
+      };
+      const hold = ({ position, duration, playbackRate }) => {
+        held = { position, duration, playbackRate };
+        show({ ...held, playbackRate: 0 });
+      };
+      controller.addEventListener(
+        "positionstatechange",
+        (event) => held && !own && hold(event),
+        { signal },
+      );
+      const onMedia = ({ target, data }) => {
+        if (target !== browser) return;
+        if (data.skipped) {
+          hold({ position: 0, duration: 0, playbackRate: 1 });
+          const find = (name) => card.querySelector(`.zen-media-${name}`);
+          find("current-time").textContent = "0:00";
+          find("duration").textContent = "0:00";
+          find("progress-bar").value = 0;
+        } else if (data.loading) {
+          hold(controller.getPositionState());
+        } else if (held) {
+          show(held);
+          held = null;
+        }
+      };
+      window.messageManager.addMessageListener("Arcturus:Media", onMedia);
+      signal.addEventListener("abort", () =>
+        window.messageManager.removeMessageListener("Arcturus:Media", onMedia),
+      );
     }
 
     _pruneCards() {

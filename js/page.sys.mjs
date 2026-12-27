@@ -52,6 +52,35 @@ Services.mm.loadFrameScript(
   true,
 );
 
+/* ------------------ Is the music playing or still loading? ------------------ */
+
+/**
+ * Runs in every tab: tells the media player when what is playing has to load,
+ * after a skip or a jump, and when it is back. Only the page knows it: the
+ * browser says "playing" all along.
+ */
+function followMedia(frame) {
+  let current = null;
+  let loading = false;
+  const onMedia = ({ type, target }) => {
+    // Silent videos, such as previews under the mouse, are not the music.
+    if (type === "playing" && !target.muted) current = target;
+    if (target !== current) return;
+    const skipped = type === "emptied";
+    const now =
+      target.seeking || target.readyState < (target.paused && !skipped ? 1 : 3);
+    if (now === loading && !skipped) return;
+    loading = now;
+    frame.sendAsyncMessage("Arcturus:Media", { loading, skipped });
+  };
+  for (const type of ["emptied", "seeking", "seeked", "waiting", "playing"])
+    frame.addEventListener(type, onMedia, true);
+}
+Services.mm.loadFrameScript(
+  `data:,${encodeURIComponent(`(${followMedia})(this)`)}`,
+  true,
+);
+
 /* ------------------ Screenshots cut to the element's shape ------------------ */
 
 /**

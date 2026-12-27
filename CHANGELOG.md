@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.6.7 (2026-12-27)
+
+- The media player's time waits while the music loads: at 0:00 after a skip, on YouTube too, and where you dropped the handle after a drag.
+
 ## Arcturus 1.6.6 (2026-12-27)
 
 - Both glows are in one Glow block of the settings, and the glow on the selected tab always shows its name.
