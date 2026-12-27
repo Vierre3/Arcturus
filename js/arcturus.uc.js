@@ -850,20 +850,39 @@
 
     _bindCard(card, controller, browser) {
       if (!controller?.getMetadata || this.cardControllers.has(card)) return;
-      const onMetadataChange = () =>
-        this._updateCardArtwork(card, controller, browser);
-      controller.addEventListener("metadatachange", onMetadataChange);
-      this.cardControllers.set(card, { controller, browser, onMetadataChange });
+      const listeners = new AbortController();
+      const { signal } = listeners;
+      this.cardControllers.set(card, { controller, browser, listeners });
       this._updateCardArtwork(card, controller, browser);
+
+      // After a skip the title is new at once, but Zen keeps the old time until
+      // the next video has loaded. Show 0:00 until it plays.
+      const find = (name) => card.querySelector(`.zen-media-${name}`);
+      let title = find("title").textContent;
+      let changed = 0;
+      const resetTime = () => {
+        if (controller.isPlaying || Date.now() - changed > 1000) return;
+        find("current-time").textContent = find("duration").textContent = "0:00";
+        find("progress-bar").value = 0;
+      };
+      controller.addEventListener(
+        "metadatachange",
+        () => {
+          this._updateCardArtwork(card, controller, browser);
+          if (title === find("title").textContent) return;
+          title = find("title").textContent;
+          changed = Date.now();
+          resetTime();
+        },
+        { signal },
+      );
+      controller.addEventListener("playbackstatechange", resetTime, { signal });
     }
 
     _pruneCards() {
       for (const [card, entry] of this.cardControllers) {
         if (card.isConnected) continue;
-        entry.controller.removeEventListener(
-          "metadatachange",
-          entry.onMetadataChange,
-        );
+        entry.listeners.abort();
         this.cardControllers.delete(card);
       }
     }
@@ -985,10 +1004,7 @@
       this.cardObserver?.disconnect();
       this.cardObserver = null;
       for (const [card, entry] of this.cardControllers) {
-        entry.controller.removeEventListener(
-          "metadatachange",
-          entry.onMetadataChange,
-        );
+        entry.listeners.abort();
         this._removeCardArtwork(card);
       }
       this.cardControllers.clear();
