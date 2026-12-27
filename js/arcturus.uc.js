@@ -2109,9 +2109,13 @@
    * Firefox offers the search of the site you are on in the address bar. This
    * shows it as a tag in the bar, searches in the page itself where it can, so
    * the site swaps its content as with its own search bar, and lets Enter use it.
-   * The web search that Enter does otherwise is written in the bar too.
+   * The blank bar names the web search that Enter does otherwise. While you type,
+   * the bar adds the end of the last search on the site that starts the same.
    */
   class ArcturusSiteSearchModule {
+    /** That last search, whole. */
+    lastSearch = "";
+
     async init() {
       await Arcturus.ready;
       const { ActionsProviderContextualSearch: provider } =
@@ -2119,6 +2123,7 @@
           "moz-src:///browser/components/urlbar/ActionsProviderContextualSearch.sys.mjs",
         );
       this.addTag();
+      this.namePlaceholder();
       this.moveByRow();
       const { pickElement } = gURLBar;
       gURLBar.pickElement = async (element, event) => {
@@ -2130,7 +2135,7 @@
           gURLBar.controller.userSelectionBehavior === "none" &&
           this.entersSite(gURLBar.view.getResultFromElement(element));
         if (enter || element?.closest('[data-action="contextual-search"]')) {
-          const searchString = gURLBar.value.trim();
+          const searchString = (gURLBar.value + this.ending.textContent).trim();
           const query = {
             searchString,
             trimmedSearchString: searchString,
@@ -2149,6 +2154,8 @@
           const controller = { browserWindow, input: gURLBar };
           const [offer] = (await provider.queryActions(query, controller)) ?? [];
           if (offer?.key === "contextual-search") {
+            // As after any result, or Zen brings the typed text back next time.
+            gURLBar._zenHandleUrlbarClose?.(true, true);
             gURLBar.view.close();
             gURLBar.handleRevert();
             gBrowser.selectedBrowser.focus();
@@ -2183,16 +2190,21 @@
       tag.id = "arcturus-site-search";
       const icon = document.createElement("img");
       const name = document.createElement("span");
-      tag.append(icon, name);
+      // The icon and the name finish it.
+      const hint = document.createElement("span");
+      hint.id = "arcturus-search-hint";
+      hint.textContent = "Search in";
+      tag.append(hint, icon, name);
       // Keep the focus in the bar, or its list would close before the click.
       tag.addEventListener("mousedown", (event) => event.preventDefault());
       tag.addEventListener("click", (event) =>
         gURLBar.pickElement(this.offer, event),
       );
       document.getElementById("zen-site-search-hint").after(tag);
-      const web = (this.web = document.createElement("span"));
-      web.id = "arcturus-web-search";
-      gURLBar.querySelector(".urlbar-input-box").after(web);
+      this.ending = document.createElement("span");
+      this.ending.id = "arcturus-search-ending";
+      gURLBar.querySelector(".urlbar-input-box").append(this.ending);
+      gURLBar.addEventListener("input", this.showEnding);
 
       const { onQueryResults } = view;
       view.onQueryResults = (context) => {
@@ -2207,19 +2219,85 @@
             ).l10nArgs.engine;
         }
         const [first] = context.results;
-        const engine = first?.heuristic && first.payload.engine;
-        if (engine)
-          document.l10n.setAttributes(
-            web,
-            "urlbar-result-action-search-w-engine",
-            { engine },
-          );
-        gURLBar.toggleAttribute("arcturus-searches-web", !!engine);
+        gURLBar.toggleAttribute(
+          "arcturus-searches-web",
+          !!(first?.heuristic && first.payload.engine),
+        );
         gURLBar.toggleAttribute(
           "arcturus-enter-searches-site",
           !!offer && this.entersSite(first),
         );
+        this.findLastSearch(context, offer);
       };
+    }
+
+    /** Zen's says "Search...", without the engine. */
+    namePlaceholder() {
+      const { _setPlaceholder } = gURLBar;
+      gURLBar._setPlaceholder = async (name) => {
+        _setPlaceholder.call(gURLBar, name);
+        const engine = gURLBar.controller.engineStore.default?.name;
+        if (!engine) return;
+        const text = await document.l10n.formatValue(
+          "urlbar-result-action-search-w-engine",
+          { engine },
+        );
+        if (gURLBar.searchMode) return;
+        gURLBar.inputField.removeAttribute("data-l10n-id");
+        gURLBar.inputField.placeholder = text;
+      };
+      gURLBar.updatePlaceholder();
+      gURLBar.addEventListener("searchmodechanged", this.onSearchMode);
+    }
+
+    /** Zen's list of actions has no text of its own, and is no web search. */
+    onSearchMode = () => {
+      if (gURLBar.inputField.dataset.l10nId === "undefined")
+        document.l10n.setAttributes(
+          gURLBar.inputField,
+          "zen-singletoolbar-urlbar-placeholder-with-name",
+        );
+    };
+
+    /** Only while the bar holds the start of it, not the address of a result. */
+    showEnding = () => {
+      const { value } = gURLBar;
+      this.ending.textContent =
+        value && this.lastSearch.toLowerCase().startsWith(value.toLowerCase())
+          ? this.lastSearch.slice(value.length)
+          : "";
+    };
+
+    async findLastSearch(context, offer) {
+      const text = context.searchString.toLowerCase();
+      let found;
+      if (offer && text && gURLBar.hasAttribute("zen-floating-urlbar")) {
+        const db = await PlacesUtils.promiseLargeCacheDBConnection();
+        const rows = await db.executeCached(
+          `SELECT url FROM moz_places
+           WHERE rev_host BETWEEN get_unreversed_host(:site || '.') || '.'
+                              AND get_unreversed_host(:site || '.') || '/'
+             AND url LIKE :pattern
+           ORDER BY last_visit_date DESC`,
+          {
+            site: Services.eTLD.getSchemelessSite(gBrowser.currentURI),
+            // The rest can be written in several ways in an address.
+            pattern: `%=${text.match(/^[a-z0-9]*/)[0]}%`,
+          },
+        );
+        found = rows
+          .flatMap((row) => [
+            ...new URL(row.getResultByName("url")).searchParams,
+          ])
+          .find(
+            ([name, value]) =>
+              /^[kqs]$|keyword|query|search|term|text/i.test(name) &&
+              value.toLowerCase().startsWith(text),
+          );
+      }
+      if (gURLBar.view.queryContext !== context) return;
+      this.lastSearch = found?.[1] ?? "";
+      this.showEnding();
     }
 
     /** Tab, Up and Down go to the next result, Left and Right to its buttons. */
@@ -2243,6 +2321,7 @@
         gURLBar.removeAttribute("arcturus-enter-searches-site");
         do next(options.reverse);
         while (place()[0] > 0);
+        this.showEnding();
       };
       this.onKey = (event) => {
         const right = event.key === "ArrowRight";
@@ -2344,8 +2423,12 @@
       delete gURLBar.view.onQueryResults;
       delete gURLBar.view.selectBy;
       gURLBar.removeEventListener("keydown", this.onKey, true);
+      gURLBar.removeEventListener("input", this.showEnding);
       this.tag?.remove();
-      this.web?.remove();
+      this.ending?.remove();
+      gURLBar.removeEventListener("searchmodechanged", this.onSearchMode);
+      delete gURLBar._setPlaceholder;
+      gURLBar.updatePlaceholder();
     }
   }
 

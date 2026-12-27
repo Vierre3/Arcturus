@@ -185,7 +185,7 @@ function scene(page) {
   for (const part of preview.querySelectorAll("[data-for]"))
     part.hidden = !part.dataset.for.split(", ").includes(page);
   preview.querySelector(".sidebar .bar p").textContent =
-    page === "Empty page" ? "Search..." : "moontube.example";
+    page === "Empty page" ? "Search with Google" : "moontube.example";
 }
 
 /** Fills in what CSS can't read from the settings: texts and numbers. */

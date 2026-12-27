@@ -1546,7 +1546,7 @@
       font-size: 14px;
       font-weight: 400;
       opacity: 0.7;
-      content: "Search...";
+      content: "Search with Google";
     }
   }
 
@@ -1555,10 +1555,38 @@
   }
 }
 
-/* The site's search takes the place of the web's. */
-@media (-moz-pref("arcturus-site-search-enter")) and (-moz-pref("browser.urlbar.secondaryActions.featureGate")) {
-  #preview[data-page="Address bar"] .typed span {
-    display: none;
+/* As in urlbar.css, the end of a past search on the site. */
+#preview .open-bar {
+  & .typed span {
+    opacity: 0.35;
+    font-weight: inherit;
+
+    @media (-moz-pref("arcturus-site-search-enter")) {
+      opacity: 1;
+    }
+
+    @media not (-moz-pref("browser.urlbar.secondaryActions.featureGate")) {
+      display: none;
+    }
+  }
+
+  & .hint {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-weight: 400;
+
+    & kbd {
+      padding: 5px 7px;
+      border-radius: 4px;
+      background: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 8%));
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 10%);
+      font: 600 13px / 11px system-ui;
+    }
+
+    @media (-moz-pref("arcturus-site-search-enter")) {
+      display: none;
+    }
   }
 }
 

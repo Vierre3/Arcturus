@@ -88,8 +88,8 @@
   border-radius: var(--arcturus-radius-inner) !important;
 }
 
-/* What Enter does, dimmed after the typed text, and the search of the site you
- * are on, a tag at the end. Both are in the bar instead of in rows. */
+/* The search of the site you are on is a tag at the end of the bar instead of a
+ * row, and the blank bar names the web search. */
 .urlbarView-row:has([data-action="contextual-search"]) {
   display: none !important;
 }
@@ -108,38 +108,69 @@
     ) {
     display: none !important;
   }
+}
 
-  &:not([arcturus-enter-searches-site]):has(
-      .urlbarView-row:first-child[selected]
-    ) {
-    & #arcturus-web-search {
-      display: block;
-    }
+/* The end of your last search on the site, dimmed after the typed text. Once the
+ * site is selected it looks like the typed text, as it is searched too then. */
+#urlbar[zen-floating-urlbar="true"]:has(#arcturus-search-ending:not(:empty))
+  #urlbar-input {
+  field-sizing: content;
+  flex: 0 1 auto !important;
+}
 
-    /* As wide as the text, for the words to follow it, and the first to shrink
-     * when it is long. */
-    & .urlbar-input-box {
-      flex: 0 99 auto !important;
-    }
+#arcturus-search-ending {
+  flex: 0 99 auto;
+  align-self: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
 
-    & #urlbar-input {
-      field-sizing: content;
-      flex: 0 1 auto !important;
-    }
+  #urlbar:not([zen-floating-urlbar="true"]) & {
+    display: none;
+  }
+
+  #urlbar:not(
+      [arcturus-enter-searches-site],
+      :has(
+        [data-action="contextual-search"][selected],
+        #arcturus-site-search:hover
+      )
+    ) & {
+    opacity: 0.35;
   }
 }
 
-#arcturus-web-search {
-  display: none;
-  flex: 1 1 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: 0.5;
-  pointer-events: none;
+/* In the tag while that end shows, until the site is selected. */
+#arcturus-search-hint {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 400;
 
+  /* Like the shortcuts of Zen's actions. The tag is dimmed, so the box is a bit
+   * stronger. This sign is drawn smaller and thinner than letters, so it is
+   * made bigger to look the same. */
   &::before {
-    content: "— ";
+    content: "⇥";
+    padding: var(--zen-space-6) var(--zen-space-8);
+    border-radius: var(--zen-border-radius-4);
+    background-color: color-mix(
+      in srgb,
+      var(--zen-branding-bg-reverse),
+      transparent 92%
+    );
+    box-shadow: var(--zen-urlbar-shortcut-shadow);
+    font-size: 15px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 13px;
+  }
+
+  #urlbar:is(
+      :not(:has(#arcturus-search-ending:not(:empty))),
+      [arcturus-enter-searches-site],
+      :has([data-action="contextual-search"][selected])
+    ) & {
+    display: none;
   }
 }
 

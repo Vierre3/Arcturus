@@ -1,5 +1,12 @@
 # Changelog
 
+## Arcturus 1.7.0 (2026-12-27)
+
+- On a site with its own search, the address bar adds the end of a past search there in gray as you type. Press Tab, then Enter, to search the site for all of it.
+- While that gray end shows, the site's name on the right says which key to press: Tab, Search in YouTube.
+- The web search is named only when the bar is blank, as Search with Google or the search engine you use.
+- The address bar opens empty after you search a site from it, instead of with the text you had typed.
+
 ## Arcturus 1.6.14 (2026-12-27)
 
 - Simpler code for the media player, with no change in how it works.
