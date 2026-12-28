@@ -1619,18 +1619,13 @@
       window.addEventListener(
         "keydown",
         (event) => {
-          if (
-            event.key !== "Tab" ||
-            !event.altKey ||
-            event.ctrlKey ||
-            event.metaKey ||
-            shortcut() === 0
-          )
-            return;
+          if (event.key !== "Tab" || shortcut() === 0) return;
+          ctrlTab.init(); // off when Ctrl+Tab was set to show no previews
+          if (!event.altKey || event.ctrlKey || event.metaKey) return;
           event.preventDefault();
           event.stopImmediatePropagation();
           if (ctrlTab.isOpen) ctrlTab.advanceFocus(!event.shiftKey);
-          else if (gBrowser.visibleTabs.length > 1) ctrlTab.open();
+          else if (ctrlTab.tabCount > 1) ctrlTab.open();
         },
         true,
       );
@@ -1971,6 +1966,7 @@
         const anyFolder = Arcturus.getPref(closedFolders);
         // tab.visible is about folders only, not about the workspace.
         const ready = (tab) =>
+          tab.isConnected &&
           (anySpace ||
             tab.hasAttribute("zen-essential") ||
             tab.getAttribute("zen-workspace-id") ===
@@ -1987,9 +1983,9 @@
 
   // ========== ArcturusTabSweeperModule ==========
   /**
-   * Closes or unloads tabs that have not been used for a while. Each window
-   * looks after its own tabs. Essentials, pinned tabs, the open tabs and pages
-   * that ask before closing (unsaved text) are always kept.
+   * Closes or unloads tabs that have not been used for a while. Essentials,
+   * pinned tabs, the open tabs and pages that ask before closing (unsaved text)
+   * are always kept.
    */
   class ArcturusTabSweeperModule {
     async init() {
@@ -2010,11 +2006,25 @@
       const sites = Arcturus.getPref("arcturus-sweep-keep-sites")
         .toLowerCase()
         .split(/[\s,]+/)
+        // Also as https://site/page, www.site or *.site
+        .map((site) => site.replace(/^\w+:\/\/|\/.*/g, "").replace(/^(\*|www)\./, ""))
         .filter(Boolean);
+      const others = [...Services.wm.getEnumerator("navigator:browser")].filter(
+        (win) => win !== window,
+      );
       // Zen's gBrowser.tabs only has the current workspace.
       const tabs = window.gZenWorkspaces?.allStoredTabs ?? gBrowser.tabs;
       for (const tab of [...tabs]) {
-        if (tab.lastAccessed > oldest || this.isKept(tab, sites)) continue;
+        // Zen shows a tab in every window, and closing one closes them all.
+        const copies = others
+          .map((win) => win.document.getElementById(tab.id))
+          .filter(Boolean);
+        if (
+          [tab, ...copies].some(
+            (copy) => copy.lastAccessed > oldest || this.isKept(copy, sites),
+          )
+        )
+          continue;
         if (!unload) gBrowser.removeTab(tab, { animate: false });
         else if (!tab.hasAttribute("pending")) gBrowser.discardBrowser(tab);
       }
@@ -2030,7 +2040,8 @@
         tab.splitView ||
         tab.hasAttribute("zen-essential") ||
         tab.hasAttribute("zen-empty-tab") ||
-        tab.hasAttribute("zen-glance-tab") ||
+        tab.hasAttribute("glance-id") ||
+        tab.hasAttribute("pictureinpicture") ||
         this.asksBeforeClosing(tab.linkedBrowser)
       )
         return true;
@@ -2044,7 +2055,7 @@
         return true;
       let host = "";
       try {
-        host = tab.linkedBrowser.currentURI.host.toLowerCase();
+        host = tab.linkedBrowser.currentURI.displayHost;
       } catch {} // about: pages have no host
       return sites.some((site) => host === site || host.endsWith(`.${site}`));
     }

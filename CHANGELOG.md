@@ -1,5 +1,11 @@
 # Changelog
 
+## Arcturus 1.7.2 (2026-12-28)
+
+- The tab clean-up no longer closes a tab in use in another window, a tab with an open glance, or one whose video is in picture in picture.
+- Sites whose tabs are always kept can be written as https://site, www.site or *.site.
+- Option+Tab still works with the previews of Ctrl+Tab turned off.
+
 ## Arcturus 1.7.1 (2026-12-27)
 
 - Simpler code for the glows, the address bar and the settings page, with no change in how they work.

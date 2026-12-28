@@ -124,6 +124,12 @@
       }
     }
 
+    @media not (-moz-pref("arcturus-switcher-shortcut", 0)) {
+      #browser-ctrlTab-sortByRecentlyUsed {
+        display: none !important;
+      }
+    }
+
     @media not (-moz-pref("arcturus-switcher-transparent")) {
       #var-arcturus-switcher-tint {
         display: none !important;
