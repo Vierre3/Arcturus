@@ -73,7 +73,7 @@ function followMedia(frame) {
     if (target !== current) return;
     const skipped = next || type === "emptied";
     const now =
-      target.seeking || target.readyState < (target.paused && !skipped ? 1 : 3);
+      skipped || target.seeking || target.readyState < (target.paused ? 1 : 3);
     if (now === loading && !skipped) return;
     loading = now;
     frame.sendAsyncMessage("Arcturus:Media", { loading, skipped });
@@ -131,7 +131,8 @@ export function skipButtons({ content }, press) {
     nexttrack: pick(/(?<![a-z])next(?!js)|Next/),
     previoustrack: pick(/(?<![a-z])prev(?!iew)|Prev(?!iew)/),
   };
-  buttons[press]?.click();
+  // An icon cannot be clicked, only what holds it.
+  buttons[press]?.closest(":not(svg, svg *)").click();
   return {
     nexttrack: !!buttons.nexttrack,
     previoustrack: !!buttons.previoustrack,

@@ -1,5 +1,12 @@
 # Changelog
 
+## Arcturus 1.7.3 (2026-12-28)
+
+- The results of a site search open in the tab you searched from, even if you switch tabs meanwhile.
+- Past searches do not show when history suggestions are off.
+- The media player no longer gets stuck when a second video starts on the same page, or shows 0:00 when a paused page changes its title.
+- The player's next and previous buttons work on more sites.
+
 ## Arcturus 1.7.2 (2026-12-28)
 
 - The tab clean-up no longer closes a tab in use in another window, a tab with an open glance, or one whose video is in picture in picture.

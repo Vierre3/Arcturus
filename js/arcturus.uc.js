@@ -926,7 +926,7 @@
         () => {
           if (title === find("title").textContent) return;
           title = find("title").textContent;
-          if (!controller.isPlaying || Date.now() - stopped < 1000) skip();
+          if (Date.now() - stopped < 1000) skip();
         },
         { signal },
       );
@@ -2138,10 +2138,12 @@
             isPrivate: gURLBar.isPrivate,
           };
           const where = gURLBar.controller.whereToOpen(event);
+          // Another tab can be open by the time the page has answered.
+          const targetBrowser = gBrowser.selectedBrowser;
           // Firefox would load the results over the page.
           const openLinkIn = async (url, _where, options) => {
             if (modified || !(await this.searchInPage(url, searchString)))
-              window.openLinkIn(url, where, options);
+              window.openLinkIn(url, where, { ...options, targetBrowser });
           };
           const browserWindow = new Proxy(window, {
             get: (target, key) =>
@@ -2267,7 +2269,12 @@
     async findLastSearch(context, offer) {
       const text = context.searchString.toLowerCase();
       let found;
-      if (offer && text && gURLBar.hasAttribute("zen-floating-urlbar")) {
+      if (
+        offer &&
+        text &&
+        gURLBar.hasAttribute("zen-floating-urlbar") &&
+        Services.prefs.getBoolPref("browser.urlbar.suggest.history")
+      ) {
         const db = await PlacesUtils.promiseLargeCacheDBConnection();
         await db.executeCached(
           `SELECT url FROM moz_places
@@ -2347,12 +2354,13 @@
     async searchInPage(url, text) {
       const browser = gBrowser.selectedBrowser;
       const { currentURI } = browser;
+      const wasLoading = browser.webProgress?.isLoadingDocument;
       const tried = await runInPage(browser, this.pageScript, url, text);
       const { filePath } = Services.io.newURI(url);
       for (let i = 0; tried && i < 20; i++) {
         await new Promise((resolve) => setTimeout(resolve, 100));
         if (
-          browser.webProgress?.isLoadingDocument ||
+          (!wasLoading && browser.webProgress?.isLoadingDocument) ||
           (!browser.currentURI.equals(currentURI) &&
             browser.currentURI.filePath === filePath)
         )
