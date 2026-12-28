@@ -367,7 +367,7 @@
       inset: 0;
       z-index: -1;
       width: 50%;
-      background: linear-gradient(90deg, #ff6f00, transparent 40%);
+      background: linear-gradient(90deg, #ff9f00, transparent 40%);
       filter: blur(9px) contrast(1.2) brightness(1.5);
       opacity: 0.5;
       content: "";

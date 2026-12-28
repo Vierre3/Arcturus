@@ -260,7 +260,7 @@ html[zen-single-toolbar="true"] {
     min-width: 14px !important;
     border: 1px solid rgb(255 255 255 / 8%) !important;
     align-self: center;
-    margin-right: 9px !important;
+    margin-right: 5px !important;
     border-radius: 50px;
     transition: background-color 150ms ease-out;
     background-color: rgb(255 255 255 / 10%) !important;
@@ -287,8 +287,7 @@ html[zen-single-toolbar="true"] {
     background-color: #fdc92d !important;
   }
 
-  .titlebar-max:is(:hover, :-moz-window-inactive),
-  .titlebar-restore:hover {
+  :is(.titlebar-max, .titlebar-restore):is(:hover, :-moz-window-inactive) {
     background-color: #28d33f !important;
   }
 
@@ -315,12 +314,6 @@ html[zen-single-toolbar="true"] {
 
   .titlebar-restore::after {
     background-image: url("../icons/titlebar-restore.svg");
-  }
-
-  .titlebar-min,
-  .titlebar-max,
-  .titlebar-close {
-    margin-right: 5px !important;
   }
 }
 

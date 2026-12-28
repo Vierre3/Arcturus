@@ -14,6 +14,10 @@
 
 .zen-glance-sidebar-container {
   transform: translate(-15%, 15%) !important;
+
+  :root[zen-right-side="true"] & {
+    transform: translate(15%, 15%) !important;
+  }
 }
 
 /* Floating Glance window */

@@ -4,7 +4,9 @@
  * animation rules, including rules that use !important. */
 @media (prefers-reduced-motion: reduce) {
   :root:is(#main-window, *),
-  :root:is(#main-window, *) :is(*, #arcturus-reduced-motion),
+  /* Firefox removes these two once their transition ends. */
+  :root:is(#main-window, *)
+    :not(.pointerlockfswarning, .tabitem-removed, #arcturus-reduced-motion),
   :root:is(#main-window, *) :is(*, #arcturus-reduced-motion)::before,
   :root:is(#main-window, *) :is(*, #arcturus-reduced-motion)::after,
   :root:is(#main-window, *) :is(*, #arcturus-reduced-motion)::-moz-range-thumb,

@@ -175,15 +175,15 @@ browser[transparent="true"] {
   }
 
   @media -moz-pref("zen.view.compact.hide-toolbar") {
-    :root[zen-compact-mode="true"] {
-      #zen-appcontent-navbar-wrapper {
-        min-height: 0.1px !important;
-        height: 0.1px !important;
-      }
-
-      #zen-appcontent-navbar-wrapper[zen-has-hover="true"] {
-        height: 38px !important;
-      }
+    /* While none of Zen's reasons to show it applies. */
+    :root[zen-compact-mode="true"]
+      #zen-appcontent-navbar-wrapper:not(
+        [zen-has-hover],
+        [has-popup-menu],
+        [zen-compact-mode-active]
+      ) {
+      min-height: 0.1px !important;
+      height: 0.1px !important;
     }
   }
 

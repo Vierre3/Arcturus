@@ -1,5 +1,14 @@
 # Changelog
 
+## Arcturus 1.7.5 (2026-12-28)
+
+- The compact sidebar lines up when the window has no border.
+- Split view: the option to remove the shadow works, and panes slide when they move.
+- Selected Essentials show, and container tabs glow in the container's own color.
+- The find bar turns red when nothing is found.
+- NoGaps: the hidden toolbar stays open with its menus.
+- Smaller fixes for macOS-style buttons on Windows, glance with the sidebar on the right, split Essentials and reduced motion.
+
 ## Arcturus 1.7.4 (2026-12-28)
 
 - The preview follows a slider while you drag it.
