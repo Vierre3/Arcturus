@@ -19,6 +19,9 @@
   const { runInPage, skipButtons } = ChromeUtils.importESModule(
     "chrome://sine/content/arcturus/js/page.sys.mjs",
   );
+  const { clockTime } = ChromeUtils.importESModule(
+    "chrome://sine/content/arcturus/js/clock.sys.mjs",
+  );
 
   window.Arcturus = {
     _modules: [],
@@ -2561,15 +2564,8 @@
       if (root.getAttribute("zen-has-empty-tab") !== "true") return;
       const now = new Date();
       const hour = now.getHours();
-      const hourCycle = [undefined, "h12", "h23"][
-        Arcturus.getPref("arcturus-empty-time-format")
-      ];
       this.time.textContent = Arcturus.getPref("arcturus-empty-time")
-        ? new Services.intl.DateTimeFormat(undefined, {
-            hour: "numeric",
-            minute: "2-digit",
-            hourCycle,
-          }).format(now)
+        ? clockTime(Arcturus.getPref("arcturus-empty-time-format"), now)
         : "";
       const part =
         hour < 5 || hour >= 18 ? "evening" : hour < 12 ? "morning" : "afternoon";
@@ -2806,6 +2802,7 @@
       return JSON.stringify([
         await hash("js", "arcturus.uc.js"),
         await hash("js", "page.sys.mjs"),
+        await hash("js", "clock.sys.mjs"),
         await hash("preferences.json"),
         Object.values(others)
           .filter((mod) => mod.scripts)

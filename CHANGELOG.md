@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.8.2 (2026-12-28)
+
+- The System time format on the empty page follows your computer's region instead of the browser's language.
+
 ## Arcturus 1.8.1 (2026-12-28)
 
 - The button under the settings says what it does: Show 2 changed settings, then Back to all settings.

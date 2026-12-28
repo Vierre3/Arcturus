@@ -4,6 +4,7 @@
  * this page and Sine's dialog use. preview.css draws the small window beside
  * them. Opened by ArcturusSettingsPageModule. */
 
+import { clockTime } from "../../js/clock.sys.mjs";
 import { formatColor, hexToHsv, hsvToHex, parseColor } from "./color.mjs";
 
 const { prefs, startup, appinfo } = Services;
@@ -191,13 +192,7 @@ function draw() {
   const now = new Date();
   const hour = now.getHours();
   $("#preview-time").textContent = value("arcturus-empty-time")
-    ? new Services.intl.DateTimeFormat(undefined, {
-        hour: "numeric",
-        minute: "2-digit",
-        hourCycle: [undefined, "h12", "h23"][
-          value("arcturus-empty-time-format")
-        ],
-      }).format(now)
+    ? clockTime(value("arcturus-empty-time-format"), now)
     : "";
   $("#preview-greeting").textContent = value("arcturus-empty-text")
     ? `Good ${hour < 5 || hour >= 18 ? "evening" : hour < 12 ? "morning" : "afternoon"}`
