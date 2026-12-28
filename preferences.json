@@ -1445,7 +1445,7 @@
     "label": "Position",
     "value": "number",
     "placeholder": false,
-    "defaultValue": 1,
+    "defaultValue": 0,
     "options": [
       {
         "value": 1,

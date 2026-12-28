@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.7.8 (2026-12-28)
+
+- The picture in picture button on videos is where Zen puts it, unless you choose another position.
+
 ## Arcturus 1.7.7 (2026-12-28)
 
 - In a site search, Tab types the gray end of a past search, so you can add to it or change it. More Tabs go through the results and back to what you typed.
