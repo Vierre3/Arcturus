@@ -19,6 +19,13 @@
       }
     }
 
+    /* The browser's own font keeps its own weight. */
+    @media (-moz-pref("arcturus-ui-font", "browser")) and (not (-moz-pref("arcturus-ui-font-custom-enable"))) {
+      #arcturus-ui-font-weight {
+        display: none !important;
+      }
+    }
+
     /* Every light/dark string setting is a color; they stay collapsed until
      * "Customize colors" is on. Saved colors still apply while hidden. */
     @media not (-moz-pref("arcturus-show-color-settings")) {
@@ -137,7 +144,7 @@
     }
 
     @media not (-moz-pref("arcturus-pip-controls")) {
-      :is(#arcturus-pip-skip, #var-arcturus-pip-dim, #arcturus-pip-min-size) {
+      :is(#arcturus-pip-skip, #var-arcturus-pip-dim, #arcturus-pip-min-size, #arcturus-pip-snap) {
         display: none !important;
       }
     }
@@ -149,7 +156,7 @@
     }
 
     @media not (-moz-pref("arcturus-sweep-enabled")) {
-      :is(#arcturus-sweep-action, #arcturus-sweep-hours, #arcturus-sweep-interval, #arcturus-sweep-keep-folders, #arcturus-sweep-keep-containers, #arcturus-sweep-keep-audible, #arcturus-sweep-keep-sites) {
+      :is(#arcturus-sweep-action, #arcturus-sweep-hours, #arcturus-sweep-interval, .card:has(#arcturus-sweep-note), #arcturus-sweep-note, #arcturus-sweep-keep-folders, #arcturus-sweep-keep-containers, #arcturus-sweep-keep-audible, #arcturus-sweep-keep-sites) {
         display: none !important;
       }
     }

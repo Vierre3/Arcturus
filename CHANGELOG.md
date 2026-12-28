@@ -1,5 +1,12 @@
 # Changelog
 
+## Arcturus 1.7.4 (2026-12-28)
+
+- The preview follows a slider while you drag it.
+- Sizes outside their limits are refused, and the tab switcher shows at least 4 tabs.
+- Settings that do nothing are hidden, and searching for "reset" no longer finds them all.
+- The notice to restart also shows after a reset or an import.
+
 ## Arcturus 1.7.3 (2026-12-28)
 
 - The results of a site search open in the tab you searched from, even if you switch tabs meanwhile.

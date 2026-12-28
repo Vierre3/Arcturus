@@ -1137,7 +1137,7 @@
     "label": "Number of tabs",
     "defaultValue": 8,
     "placeholder": "8",
-    "min": 3,
+    "min": 4,
     "max": 12,
     "suffix": "",
     "margin": "12px 0"
@@ -1342,7 +1342,7 @@
   {
     "type": "checkbox",
     "property": "arcturus-pinned-extensions-mod",
-    "label": "Restyle pinned extensions (see the README for setup)",
+    "label": "Restyle pinned extensions",
     "defaultValue": false,
     "margin": "12px 0"
   },

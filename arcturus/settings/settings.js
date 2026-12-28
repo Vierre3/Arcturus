@@ -50,10 +50,6 @@ function write(entry, value) {
     prefs[`set${kindOf(entry)}Pref`](entry.property, value);
   }
   play(PLAYS[entry.property]);
-  if (entry.restart)
-    toast("Restart Zen to apply this change.", "Restart now", () =>
-      startup.quit(startup.eAttemptQuit | startup.eRestart),
-    );
 }
 
 const isModified = (entry) =>
@@ -368,12 +364,8 @@ function size(entry, id) {
   });
   const text = textField(entry, id, {
     normalise: (value) => (/^-?\d*\.?\d+$/.test(value) ? value + unit : value),
-    valid: (value) =>
-      (min < 0 || !value.startsWith("-")) &&
-      (unit === "%"
-        ? CSS.supports("filter", `saturate(${value})`)
-        : CSS.supports("outline-offset", value)),
-    hint: `Enter a size such as ${entry.defaultValue}`,
+    valid: (value) => amount(value) >= min && amount(value) <= max,
+    hint: `Enter a size from ${min}${unit} to ${max}${unit}`,
   });
   slider.addEventListener("input", () => {
     text.value = slider.value + unit;
@@ -750,7 +742,12 @@ function show(group, button) {
 function search() {
   const query = $("#search").value.trim().toLowerCase();
   document.body.classList.toggle("searching", !!query);
-  const matches = (node) => node.textContent.toLowerCase().includes(query);
+  const matches = (node) => {
+    const copy = node.cloneNode(true);
+    // Every row has one, often hidden.
+    for (const reset of copy.querySelectorAll(".reset")) reset.remove();
+    return copy.textContent.toLowerCase().includes(query);
+  };
   // Rows are measured below, and nothing inside a hidden card has a size.
   for (const node of document.querySelectorAll(".group, .card"))
     node.hidden = false;
@@ -820,18 +817,18 @@ async function importSettings(file) {
       (validators.get(name)?.(value) ?? true)
     );
   });
-  for (const [name, value] of usable) write(fields.get(name).entry, value);
   const skipped = Object.keys(data).length - usable.length;
   toast(
     `Settings imported: ${usable.length}.` +
       (skipped ? ` Skipped, not usable here: ${skipped}.` : ""),
   );
+  for (const [name, value] of usable) write(fields.get(name).entry, value);
 }
 
 function resetAll() {
+  toast("All settings are back to their defaults.");
   for (const name of fields.keys()) prefs.clearUserPref(name);
   for (const { update } of fields.values()) update();
-  toast("All settings are back to their defaults.");
 }
 
 /* -------------------------------- Start -------------------------------- */
@@ -852,7 +849,12 @@ count();
 // Settings can also change in about:config or another window.
 const observer = {
   observe(_subject, _topic, name) {
-    fields.get(name).update();
+    const { entry, update } = fields.get(name);
+    update();
+    if (entry.restart)
+      toast("Restart Zen to apply this change.", "Restart now", () =>
+        startup.quit(startup.eAttemptQuit | startup.eRestart),
+      );
     // Colors and sizes reach the preview as CSS variables.
     if (!name.startsWith("var-")) draw();
     count();

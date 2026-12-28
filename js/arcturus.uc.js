@@ -346,9 +346,15 @@
         const css = `@-moz-document url("chrome://browser/content/browser.xhtml"),
             url("chrome://browser/content/places/bookmarksSidebar.xhtml"),
             url("chrome://browser/content/places/historySidebar.xhtml"),
-            url("chrome://global/content/pictureinpicture/player.xhtml"),
-            url-prefix("chrome://sine/content/arcturus/") {
+            url("chrome://global/content/pictureinpicture/player.xhtml") {
             :root, :root#main-window { ${declarations} ${this._underlayDeclarations()} }
+          }
+          /* The settings page sets the rest itself, at once. */
+          @-moz-document url-prefix("chrome://sine/content/arcturus/") {
+            :root {
+              --arcturus-ui-font-custom: ${this.cssValueOf("arcturus-ui-font-custom")} !important;
+              ${this._underlayDeclarations()}
+            }
           }
           html[mozdisallowselectionprint] {
             --arcturus-ui-font-custom: ${this.cssValueOf("arcturus-ui-font-custom")} !important;
@@ -1559,7 +1565,7 @@
     }
 
     updateSize() {
-      const tabs = Math.max(2, Arcturus.getPref("arcturus-switcher-tabs"));
+      const tabs = Math.max(4, Arcturus.getPref("arcturus-switcher-tabs"));
       const { ctrlTab } = window;
       ctrlTab.previewsPerRow = tabs;
       Services.prefs
