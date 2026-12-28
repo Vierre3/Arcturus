@@ -110,8 +110,8 @@
   }
 }
 
-/* The end of your last search on the site, dimmed after the typed text. Once the
- * site is selected it looks like the typed text, as it is searched too then. */
+/* The end of your last search on the site, dimmed after the typed text until Tab
+ * types it. A click on the tag searches it too. */
 #urlbar[zen-floating-urlbar="true"]:has(#arcturus-search-ending:not(:empty))
   #urlbar-input {
   field-sizing: content;
@@ -129,13 +129,7 @@
     display: none;
   }
 
-  #urlbar:not(
-      [arcturus-enter-searches-site],
-      :has(
-        [data-action="contextual-search"][selected],
-        #arcturus-site-search:hover
-      )
-    ) & {
+  #urlbar:not(:has(#arcturus-site-search:hover)) & {
     opacity: 0.35;
   }
 }

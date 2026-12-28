@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.7.7 (2026-12-28)
+
+- In a site search, Tab types the gray end of a past search, so you can add to it or change it. More Tabs go through the results and back to what you typed.
+- The site stays chosen while you edit, and Enter searches it for exactly what is in the bar.
+
 ## Arcturus 1.7.6 (2026-12-28)
 
 - Messages such as "Add as a search engine?" or "You must log in to this network" look like the other panels.

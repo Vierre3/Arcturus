@@ -1398,10 +1398,6 @@
   /* As in urlbar.css, the end of a past search on the site. */
   & .typed span {
     opacity: 0.35;
-
-    @media (-moz-pref("arcturus-site-search-enter")) {
-      opacity: 1;
-    }
   }
 
   & .input {

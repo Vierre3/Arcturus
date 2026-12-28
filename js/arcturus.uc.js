@@ -2112,11 +2112,14 @@
    * shows it as a tag in the bar, searches in the page itself where it can, so
    * the site swaps its content as with its own search bar, and lets Enter use it.
    * The blank bar names the web search that Enter does otherwise. While you type,
-   * the bar adds the end of the last search on the site that starts the same.
+   * the bar adds the end of the last search on the site that starts the same, and
+   * Tab types it.
    */
   class ArcturusSiteSearchModule {
     /** That last search, whole. */
     lastSearch = "";
+    /** Whether you went to the site with Tab, so it stays chosen as you type. */
+    onSite = false;
 
     async init() {
       await Arcturus.ready;
@@ -2137,7 +2140,8 @@
           gURLBar.controller.userSelectionBehavior === "none" &&
           this.entersSite(gURLBar.view.getResultFromElement(element));
         if (enter || element?.closest('[data-action="contextual-search"]')) {
-          const searchString = (gURLBar.value + this.ending.textContent).trim();
+          const ending = event?.key === "Enter" ? "" : this.ending.textContent;
+          const searchString = (gURLBar.value + ending).trim();
           const query = {
             searchString,
             trimmedSearchString: searchString,
@@ -2169,6 +2173,15 @@
         }
         pickElement.call(gURLBar, element, event);
       };
+      // Enter can come before the results of what you typed after Tab, and
+      // Firefox would search the web for it.
+      const { handleNavigation } = gURLBar;
+      gURLBar.handleNavigation = (options) => {
+        const { offer } = this;
+        if (options.event?.key === "Enter" && offer?.hasAttribute("selected"))
+          gURLBar.pickElement(offer, options.event);
+        else handleNavigation.call(gURLBar, options);
+      };
     }
 
     /** Whether Enter on this result, a web search, goes to the site instead. */
@@ -2177,7 +2190,7 @@
         result?.heuristic &&
         result.payload.engine &&
         !gURLBar.searchMode &&
-        Arcturus.getPref("arcturus-site-search-enter")
+        (this.onSite || Arcturus.getPref("arcturus-site-search-enter"))
       );
     }
 
@@ -2209,6 +2222,7 @@
       this.ending.id = "arcturus-search-ending";
       gURLBar.querySelector(".urlbar-input-box").append(this.ending);
       gURLBar.addEventListener("input", this.showEnding);
+      gURLBar.controller.addListener(this);
 
       const { onQueryResults } = view;
       view.onQueryResults = (context) => {
@@ -2266,11 +2280,17 @@
     /** Only while the bar holds the start of it, not the address of a result. */
     showEnding = () => {
       const { value } = gURLBar;
+      if (!value) this.onSite = false;
       this.ending.textContent =
         value && this.lastSearch.toLowerCase().startsWith(value.toLowerCase())
           ? this.lastSearch.slice(value.length)
           : "";
     };
+
+    /** From the address bar, once its list closes. */
+    onViewClose() {
+      this.onSite = false;
+    }
 
     async findLastSearch(context, offer) {
       const text = context.searchString.toLowerCase();
@@ -2325,11 +2345,20 @@
       view.selectBy = (amount, options = {}) => {
         if (amount > 1) return selectBy.call(view, amount, options);
         // Enter would search the site, so that is where the selection starts.
-        if (gURLBar.hasAttribute("arcturus-enter-searches-site")) next();
+        const enters = gURLBar.hasAttribute("arcturus-enter-searches-site");
+        const types = enters && !options.reverse && this.ending.textContent;
+        if (enters) next();
         gURLBar.removeAttribute("arcturus-enter-searches-site");
-        do next(options.reverse);
-        while (place()[0] > 0);
+        if (!types) {
+          do next(options.reverse);
+          while (place()[0] > 0);
+        }
         this.showEnding();
+        this.onSite = !!this.offer?.hasAttribute("selected");
+        if (this.onSite && this.ending.textContent) {
+          gURLBar.value += this.ending.textContent;
+          this.showEnding();
+        }
       };
       this.onKey = (event) => {
         const right = event.key === "ArrowRight";
@@ -2429,10 +2458,12 @@
 
     destroy() {
       delete gURLBar.pickElement;
+      delete gURLBar.handleNavigation;
       delete gURLBar.view.onQueryResults;
       delete gURLBar.view.selectBy;
       gURLBar.removeEventListener("keydown", this.onKey, true);
       gURLBar.removeEventListener("input", this.showEnding);
+      gURLBar.controller.removeListener(this);
       this.tag?.remove();
       this.ending?.remove();
       gURLBar.removeEventListener("searchmodechanged", this.onSearchMode);
