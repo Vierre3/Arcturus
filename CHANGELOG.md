@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.7.9 (2026-12-28)
+
+- The tab switcher shows 7 tabs by default instead of 8.
+
 ## Arcturus 1.7.8 (2026-12-28)
 
 - The picture in picture button on videos is where Zen puts it, unless you choose another position.
