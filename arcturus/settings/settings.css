@@ -889,6 +889,26 @@ footer button {
   color: var(--text);
 }
 
+/* Reads as text, and lists what it counts. */
+#changed {
+  padding: 0;
+  background: none;
+  color: inherit;
+
+  &:enabled {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:is(:hover, [aria-pressed="true"]) {
+      color: var(--text);
+    }
+  }
+
+  &:disabled {
+    opacity: 1;
+  }
+}
+
 #toast {
   position: fixed;
   bottom: 24px;

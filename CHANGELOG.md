@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.8.0 (2026-12-28)
+
+- Click the number of changed settings on the settings page to list them all, each with its Reset button.
+- Settings hidden because the one they depend on is off no longer count as changed.
+
 ## Arcturus 1.7.9 (2026-12-28)
 
 - The tab switcher shows 7 tabs by default instead of 8.

@@ -621,6 +621,8 @@ function row(entry, label = entry.label) {
     document.activeElement.blur();
     prefs.clearUserPref(entry.property);
     update();
+    if (listsChanged())
+      requestAnimationFrame(() => listChanged(!$("#changed").disabled));
   });
   // A group of choices is named as a whole; each choice has its own label.
   const grouped = nodes[0].matches(".choices");
@@ -650,16 +652,38 @@ function row(entry, label = entry.label) {
   return node;
 }
 
+/** Whether a setting's row shows, apart from the search: its parent can be off. */
+function applies({ property }) {
+  const node = document.getElementById(domId(property));
+  const { hidden } = node;
+  node.hidden = false;
+  const { display } = getComputedStyle(node);
+  node.hidden = hidden;
+  return display !== "none";
+}
+
 function count() {
-  let changed = 0;
-  for (const { entry } of fields.values()) changed += isModified(entry);
+  const modified = [...fields.values()]
+    .map(({ entry }) => entry)
+    .filter(isModified);
+  const changed = modified.filter(applies).length;
   $("#changed").textContent =
     changed === 0
       ? "Everything is at its default."
       : changed === 1
         ? "1 setting changed."
         : `${changed} settings changed.`;
-  $("#reset-all").disabled = $("#export").disabled = !changed;
+  $("#changed").disabled = !changed;
+  $("#reset-all").disabled = $("#export").disabled = !modified.length;
+}
+
+const listsChanged = () => $("#arcturus-settings").matches(".changed");
+
+/** Lists the changed settings of every page, as search results. */
+function listChanged(on) {
+  $("#arcturus-settings").classList.toggle("changed", on);
+  $("#changed").setAttribute("aria-pressed", on);
+  search();
 }
 
 const NAV_ICONS = {
@@ -732,7 +756,7 @@ function build(entries) {
 function show(group, button) {
   scene(group.dataset.page);
   $("#search").value = "";
-  search();
+  listChanged(false);
   for (const other of $("#groups").querySelectorAll(".group"))
     other.classList.toggle("current", other === group);
   for (const other of $("#nav").children)
@@ -741,8 +765,11 @@ function show(group, button) {
 
 function search() {
   const query = $("#search").value.trim().toLowerCase();
-  document.body.classList.toggle("searching", !!query);
+  const changed = listsChanged();
+  const filtered = !!query || changed;
+  document.body.classList.toggle("searching", filtered);
   const matches = (node) => {
+    if (changed) return !!node.querySelector(".reset.shown");
     const copy = node.cloneNode(true);
     // Every row has one, often hidden.
     for (const reset of copy.querySelectorAll(".reset")) reset.remove();
@@ -755,19 +782,20 @@ function search() {
   for (const card of document.querySelectorAll(".card")) {
     const page = card.parentElement.querySelector("h2").textContent;
     const whole =
-      matches(card.querySelector("h3")) || page.toLowerCase().startsWith(query);
+      !changed &&
+      (matches(card.querySelector("h3")) || page.toLowerCase().startsWith(query));
     let any = false;
     for (const item of card.querySelectorAll(":scope > .row, .pair, .note")) {
       item.hidden = !(whole || matches(item));
       // Rows hidden by a dependency do not count as results.
       any ||= item.getClientRects().length > 0;
     }
-    card.hidden = !!query && !any;
+    card.hidden = filtered && !any;
     found ||= any;
   }
   for (const group of document.querySelectorAll(".group"))
-    group.hidden = !!query && !group.querySelector(".card:not([hidden])");
-  $("#empty").hidden = !query || found;
+    group.hidden = filtered && !group.querySelector(".card:not([hidden])");
+  $("#empty").hidden = !filtered || found;
   scrollTo(0, 0);
 }
 
@@ -829,6 +857,7 @@ function resetAll() {
   toast("All settings are back to their defaults.");
   for (const name of fields.keys()) prefs.clearUserPref(name);
   for (const { update } of fields.values()) update();
+  if (listsChanged()) listChanged(false);
 }
 
 /* -------------------------------- Start -------------------------------- */
@@ -857,7 +886,8 @@ const observer = {
       );
     // Colors and sizes reach the preview as CSS variables.
     if (!name.startsWith("var-")) draw();
-    count();
+    // Once the rows that depend on this setting have come or gone.
+    requestAnimationFrame(count);
   },
 };
 for (const name of fields.keys()) prefs.addObserver(name, observer);
@@ -865,7 +895,11 @@ addEventListener("unload", () => {
   for (const name of fields.keys()) prefs.removeObserver(name, observer);
 });
 
-$("#search").addEventListener("input", search);
+$("#search").addEventListener("input", () => listChanged(false));
+$("#changed").addEventListener("click", () => {
+  $("#search").value = "";
+  listChanged(!listsChanged());
+});
 // Search results come from every page: show the one a setting is from.
 $("#groups").addEventListener("focusin", ({ target }) =>
   scene(target.closest(".group").dataset.page),
