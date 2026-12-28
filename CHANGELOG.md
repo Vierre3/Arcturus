@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.8.1 (2026-12-28)
+
+- The button under the settings says what it does: Show 2 changed settings, then Back to all settings.
+- In that list and in search results, the preview follows the setting you click.
+
 ## Arcturus 1.8.0 (2026-12-28)
 
 - Click the number of changed settings on the settings page to list them all, each with its Reset button.

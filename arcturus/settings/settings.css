@@ -889,7 +889,7 @@ footer button {
   color: var(--text);
 }
 
-/* Reads as text, and lists what it counts. */
+/* Reads as text, and lists what it counts or goes back. */
 #changed {
   padding: 0;
   background: none;
@@ -899,7 +899,7 @@ footer button {
     text-decoration: underline;
     text-underline-offset: 3px;
 
-    &:is(:hover, [aria-pressed="true"]) {
+    &:hover {
       color: var(--text);
     }
   }

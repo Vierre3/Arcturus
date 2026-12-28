@@ -622,7 +622,7 @@ function row(entry, label = entry.label) {
     prefs.clearUserPref(entry.property);
     update();
     if (listsChanged())
-      requestAnimationFrame(() => listChanged(!$("#changed").disabled));
+      requestAnimationFrame(() => listChanged(shownChanges() > 0));
   });
   // A group of choices is named as a whole; each choice has its own label.
   const grouped = nodes[0].matches(".choices");
@@ -662,19 +662,19 @@ function applies({ property }) {
   return display !== "none";
 }
 
+const modified = () =>
+  [...fields.values()].map(({ entry }) => entry).filter(isModified);
+const shownChanges = () => modified().filter(applies).length;
+
 function count() {
-  const modified = [...fields.values()]
-    .map(({ entry }) => entry)
-    .filter(isModified);
-  const changed = modified.filter(applies).length;
-  $("#changed").textContent =
-    changed === 0
+  const changed = shownChanges();
+  $("#changed").textContent = listsChanged()
+    ? "Back to all settings"
+    : changed === 0
       ? "Everything is at its default."
-      : changed === 1
-        ? "1 setting changed."
-        : `${changed} settings changed.`;
-  $("#changed").disabled = !changed;
-  $("#reset-all").disabled = $("#export").disabled = !modified.length;
+      : `Show ${changed} changed setting${changed === 1 ? "" : "s"}`;
+  $("#changed").disabled = !changed && !listsChanged();
+  $("#reset-all").disabled = $("#export").disabled = !modified().length;
 }
 
 const listsChanged = () => $("#arcturus-settings").matches(".changed");
@@ -682,8 +682,8 @@ const listsChanged = () => $("#arcturus-settings").matches(".changed");
 /** Lists the changed settings of every page, as search results. */
 function listChanged(on) {
   $("#arcturus-settings").classList.toggle("changed", on);
-  $("#changed").setAttribute("aria-pressed", on);
   search();
+  count();
 }
 
 const NAV_ICONS = {
@@ -754,11 +754,10 @@ function build(entries) {
 }
 
 function show(group, button) {
-  scene(group.dataset.page);
-  $("#search").value = "";
-  listChanged(false);
   for (const other of $("#groups").querySelectorAll(".group"))
     other.classList.toggle("current", other === group);
+  $("#search").value = "";
+  listChanged(false);
   for (const other of $("#nav").children)
     other.setAttribute("aria-pressed", other === button);
 }
@@ -768,6 +767,7 @@ function search() {
   const changed = listsChanged();
   const filtered = !!query || changed;
   document.body.classList.toggle("searching", filtered);
+  if (!filtered) scene($(".group.current").dataset.page);
   const matches = (node) => {
     if (changed) return !!node.querySelector(".reset.shown");
     const copy = node.cloneNode(true);
@@ -900,10 +900,13 @@ $("#changed").addEventListener("click", () => {
   $("#search").value = "";
   listChanged(!listsChanged());
 });
-// Search results come from every page: show the one a setting is from.
-$("#groups").addEventListener("focusin", ({ target }) =>
-  scene(target.closest(".group").dataset.page),
-);
+// Search results come from every page: show the one a setting is from. On a
+// Mac, a click does not focus every control.
+for (const type of ["focusin", "click"])
+  $("#groups").addEventListener(type, ({ target }) => {
+    const group = target.closest(".group");
+    if (group) scene(group.dataset.page);
+  });
 $("#export").addEventListener("click", exportSettings);
 $("#import").addEventListener("click", () => $("#import-file").click());
 $("#import-file").addEventListener("change", ({ target }) => {
