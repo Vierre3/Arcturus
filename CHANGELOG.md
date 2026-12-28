@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.7.6 (2026-12-28)
+
+- Messages such as "Add as a search engine?" or "You must log in to this network" look like the other panels.
+
 ## Arcturus 1.7.5 (2026-12-28)
 
 - The compact sidebar lines up when the window has no border.
