@@ -33,7 +33,7 @@ Hold Option or Ctrl and press Tab to go through your recent tabs. The previews s
 
 The blank bar tells you where your search goes: **Search with Google**, or whichever search engine you use.
 
-On a site with its own search, such as YouTube, Wikipedia or GitHub, its name appears on the right. Press Tab, then Enter, to search there instead. If you type the start of something you have searched on that site before, the rest appears in gray and is searched there too. Where the site allows it, the results open in the page you are on, as with its own search box.
+On a site with its own search, such as YouTube, Wikipedia or GitHub, its name appears on the right. Press Tab, then Enter, to search there instead. If you type the start of something you have searched on that site before, the rest appears in gray, and Tab types it for you so you can add to it. Where the site allows it, the results open in the page you are on, as with its own search box.
 
 Under it are your past searches, pages you have visited and your open tabs, including those in other workspaces.
 
