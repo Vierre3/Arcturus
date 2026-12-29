@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.8.4 (2026-12-29)
+
+- The sound icon on a tab disappears 0.3 seconds after you pause, instead of 3 seconds.
+
 ## Arcturus 1.8.3 (2026-12-29)
 
 - The media player keeps the title, picture and play button of your paused video when a silent preview starts in the same page, such as when you hover a video on YouTube.

@@ -232,6 +232,9 @@
         // The row with the site's own search would also hold Firefox's quick
         // actions, which Zen has in its own list. No search is this long.
         defaults.setIntPref("browser.urlbar.quickactions.minimumSearchString", 50);
+        // Firefox leaves the sound icon on a tab for 3 seconds after a pause.
+        // This is the shortest it allows, so loops do not make it flicker.
+        defaults.setIntPref("browser.tabs.delayHidingAudioPlayingIconMS", 300);
         for (const entry of this._configPrefs) {
           // Firefox and Zen own the other options; keep their native defaults,
           // unless the manifest asks for its own.
