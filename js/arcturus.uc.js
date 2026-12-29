@@ -218,6 +218,8 @@
 
     /** Read the same manifest used by Cosine Mods; never replace saved choices. */
     async ensureRuntimePrefs() {
+      // A new install starts in a window that is already open.
+      const starting = !window.gBrowserInit.delayedStartupFinished;
       try {
         const config = await IOUtils.readJSON(
           PathUtils.join(MODS, "arcturus", "preferences.json"),
@@ -235,25 +237,39 @@
         // Firefox leaves the sound icon on a tab for 3 seconds after a pause.
         // This is the shortest it allows, so loops do not make it flicker.
         defaults.setIntPref("browser.tabs.delayHidingAudioPlayingIconMS", 300);
-        for (const entry of this._configPrefs) {
+        // An update that changes a default must not change anyone's settings:
+        // whoever had the old default keeps it as their own choice.
+        const SAVED = "arcturus-saved-defaults";
+        let before = JSON.parse(prefs.getStringPref(SAVED, "{}"));
+        // Versions up to 1.8.4 saved nothing, and cleaned up tabs by default.
+        if (
+          !prefs.prefHasUserValue(SAVED) &&
+          (starting || prefs.getPrefType("arcturus-sweep-enabled"))
+        )
+          before = { "arcturus-sweep-enabled": true };
+        const now = {};
+        const set = (branch, name, value) => {
+          if (typeof value === "boolean") branch.setBoolPref(name, value);
+          else if (typeof value === "number") branch.setIntPref(name, value);
+          else if (typeof value === "string") branch.setStringPref(name, value);
+        };
+        for (const { property, defaultValue, setDefault } of this._configPrefs) {
           // Firefox and Zen own the other options; keep their native defaults,
           // unless the manifest asks for its own.
-          if (!/^(?:var-)?arcturus-/.test(entry.property) && !entry.setDefault)
-            continue;
-          const value = entry.defaultValue;
+          if (!/^(?:var-)?arcturus-/.test(property) && !setDefault) continue;
           try {
-            if (typeof value === "boolean")
-              defaults.setBoolPref(entry.property, value);
-            else if (typeof value === "number")
-              defaults.setIntPref(entry.property, value);
-            else if (typeof value === "string")
-              defaults.setStringPref(entry.property, value);
+            set(defaults, property, defaultValue);
+            now[property] = defaultValue;
+            const old = before[property] ?? defaultValue;
+            if (old !== defaultValue && !prefs.prefHasUserValue(property))
+              set(prefs, property, old);
           } catch (err) {
             Arcturus.logger.warn(
-              `[Config] Could not set default for ${entry.property}: ${err}`,
+              `[Config] Could not set default for ${property}: ${err}`,
             );
           }
         }
+        prefs.setStringPref(SAVED, JSON.stringify(now));
       } catch (err) {
         Arcturus.logger.warn(
           `[Config] Could not load preference defaults: ${err}`,

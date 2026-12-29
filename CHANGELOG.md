@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.8.5 (2026-12-29)
+
+- The tab clean-up is off by default for new installs.
+- Updates that change a default keep the settings you already have, so the clean-up stays on if you were using it.
+
 ## Arcturus 1.8.4 (2026-12-29)
 
 - The sound icon on a tab disappears 0.3 seconds after you pause, instead of 3 seconds.

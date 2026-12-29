@@ -1206,7 +1206,7 @@
     "type": "checkbox",
     "property": "arcturus-sweep-enabled",
     "label": "Clean up tabs that have not been used for a while",
-    "defaultValue": true,
+    "defaultValue": false,
     "margin": "12px 0"
   },
   {
