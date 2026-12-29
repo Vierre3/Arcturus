@@ -62,6 +62,16 @@ Services.mm.loadFrameScript(
 function followMedia(frame) {
   let current = null;
   let loading = false;
+  let previewed = false;
+  frame.arcturusMusic = {
+    // YouTube's previews under the mouse take the title and the buttons of
+    // paused music, for good.
+    isCovered: () =>
+      previewed && !!current && !Cu.isDeadWrapper(current) && current.paused,
+    play: () => current.play(),
+    pause: () => current.pause(),
+    seekTo: (time) => (current.currentTime = time),
+  };
   const onMedia = ({ type, target }) => {
     // Left over from the page before.
     if (current && Cu.isDeadWrapper(current)) current = null;
@@ -70,6 +80,7 @@ function followMedia(frame) {
     const next =
       type === "play" && !target.muted && target !== current && current?.paused;
     if (next || (type === "playing" && !target.muted)) current = target;
+    if (type === "play") previewed = target.muted && target !== current;
     if (target !== current) return;
     const skipped = next || type === "emptied";
     const now =

@@ -842,11 +842,60 @@
       }
     }
 
+    // A silent preview can cover the music: keep the title of the music, and
+    // have the buttons work on it rather than on the preview.
+    _keepMusic(controller, browser, signal) {
+      let covered = false;
+      let checked = false;
+      const pass = () => {
+        covered = false;
+        checked = true;
+        controller.dispatchEvent(new Event("metadatachange"));
+        checked = false;
+      };
+      // Capturing runs before Zen's own listener.
+      controller.addEventListener(
+        "metadatachange",
+        async (event) => {
+          if (checked) return;
+          event.stopImmediatePropagation();
+          // YouTube changes the title just before the preview starts.
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          covered = await runInPage(browser, ({ arcturusMusic }) =>
+            arcturusMusic.isCovered(),
+          );
+          if (!covered && !signal.aborted && controller.isActive) pass();
+        },
+        { capture: true, signal },
+      );
+      const actions = ["play", "pause", "seekTo"];
+      for (const action of actions) {
+        const original = controller[action];
+        controller[action] = (...args) =>
+          covered
+            ? runInPage(
+                browser,
+                ({ arcturusMusic }, name, value) => {
+                  arcturusMusic[name](value);
+                },
+                action,
+                ...args,
+              )
+            : original.apply(controller, args);
+      }
+      signal.addEventListener("abort", () => {
+        for (const action of actions) delete controller[action];
+      });
+      // Another song has its own title.
+      return () => covered && pass();
+    }
+
     _bindCard(card, controller, browser) {
       if (!controller?.getMetadata || this.cardControllers.has(card)) return;
       const listeners = new AbortController();
       const { signal } = listeners;
       this.cardControllers.set(card, { controller, browser, listeners });
+      const uncover = this._keepMusic(controller, browser, signal);
       const update = () => {
         this._updateCardArtwork(card, controller, browser);
         card.querySelector(".zen-media-pip-button").disabled =
@@ -942,6 +991,7 @@
       const onMedia = ({ target, data }) => {
         if (target !== browser) return;
         if (data.skipped) {
+          uncover();
           held = START;
           skip();
         } else if (data.loading) {

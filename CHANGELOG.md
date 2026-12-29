@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.8.3 (2026-12-29)
+
+- The media player keeps the title, picture and play button of your paused video when a silent preview starts in the same page, such as when you hover a video on YouTube.
+
 ## Arcturus 1.8.2 (2026-12-28)
 
 - The System time format on the empty page follows your computer's region instead of the browser's language.
