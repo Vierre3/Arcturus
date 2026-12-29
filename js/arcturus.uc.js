@@ -218,12 +218,12 @@
 
     /** Read the same manifest used by Cosine Mods; never replace saved choices. */
     async ensureRuntimePrefs() {
-      // A new install starts in a window that is already open.
-      const starting = !window.gBrowserInit.delayedStartupFinished;
       try {
+        const folder = PathUtils.join(MODS, "arcturus");
         const config = await IOUtils.readJSON(
-          PathUtils.join(MODS, "arcturus", "preferences.json"),
+          PathUtils.join(folder, "preferences.json"),
         );
+        const { lastModified } = await IOUtils.stat(folder);
         if (this._destroyed) return;
         this._configPrefs = config.filter((entry) => entry.property);
         const { prefs } = Services;
@@ -242,9 +242,11 @@
         const SAVED = "arcturus-saved-defaults";
         let before = JSON.parse(prefs.getStringPref(SAVED, "{}"));
         // Versions up to 1.8.4 saved nothing, and cleaned up tabs by default.
+        // A new install arrives while the browser is already running.
         if (
           !prefs.prefHasUserValue(SAVED) &&
-          (starting || prefs.getPrefType("arcturus-sweep-enabled"))
+          (lastModified < Services.startup.getStartupInfo().process ||
+            prefs.getPrefType("arcturus-sweep-enabled"))
         )
           before = { "arcturus-sweep-enabled": true };
         const now = {};

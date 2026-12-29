@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.8.6 (2026-12-29)
+
+- Updating from 1.8.4 or older no longer turns the tab clean-up off when Zen starts slowly. If 1.8.5 turned yours off, turn it on again under Unused tabs.
+
 ## Arcturus 1.8.5 (2026-12-29)
 
 - The tab clean-up is off by default for new installs.
