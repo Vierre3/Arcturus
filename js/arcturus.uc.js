@@ -1959,6 +1959,7 @@
       const originalSetIcon = gBrowser.setIcon;
       const waiting = new WeakMap();
       const settled = new WeakMap(); // tab → the page that last changed its icon
+      const shown = new WeakMap(); // tab → its icon, as given to setIcon
       const known = new Map(); // site → its last icon, as given to setIcon
 
       gBrowser.setIcon = function (tab, ...args) {
@@ -1967,10 +1968,24 @@
         const page = browser.innerWindowID;
         const apply = () => {
           waiting.delete(tab);
-          if (args.length > 1 && args[0] !== known.get(site)?.[0]) {
+          // Zen also gives a restored tab the icon it had.
+          const isSiteIcon =
+            args.length > 1 ||
+            (args[0] && !tab.zenStaticIcon && site?.startsWith("http"));
+          if (isSiteIcon && args[0] !== known.get(site)?.[0]) {
             known.set(site, args);
             settled.set(tab, page);
           }
+          // Drawing the same icon again would make it blink.
+          if (
+            args[0] &&
+            args[0] === shown.get(tab) &&
+            tab.hasAttribute("image")
+          ) {
+            browser.mIconURL = args[0];
+            return;
+          }
+          shown.set(tab, args[0]);
           originalSetIcon.call(this, tab, ...args);
           // Zen gives the border the site's raw file, which can be black. Use
           // the same icon as the tab.
@@ -2011,6 +2026,14 @@
         );
         waiting.set(tab, entry);
       };
+      // Tabs that were there first, as after an update.
+      for (const tab of gBrowser.tabs) {
+        const { mIconURL, currentURI } = tab.linkedBrowser;
+        if (!mIconURL || tab.zenStaticIcon) continue;
+        shown.set(tab, mIconURL);
+        if (currentURI.spec.startsWith("http"))
+          known.set(currentURI.prePath, [mIconURL]);
+      }
       const listener = {
         onLocationChange(browser, { isTopLevel }, _request, { prePath }, flags) {
           const tab = gBrowser.getTabForBrowser(browser);

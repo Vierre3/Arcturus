@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.9.12 (2026-12-30)
+
+- Tab icons no longer blink or change color while Zen starts and loads your tabs.
+
 ## Arcturus 1.9.11 (2026-12-30)
 
 - Turning Arcturus on asks for a restart even if Zen started without it.
