@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.9.10 (2026-12-30)
+
+- The message that asks for your location has a "No thanks" button, which turns the weather off.
+
 ## Arcturus 1.9.9 (2026-12-30)
 
 - Turning Arcturus back on asks for a restart, and the notice for turning it off has a proper Close button.

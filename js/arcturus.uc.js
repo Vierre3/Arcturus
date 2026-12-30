@@ -3024,6 +3024,9 @@
       };
       this.weather.replaceChildren(
         this.button("Allow your location to see the weather", open),
+        this.button("No thanks", () =>
+          Services.prefs.setBoolPref("arcturus-empty-location", false),
+        ),
       );
       if (!refused) return;
       this.stopAsking();
