@@ -16,6 +16,8 @@ It installs with [Sine](https://github.com/CosmoCreeper/Sine), and one settings 
 
 The window, the sidebar and the empty page all follow the color of your workspace. You choose how much of your desktop shows through, from very clear to solid. The light and dark themes change the panels, and leave your color as it is. The text and icons turn light or dark to suit your color, or you can choose.
 
+Zen's color panel shows the colors on its grid, so you can see what you are picking. Click a color to select it and change it on its own. The ones you add still match the first, and those you have chosen yourself stay as they are.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-blue.png?v=1.3.12" alt="Arcturus theme for Zen Browser in blue, very see-through" width="49%">
   <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/view-green.png?v=1.4.3" alt="Arcturus theme for Zen Browser in green, a little less see-through" width="49%">
@@ -59,7 +61,7 @@ The video opens in a clean window in a corner, with the controls laid out like A
 
 - **Glass sidebar and Library** that show the window's own background, like the border around the page, so the page behind never changes their color.
 - **Essentials** with a border in the icon's colors, and icons of even size that stay steady while pages load.
-- **Empty page** with the time, a greeting and the weather for your location or a city you choose.
+- **Empty page** with the time, a greeting and, if you turn it on, the weather for your location or a city you choose.
 - **Matching pop-ups**: notices, link addresses, page questions, the screenshot tool and the back and forward swipe use the same glass.
 
 **Tabs**
@@ -82,11 +84,13 @@ The video opens in a clean window in a corner, with the controls laid out like A
 4. In Zen, open **Settings → Sine Mods** (Cosine Mods in the Cosine version) and install from `https://github.com/Vierre3/Arcturus`.
 5. Restart Zen.
 
+If automatic updates are on in Sine, it looks for a new version each time Zen starts. When an update needs a restart, a notice says so.
+
 ## Settings
 
 <p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/settings.png?v=1.6.0" alt="The Arcturus settings page in Zen Browser: the menu on the left, the sidebar and tab settings, and a live preview beside them" width="100%"></p>
 
-Open **Settings → Sine Mods → Arcturus → ⚙**. Over 100 options are sorted by what they change: appearance, tabs and sidebar, address bar, tab switcher, unused tabs, window and toolbar, media and video, and the empty page. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them.
+Open **Settings → Sine Mods → Arcturus → ⚙**. Over 100 options are sorted by what they change: appearance, tabs and sidebar, address bar, tab switcher, unused tabs, window and toolbar, media and video, and the empty page. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them, and list only the ones you have changed. When an update changes a default, the settings you were using stay the same.
 
 Made and tested on macOS with Zen 1.28. Windows and Linux have not been tested; choose Ctrl+Tab for the tab switcher there.
 
