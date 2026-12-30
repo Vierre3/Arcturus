@@ -39,11 +39,9 @@ tab[label$=".pdf"] .tab-label-container {
     width: 20% !important;
     z-index: -1 !important;
 
-    --gradient-color: var(--identity-tab-color, #00f8);
-
     background: linear-gradient(
       90deg,
-      var(--gradient-color) 0%,
+      var(--identity-tab-color, #00f8) 0%,
       transparent 40%
     ) !important;
     filter: blur(12px) contrast(1.2) brightness(1.5) !important;
@@ -372,21 +370,20 @@ html:not([zen-single-toolbar="true"], [zen-sidebar-expanded="true"])
 
   @media not ((-moz-pref("arcturus-tabs-no-shadow")) or (-moz-pref("arcturus-nogaps-mod"))) {
     box-shadow: 0 4px 10px rgb(0 0 0 / 30%) !important;
-  }
-}
 
-#tabbrowser-tabpanels[zen-split-view="true"]
-  .browserSidebarContainer.deck-selected {
-  @media not ((-moz-pref("arcturus-tabs-no-shadow")) or (-moz-pref("arcturus-nogaps-mod"))) {
-    box-shadow:
-      0 0 0 2px color-mix(in srgb, var(--zen-primary-color) 50%, transparent),
-      0 4px 10px color-mix(in srgb, var(--zen-primary-color) 30%, transparent) !important;
+    &.deck-selected {
+      box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--zen-primary-color) 50%, transparent),
+        0 4px 10px color-mix(in srgb, var(--zen-primary-color) 30%, transparent) !important;
+    }
   }
 
   /* Forced colors drop box-shadow, so mark the active pane with an outline. */
   @media (forced-colors: active) {
-    outline: 2px solid Highlight !important;
-    outline-offset: -2px;
+    &.deck-selected {
+      outline: 2px solid Highlight !important;
+      outline-offset: -2px;
+    }
   }
 }
 

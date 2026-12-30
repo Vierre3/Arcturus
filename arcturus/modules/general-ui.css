@@ -99,7 +99,6 @@ browser[transparent="true"] {
     content: "";
     position: absolute;
     inset: 0;
-    pointer-events: none;
     --hues: conic-gradient(from 90deg, red, yellow, lime, cyan, blue, magenta, red);
     background:
       radial-gradient(circle closest-side, black, transparent calc(50% + 7.5px)),
@@ -124,13 +123,10 @@ browser[transparent="true"] {
   & .zen-theme-picker-dot {
     pointer-events: auto !important;
     box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
-
-    &:not(.arcturus-selected) {
-      width: 22px !important;
-      height: 22px !important;
-      border-width: 3px !important;
-      z-index: 2 !important;
-    }
+    width: 22px !important;
+    height: 22px !important;
+    border-width: 3px !important;
+    z-index: 2 !important;
 
     &.arcturus-selected {
       width: 38px !important;

@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.9.1 (2026-12-30)
+
+- Simpler code since 1.7.2, with nothing changed in looks or behavior.
+- Firefox no longer logs a warning about the size of the saved defaults.
+
 ## Arcturus 1.9.0 (2026-12-30)
 
 - The theme panel's grid shows the color each spot gives.

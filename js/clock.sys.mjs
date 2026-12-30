@@ -1,5 +1,12 @@
+/** What the empty page and its preview say at this time of day. */
+export function greeting(date) {
+  const hour = date.getHours();
+  if (hour < 5 || hour >= 18) return "Good evening";
+  return hour < 12 ? "Good morning" : "Good afternoon";
+}
+
 /** The time as the setting "Time format" asks, for the empty page and its preview. */
-export function clockTime(format, date = new Date()) {
+export function clockTime(format, date) {
   const { DateTimeFormat } = Services.intl;
   if (format)
     return new DateTimeFormat(undefined, {

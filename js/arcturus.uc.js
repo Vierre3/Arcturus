@@ -19,7 +19,7 @@
   const { runInPage, skipButtons } = ChromeUtils.importESModule(
     "chrome://sine/content/arcturus/js/page.sys.mjs",
   );
-  const { clockTime } = ChromeUtils.importESModule(
+  const { clockTime, greeting } = ChromeUtils.importESModule(
     "chrome://sine/content/arcturus/js/clock.sys.mjs",
   );
 
@@ -240,15 +240,14 @@
         // An update that changes a default must not change anyone's settings:
         // whoever had the old default keeps it as their own choice.
         const SAVED = "arcturus-saved-defaults";
-        let before = JSON.parse(prefs.getStringPref(SAVED, "{}"));
         // Versions up to 1.8.4 saved nothing, and cleaned up tabs by default.
         // A new install arrives while the browser is already running.
-        if (
-          !prefs.prefHasUserValue(SAVED) &&
-          (lastModified < Services.startup.getStartupInfo().process ||
-            prefs.getPrefType("arcturus-sweep-enabled"))
-        )
-          before = { "arcturus-sweep-enabled": true };
+        const updated =
+          lastModified < Services.startup.getStartupInfo().process ||
+          prefs.getPrefType("arcturus-sweep-enabled");
+        const before = JSON.parse(
+          prefs.getStringPref(SAVED, updated ? '{"sweep-enabled":true}' : "{}"),
+        );
         const now = {};
         const set = (branch, name, value) => {
           if (typeof value === "boolean") branch.setBoolPref(name, value);
@@ -261,8 +260,11 @@
           if (!/^(?:var-)?arcturus-/.test(property) && !setDefault) continue;
           try {
             set(defaults, property, defaultValue);
-            now[property] = defaultValue;
-            const old = before[property] ?? defaultValue;
+            // Short names: Firefox warns about values over 4 KB. Versions up to
+            // 1.9.0 saved the whole name.
+            const name = property.replace("arcturus-", "");
+            now[name] = defaultValue;
+            const old = before[name] ?? before[property] ?? defaultValue;
             if (old !== defaultValue && !prefs.prefHasUserValue(property))
               set(prefs, property, old);
           } catch (err) {
@@ -363,6 +365,8 @@
           .join("\n");
         // 1 right side, 2 left side, 3 top right, 4 top left, 0 Zen's own
         const position = Arcturus.getPref("arcturus-pip-button-position");
+        const underlay = this._underlayDeclarations();
+        const font = `--arcturus-ui-font-custom: ${this.cssValueOf("arcturus-ui-font-custom")} !important;`;
         // Every window builds the same sheet from the same prefs, so they
         // share one registration instead of restyling once per window.
         // pdf.js opens at the PDF's own URL, so its root is matched by the
@@ -371,17 +375,17 @@
             url("chrome://browser/content/places/bookmarksSidebar.xhtml"),
             url("chrome://browser/content/places/historySidebar.xhtml"),
             url("chrome://global/content/pictureinpicture/player.xhtml") {
-            :root, :root#main-window { ${declarations} ${this._underlayDeclarations()} }
+            :root, :root#main-window { ${declarations} ${underlay} }
           }
           /* The settings page sets the rest itself, at once. */
           @-moz-document url-prefix("chrome://sine/content/arcturus/") {
             :root {
-              --arcturus-ui-font-custom: ${this.cssValueOf("arcturus-ui-font-custom")} !important;
-              ${this._underlayDeclarations()}
+              ${font}
+              ${underlay}
             }
           }
           html[mozdisallowselectionprint] {
-            --arcturus-ui-font-custom: ${this.cssValueOf("arcturus-ui-font-custom")} !important;
+            ${font}
           }
           .controlsOverlay > #pictureInPictureToggle {
             --arcturus-radius-inner: max(4px, calc(${this.cssValueOf("arcturus-border-radius")} - 4px));
@@ -747,40 +751,41 @@
       } = picker;
       const find = (element) => picker.dots.find((dot) => dot.element === element);
       const main = () => picker.dots.find((dot) => dot.ID === 0);
+      const selected = () =>
+        picker.dots.find((dot) => dot.element.matches(".arcturus-selected"));
       const brightness = ({ element }) =>
         Math.max(
           ...element.style
             .getPropertyValue("--zen-theme-picker-dot-color")
             .match(/\d+/g),
         ) / 255;
-      let selected = null;
+      // Zen keeps one lightness for all the dots, and only sets it here.
+      const setLightness = (lightness) =>
+        picker.getGradient([{ c: [0, 0, 0], lightness, algorithm: picker.useAlgo }]);
       const select = (dot) => {
-        selected = dot?.element;
         for (const { element } of picker.dots)
-          element.classList.toggle("arcturus-selected", element === selected);
+          element.classList.toggle("arcturus-selected", element === dot?.element);
         // The colors behind the dots are those the selected one can take.
         if (dot)
           pad.style.setProperty("--arcturus-brightness", brightness(dot));
       };
 
-      const arrange = (...args) => calculateCompliments.apply(picker, args);
+      const arrange = calculateCompliments.bind(picker);
       picker.calculateCompliments = (dots, action, harmony) => {
         // One of Zen's ready-made themes, or nothing left.
         if (dots !== picker.dots || !dots.length)
           return arrange(dots, action, harmony);
         const dot = picker.dragging ? find(picker.draggedDot) : main();
-        // Zen keeps one lightness for all the dots: give it this one's.
-        picker.getGradient([
-          { c: [0, 0, 0], lightness: brightness(dot) * 100, algorithm: picker.useAlgo },
-        ]);
+        setLightness(brightness(dot) * 100);
         if (picker.dragging) return [dot];
+        if (action === "update") return arrange(dots, action, harmony);
         const near = (a) => (b) =>
           Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y) < 2;
         // Dots still where Zen put them are Zen's to arrange.
         const places = arrange(dots, "update", picker.useAlgo);
         const untouched = dots.every((dot) => places.some(near(dot)));
         const all = arrange(dots, action, harmony);
-        if (untouched || action === "update") return all;
+        if (untouched) return all;
         if (action === "remove") return [];
         // Otherwise only the new color comes, in a free place.
         const added = all.slice(1).find((place) => !dots.some(near(place)));
@@ -789,7 +794,7 @@
       // Pressing anywhere brings the selected dot there, ready to be dragged.
       picker.onDotMouseDown = (event) => {
         const { target, clientX, clientY } = event;
-        const dot = find(target) ?? (target === pad && find(selected));
+        const dot = find(target) ?? (target === pad && selected());
         if (event.button || !dot) return;
         event.preventDefault();
         select(dot);
@@ -803,9 +808,9 @@
       };
       picker.onThemePickerClick = (event) => {
         const { id } = event.target;
+        const dot = selected();
         // Zen removes the last dot.
-        if (id.endsWith("-color-remove") && find(selected))
-          find(selected).ID = picker.dots.length;
+        if (id.endsWith("-color-remove") && dot) dot.ID = picker.dots.length;
         onThemePickerClick.call(picker, event);
         if (/-color-(add|remove)$/.test(id)) select(picker.dots.at(-1));
       };
@@ -818,13 +823,11 @@
           (event) => {
             const { numDots, position, color, lightness, type } =
               event.target.dataset;
-            const dot = find(selected);
+            const dot = selected();
             if (numDots !== "1" || !dot) return;
             event.stopPropagation();
             const [x, y] = position.split(",").map(Number);
-            picker.getGradient([
-              { c: [0, 0, 0], lightness, algorithm: picker.useAlgo },
-            ]);
+            setLightness(lightness);
             picker.handleColorPositions([
               { ID: dot.ID, position: { x, y }, type: type ?? "explicit-lightness" },
             ]);
@@ -839,7 +842,7 @@
         );
       picker.updateCurrentWorkspace = (...args) => {
         updateCurrentWorkspace.apply(picker, args);
-        select(find(selected) ?? main());
+        select(selected() ?? main());
       };
       select(main());
     }
@@ -2762,14 +2765,11 @@
       const root = document.documentElement;
       if (root.getAttribute("zen-has-empty-tab") !== "true") return;
       const now = new Date();
-      const hour = now.getHours();
       this.time.textContent = Arcturus.getPref("arcturus-empty-time")
         ? clockTime(Arcturus.getPref("arcturus-empty-time-format"), now)
         : "";
-      const part =
-        hour < 5 || hour >= 18 ? "evening" : hour < 12 ? "morning" : "afternoon";
       this.text.textContent = Arcturus.getPref("arcturus-empty-text")
-        ? `Good ${part}`
+        ? greeting(now)
         : "";
       this.loadWeather();
       this.timer = setTimeout(

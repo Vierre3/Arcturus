@@ -4,7 +4,7 @@
  * this page and Sine's dialog use. preview.css draws the small window beside
  * them. Opened by ArcturusSettingsPageModule. */
 
-import { clockTime } from "../../js/clock.sys.mjs";
+import { clockTime, greeting } from "../../js/clock.sys.mjs";
 import { formatColor, hexToHsv, hsvToHex, parseColor } from "./color.mjs";
 
 const { prefs, startup, appinfo } = Services;
@@ -190,12 +190,11 @@ function draw() {
   const value = (name) => read(fields.get(name).entry);
 
   const now = new Date();
-  const hour = now.getHours();
   $("#preview-time").textContent = value("arcturus-empty-time")
     ? clockTime(value("arcturus-empty-time-format"), now)
     : "";
   $("#preview-greeting").textContent = value("arcturus-empty-text")
-    ? `Good ${hour < 5 || hour >= 18 ? "evening" : hour < 12 ? "morning" : "afternoon"}`
+    ? greeting(now)
     : "";
   // An example: the real weather is only fetched on the empty page.
   $("#preview-weather").hidden =
@@ -616,7 +615,7 @@ function row(entry, label = entry.label) {
     document.activeElement.blur();
     prefs.clearUserPref(entry.property);
     update();
-    if (listsChanged())
+    if (listsChanged)
       requestAnimationFrame(() => listChanged(shownChanges() > 0));
   });
   // A group of choices is named as a whole; each choice has its own label.
@@ -663,20 +662,20 @@ const shownChanges = () => modified().filter(applies).length;
 
 function count() {
   const changed = shownChanges();
-  $("#changed").textContent = listsChanged()
+  $("#changed").textContent = listsChanged
     ? "Back to all settings"
     : changed === 0
       ? "Everything is at its default."
       : `Show ${changed} changed setting${changed === 1 ? "" : "s"}`;
-  $("#changed").disabled = !changed && !listsChanged();
+  $("#changed").disabled = !changed && !listsChanged;
   $("#reset-all").disabled = $("#export").disabled = !modified().length;
 }
 
-const listsChanged = () => $("#arcturus-settings").matches(".changed");
+let listsChanged = false;
 
 /** Lists the changed settings of every page, as search results. */
 function listChanged(on) {
-  $("#arcturus-settings").classList.toggle("changed", on);
+  listsChanged = on;
   search();
   count();
 }
@@ -759,12 +758,11 @@ function show(group, button) {
 
 function search() {
   const query = $("#search").value.trim().toLowerCase();
-  const changed = listsChanged();
-  const filtered = !!query || changed;
+  const filtered = !!query || listsChanged;
   document.body.classList.toggle("searching", filtered);
   if (!filtered) scene($(".group.current").dataset.page);
   const matches = (node) => {
-    if (changed) return !!node.querySelector(".reset.shown");
+    if (listsChanged) return !!node.querySelector(".reset.shown");
     const copy = node.cloneNode(true);
     // Every row has one, often hidden.
     for (const reset of copy.querySelectorAll(".reset")) reset.remove();
@@ -777,7 +775,7 @@ function search() {
   for (const card of document.querySelectorAll(".card")) {
     const page = card.parentElement.querySelector("h2").textContent;
     const whole =
-      !changed &&
+      !listsChanged &&
       (matches(card.querySelector("h3")) || page.toLowerCase().startsWith(query));
     let any = false;
     for (const item of card.querySelectorAll(":scope > .row, .pair, .note")) {
@@ -813,8 +811,7 @@ function toast(message, action, run) {
 
 function exportSettings() {
   const saved = {};
-  for (const [name, { entry }] of fields)
-    if (isModified(entry)) saved[name] = read(entry);
+  for (const entry of modified()) saved[entry.property] = read(entry);
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(saved, null, 2)], { type: "application/json" }),
   );
@@ -852,7 +849,7 @@ function resetAll() {
   toast("All settings are back to their defaults.");
   for (const name of fields.keys()) prefs.clearUserPref(name);
   for (const { update } of fields.values()) update();
-  if (listsChanged()) listChanged(false);
+  if (listsChanged) listChanged(false);
 }
 
 /* -------------------------------- Start -------------------------------- */
@@ -890,10 +887,13 @@ addEventListener("unload", () => {
   for (const name of fields.keys()) prefs.removeObserver(name, observer);
 });
 
-$("#search").addEventListener("input", () => listChanged(false));
+$("#search").addEventListener("input", () => {
+  if (listsChanged) listChanged(false);
+  else search();
+});
 $("#changed").addEventListener("click", () => {
   $("#search").value = "";
-  listChanged(!listsChanged());
+  listChanged(!listsChanged);
 });
 // Search results come from every page: show the one a setting is from. On a
 // Mac, a click does not focus every control.
