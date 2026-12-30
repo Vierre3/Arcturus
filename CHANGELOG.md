@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.9.4 (2026-12-30)
+
+- Updates are used as soon as Sine installs them, without restarting Zen. A notice says when one still needs a restart.
+- This starts with the update after this one: restart Zen once to get it.
+
 ## Arcturus 1.9.3 (2026-12-30)
 
 - If you take more than 10 seconds to refuse your location, its settings now open too.

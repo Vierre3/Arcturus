@@ -10,6 +10,8 @@
 (function () {
   "use strict";
 
+  // An update that needs a restart: the running version stays until then.
+  if (window.Arcturus?.needsRestart) return;
   if (window.Arcturus) {
     try {
       window.Arcturus.destroy();
@@ -26,6 +28,7 @@
   window.Arcturus = {
     _modules: [],
     _watched: [],
+    _stop: new AbortController(),
 
     logger: {
       _prefix: "[Arcturus]",
@@ -47,6 +50,16 @@
         prefs.getPrefType(name)
       ];
       return prefs[`get${type}Pref`](name);
+    },
+
+    /** For listeners: removes them when Arcturus stops, as for an update. */
+    get signal() {
+      return this._stop.signal;
+    },
+
+    /** Runs a callback when Arcturus stops, to put Zen back as it was. */
+    onStop(callback) {
+      this.signal.addEventListener("abort", callback);
     },
 
     /** Runs a callback whenever one of the settings changes, and also now. */
@@ -75,14 +88,22 @@
 
     init() {
       this.logger.log("⏳ Initializing core...");
-      this.runOnLoad(() => {
-        for (const module of this._modules)
-          (async () => module.init())().catch((err) =>
-            this.logger.error(
-              `Module "${module._name}" failed to init:\n${err}`,
+      // Settled once every module has started.
+      this.started = new Promise((resolve) =>
+        this.runOnLoad(() =>
+          resolve(
+            Promise.all(
+              this._modules.map((module) =>
+                (async () => module.init())().catch((err) =>
+                  this.logger.error(
+                    `Module "${module._name}" failed to init:\n${err}`,
+                  ),
+                ),
+              ),
             ),
-          );
-      });
+          ),
+        ),
+      );
       this._unloadHandler = () => this.destroy();
       window.addEventListener("unload", this._unloadHandler, { once: true });
     },
@@ -96,6 +117,7 @@
         window.removeEventListener("unload", this._unloadHandler);
         this._unloadHandler = null;
       }
+      this._stop.abort();
       this._modules.forEach((m) => {
         try {
           m.destroy?.();
@@ -631,7 +653,7 @@
           "arcturus-zen-gradient-contrast-zero",
           +slider.value === 0,
         );
-      slider.addEventListener("input", sync);
+      slider.addEventListener("input", sync, { signal: Arcturus.signal });
       sync();
 
       const gradient = document.getElementById(
@@ -648,9 +670,9 @@
         if (light.getAttribute("offset") === offset) return;
         for (const stop of [light, dim]) stop.setAttribute("offset", offset);
       };
-      new MutationObserver(draw).observe(light, {
-        attributeFilter: ["offset"],
-      });
+      const observer = new MutationObserver(draw);
+      observer.observe(light, { attributeFilter: ["offset"] });
+      Arcturus.onStop(() => observer.disconnect());
       draw();
     }
   }
@@ -1771,6 +1793,7 @@
         }
         return originalCapture.call(this, tab, shouldCache);
       };
+      Arcturus.onStop(() => (tabPreviews.capture = originalCapture));
     }
 
     updateSize() {
@@ -1821,6 +1844,7 @@
         const dy = innerHeight / 2 - (now.top + now.height / 2);
         this.style.translate = `${dx}px ${dy}px`;
       };
+      Arcturus.onStop(() => delete panel.openPopupAtScreen);
     }
 
     /** arcturus-switcher-shortcut: 0 Ctrl+Tab, 1 Option/Alt+Tab, 2 both. */
@@ -1831,6 +1855,8 @@
       ctrlTab.onKeyDown = function (event) {
         if (shortcut() !== 1) onKeyDown.call(this, event);
       };
+      Arcturus.onStop(() => (ctrlTab.onKeyDown = onKeyDown));
+      const options = { capture: true, signal: Arcturus.signal };
       window.addEventListener(
         "keydown",
         (event) => {
@@ -1842,7 +1868,7 @@
           if (ctrlTab.isOpen) ctrlTab.advanceFocus(!event.shiftKey);
           else if (ctrlTab.tabCount > 1) ctrlTab.open();
         },
-        true,
+        options,
       );
       window.addEventListener(
         "keyup",
@@ -1850,7 +1876,7 @@
           if (event.key === "Alt" && ctrlTab.isOpen && shortcut() !== 0)
             ctrlTab.pick();
         },
-        true,
+        options,
       );
     }
 
@@ -1875,9 +1901,15 @@
           display: panel.state === "open" ? "block" : "none",
         });
       };
-      panel.addEventListener("popupshown", place);
-      panel.addEventListener("popuphidden", place);
-      new ResizeObserver(place).observe(panel);
+      const { signal } = Arcturus;
+      panel.addEventListener("popupshown", place, { signal });
+      panel.addEventListener("popuphidden", place, { signal });
+      const observer = new ResizeObserver(place);
+      observer.observe(panel);
+      Arcturus.onStop(() => {
+        observer.disconnect();
+        shield.remove();
+      });
     }
   }
 
@@ -1926,6 +1958,7 @@
           });
         else observer.disconnect();
       });
+      Arcturus.onStop(() => observer.disconnect());
     }
 
     /**
@@ -1979,6 +2012,7 @@
         );
         waiting.set(tab, entry);
       };
+      Arcturus.onStop(() => (gBrowser.setIcon = originalSetIcon));
     }
   }
 
@@ -1999,19 +2033,21 @@
       gBrowser.tabContainer.addEventListener(
         "load",
         ({ target }) => this.measure(target),
-        true,
+        { capture: true, signal: Arcturus.signal },
       );
       const measureAll = (root) => {
         for (const icon of root.querySelectorAll(".tab-icon-image"))
           this.measure(icon);
       };
       // A tab can become an Essential after its icon has loaded.
-      new MutationObserver((records) => {
+      const observer = new MutationObserver((records) => {
         for (const { target } of records) measureAll(target);
-      }).observe(gBrowser.tabContainer, {
+      });
+      observer.observe(gBrowser.tabContainer, {
         subtree: true,
         attributeFilter: ["zen-essential"],
       });
+      Arcturus.onStop(() => observer.disconnect());
       measureAll(gBrowser.tabContainer);
     }
 
@@ -2085,7 +2121,7 @@
           const { duration, easing } = slide.effect.getTiming();
           hole.effect.updateTiming({ duration, easing });
         }
-      });
+      }, { signal: Arcturus.signal });
     }
 
     /**
@@ -2140,7 +2176,7 @@
    */
   class ArcturusShortAddressModule {
     init() {
-      new MutationObserver(() => {
+      const observer = new MutationObserver(() => {
         if (
           gURLBar.hasAttribute("breakout-extend") ||
           gURLBar.getAttribute("pageproxystate") !== "valid"
@@ -2152,7 +2188,9 @@
         const { scrollWidth, clientWidth } = gURLBar.inputField;
         gURLBar._overflowing = scrollWidth > clientWidth;
         gURLBar.updateTextOverflow();
-      }).observe(gURLBar, { attributeFilter: ["breakout-extend"] });
+      });
+      observer.observe(gURLBar, { attributeFilter: ["breakout-extend"] });
+      Arcturus.onStop(() => observer.disconnect());
     }
   }
 
@@ -2166,15 +2204,18 @@
     async init() {
       await Arcturus.ready;
       await SessionStore.promiseAllWindowsRestored;
-      // Later windows would wake tabs that were unloaded since.
+      // Later windows would wake tabs that were unloaded since. So would this one
+      // after an update, without the list it keeps.
       if (window !== Services.wm.getEnumerator("navigator:browser").getNext())
         return;
       const onClick = "browser.sessionstore.restore_pinned_tabs_on_demand";
       const otherSpaces = "arcturus-load-other-workspaces";
       const closedFolders = "arcturus-load-closed-folders";
-      let waiting = gZenWorkspaces.allStoredTabs.filter(
-        (tab) => tab.pinned && tab.hasAttribute("pending"),
-      );
+      let waiting =
+        window.arcturusWaitingTabs ??
+        gZenWorkspaces.allStoredTabs.filter(
+          (tab) => tab.pinned && tab.hasAttribute("pending"),
+        );
       const load = () => {
         if (Arcturus.getPref(onClick)) return;
         const anySpace = Arcturus.getPref(otherSpaces);
@@ -2189,10 +2230,14 @@
           (anyFolder || tab.visible);
         waiting.filter(ready).forEach((tab) => gBrowser.insertBrowser(tab));
         waiting = waiting.filter((tab) => !ready(tab));
+        window.arcturusWaitingTabs = waiting;
       };
       Arcturus.watch([onClick, otherSpaces, closedFolders], load);
       gZenWorkspaces.addChangeListeners(load);
-      window.addEventListener("TabGroupExpand", load);
+      Arcturus.onStop(() => gZenWorkspaces.removeChangeListeners(load));
+      window.addEventListener("TabGroupExpand", load, {
+        signal: Arcturus.signal,
+      });
     }
   }
 
@@ -3022,6 +3067,7 @@
      * it exists, and keep the wrong page out of sight until then.
      */
     _reopenSineMods(page) {
+      if (page.document.getElementById("sineInstalledGroup")) return;
       const root = page.document.documentElement;
       const show = () => root.style.removeProperty("visibility");
       root.style.visibility = "hidden";
@@ -3060,18 +3106,23 @@
     }
   }
 
-  // ========== ArcturusUpdateNoticeModule ==========
+  // ========== ArcturusUpdateModule ==========
   /**
-   * Sine asks for a restart after every update of a mod with scripts. Styles
-   * and the settings page are in use right away, so its notice asks only when
-   * these scripts or the list of settings changed, or another mod with scripts
-   * was updated too.
+   * Sine asks for a restart after every update of a mod with scripts. Here the
+   * new version takes over right away, so its notice asks only when the files
+   * all windows share changed, or another mod with scripts was updated too.
    */
-  class ArcturusUpdateNoticeModule {
+  class ArcturusUpdateModule {
     async init() {
-      // Sine would run this script again on top of itself after an update.
-      window.addUnloadListener?.(null);
-      const before = await this.read();
+      const core = Arcturus;
+      const shared = this.sharedFiles();
+      const others = this.otherMods();
+      // Sine calls this before it runs this script again.
+      window.addUnloadListener?.(async () => {
+        await core.started;
+        core.needsRestart = (await this.sharedFiles()) !== (await shared);
+        if (!core.needsRestart && window.Arcturus === core) core.destroy();
+      });
       // Sine adds the box for its notices a moment after this script starts.
       const watchBox = () => {
         const box = document.querySelector(".sineToastManager");
@@ -3084,7 +3135,11 @@
         this.notice = notice;
         // The settings page would keep its old styles.
         ChromeUtils.clearResourceCache({ types: ["stylesheet"] });
-        if ((await this.read()) !== before) return;
+        if (
+          (await this.sharedFiles()) !== (await shared) ||
+          (await this.otherMods()) !== (await others)
+        )
+          return;
         const [title, description] = notice.querySelectorAll("span");
         this.write(title, "Arcturus has been updated.");
         this.write(description, "The new version is ready, no restart needed.");
@@ -3094,25 +3149,23 @@
       watchBox();
     }
 
-    /** Everything that needs a restart when it changes. */
-    async read() {
+    /** Loaded once for all windows, until Zen restarts. */
+    async sharedFiles() {
+      const files = ["page.sys.mjs", "clock.sys.mjs"].map((file) =>
+        IOUtils.readUTF8(PathUtils.join(MODS, "arcturus", "js", file)),
+      );
+      return (await Promise.all(files)).join();
+    }
+
+    async otherMods() {
       const { arcturus, ...others } = await IOUtils.readJSON(
         PathUtils.join(MODS, "mods.json"),
       );
-      const hash = (...path) =>
-        IOUtils.computeHexDigest(
-          PathUtils.join(MODS, "arcturus", ...path),
-          "sha256",
-        );
-      return JSON.stringify([
-        await hash("js", "arcturus.uc.js"),
-        await hash("js", "page.sys.mjs"),
-        await hash("js", "clock.sys.mjs"),
-        await hash("preferences.json"),
+      return JSON.stringify(
         Object.values(others)
           .filter((mod) => mod.scripts)
           .map((mod) => [mod.id, mod.updatedAt]),
-      ]);
+      );
     }
 
     write(span, text) {
@@ -3146,7 +3199,7 @@
     ArcturusPopupBlurModule,
     ArcturusEmptyPageModule,
     ArcturusSettingsPageModule,
-    ArcturusUpdateNoticeModule,
+    ArcturusUpdateModule,
   ])
     Arcturus.register(ModuleClass);
 
