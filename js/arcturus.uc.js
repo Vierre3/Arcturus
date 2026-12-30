@@ -3174,6 +3174,50 @@
    * Notices that ask for a restart stay until you restart or close them.
    */
   class ArcturusUpdateModule {
+    // In the notice itself, as it stays when Arcturus is turned off. The cross
+    // shows on the corner while you point at the notice, and moves like Restart.
+    static CLOSE_STYLE = `
+      .sineToast {
+        position: relative;
+      }
+      .sineToastManager .sineToast .arcturus-close {
+        position: absolute;
+        top: -8px;
+        left: -8px;
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        padding: 5px;
+        border: none;
+        border-radius: 50%;
+        background: light-dark(#fafafa, #242424);
+        color: light-dark(#242424, #fafafa);
+        box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+        -moz-context-properties: fill;
+        fill: currentcolor;
+        transition:
+          opacity 0.15s,
+          transform 0.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+
+        &::before {
+          content: "";
+          display: block;
+          height: 100%;
+          background: url("chrome://global/skin/icons/close.svg") center / contain no-repeat;
+        }
+        &:hover {
+          background: light-dark(#e2e2e2, #444);
+          transform: scale(1.15);
+        }
+        &:active {
+          transform: scale(0.95);
+        }
+      }
+      .sineToast:not(:hover, :focus-within) .arcturus-close {
+        opacity: 0;
+      }
+    `;
+
     async init() {
       const core = Arcturus;
       const shared = this.sharedFiles();
@@ -3188,11 +3232,8 @@
         core.needsRestart = !window.arcturusWasOff && (await sharedChanged());
         if (core.needsRestart || window.Arcturus !== core) return;
         core.destroy();
-        if (!window.arcturusWasOff) return;
-        document.querySelector('.sineToast[data-id="6-enabled"]')?.remove();
-        // The cross has no style anymore: make it a button like Restart.
-        for (const close of document.querySelectorAll(".arcturus-close"))
-          close.textContent = "Close";
+        if (window.arcturusWasOff)
+          document.querySelector('.sineToast[data-id="6-enabled"]')?.remove();
       });
       // Sine adds the box for its notices a moment after this script starts.
       const watchBox = () => {
@@ -3224,7 +3265,16 @@
       });
       this.observer.observe(document.body, { childList: true });
       watchBox();
-      if (window.arcturusWasOff) this.askRestart();
+      if (window.arcturusWasOff ?? (await this.turnedOnLate())) this.askRestart();
+    }
+
+    /** Zen had started without Arcturus, and Sine has just turned it on. */
+    async turnedOnLate() {
+      if (!gBrowserInit.delayedStartupFinished) return false;
+      const { lastModified } = await IOUtils.stat(
+        PathUtils.join(MODS, "mods.json"),
+      );
+      return lastModified > performance.timeOrigin;
     }
 
     /** Turned back on: Sine has a notice for it, but never shows it. */
@@ -3251,7 +3301,9 @@
             .querySelector(`.sineToast[data-id="${box.dataset.id}"]`)
             ?.remove();
       });
-      box.append(...notice.childNodes, close);
+      const style = document.createElement("style");
+      style.textContent = ArcturusUpdateModule.CLOSE_STYLE;
+      box.append(...notice.childNodes, close, style);
       for (const { effect } of notice.getAnimations()) effect.target = box;
       notice.replaceWith(box);
     }

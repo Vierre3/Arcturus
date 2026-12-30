@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.9.11 (2026-12-30)
+
+- Turning Arcturus on asks for a restart even if Zen started without it.
+- The cross on restart notices stays a circle on the corner when Arcturus is off, and moves like the Restart button.
+
 ## Arcturus 1.9.10 (2026-12-30)
 
 - The message that asks for your location has a "No thanks" button, which turns the weather off.
