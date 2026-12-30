@@ -27,7 +27,6 @@
 
   window.Arcturus = {
     _modules: [],
-    _watched: [],
     _stop: new AbortController(),
 
     logger: {
@@ -66,15 +65,19 @@
     watch(names, callback, { now = true } = {}) {
       const observer = { observe: () => callback() };
       for (const name of names) Services.prefs.addObserver(name, observer);
-      this._watched.push([names, observer]);
+      this.onStop(() => {
+        for (const name of names) Services.prefs.removeObserver(name, observer);
+      });
       if (now) callback();
     },
 
     runOnLoad(callback) {
-      if (document.readyState === "loading") {
-        this._loadHandler = callback;
-        document.addEventListener("DOMContentLoaded", callback, { once: true });
-      } else callback();
+      if (document.readyState === "loading")
+        document.addEventListener("DOMContentLoaded", callback, {
+          once: true,
+          signal: this.signal,
+        });
+      else callback();
     },
 
     register(ModuleClass) {
@@ -88,35 +91,27 @@
 
     init() {
       this.logger.log("⏳ Initializing core...");
-      // Settled once every module has started.
-      this.started = new Promise((resolve) =>
-        this.runOnLoad(() =>
-          resolve(
-            Promise.all(
-              this._modules.map((module) =>
-                (async () => module.init())().catch((err) =>
-                  this.logger.error(
-                    `Module "${module._name}" failed to init:\n${err}`,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      this._unloadHandler = () => this.destroy();
-      window.addEventListener("unload", this._unloadHandler, { once: true });
+      this.runOnLoad(() => {
+        // Settled once every module has started.
+        this.started = Promise.all(
+          this._modules.map(async (module) => {
+            try {
+              await module.init();
+            } catch (err) {
+              this.logger.error(
+                `Module "${module._name}" failed to init:\n${err}`,
+              );
+            }
+          }),
+        );
+      });
+      window.addEventListener("unload", () => this.destroy(), {
+        once: true,
+        signal: this.signal,
+      });
     },
 
     destroy() {
-      if (this._loadHandler) {
-        document.removeEventListener("DOMContentLoaded", this._loadHandler);
-        this._loadHandler = null;
-      }
-      if (this._unloadHandler) {
-        window.removeEventListener("unload", this._unloadHandler);
-        this._unloadHandler = null;
-      }
       this._stop.abort();
       this._modules.forEach((m) => {
         try {
@@ -125,9 +120,6 @@
           this.logger.error(`Module "${m._name}" failed to destroy:\n${err}`);
         }
       });
-      for (const [names, observer] of this._watched)
-        for (const name of names) Services.prefs.removeObserver(name, observer);
-      this._watched = [];
       this.logger.log("🧹 All modules destroyed.");
       if (window.Arcturus === this) delete window.Arcturus;
     },
@@ -154,7 +146,6 @@
       this._configVariablesSheet = null;
       this._configSyncTimer = null;
       this._destroyed = false;
-      this._listeners = new AbortController();
     }
 
     async init() {
@@ -196,7 +187,7 @@
       Arcturus.watch(["arcturus-tab-loading-animation"], () =>
         this.updateLoadingState(),
       );
-      const { signal } = this._listeners;
+      const { signal } = Arcturus;
       for (const type of ["TabSelect", "TabAttrModified"])
         gBrowser.tabContainer.addEventListener(
           type,
@@ -617,7 +608,6 @@
 
     destroy() {
       this._destroyed = true;
-      this._listeners.abort();
       clearTimeout(this._configSyncTimer);
 
       // The variables sheet is shared; only the last browser window drops it.
@@ -841,7 +831,6 @@
         if (/-color-(add|remove)$/.test(id)) select(picker.dots.at(-1));
       };
       // A ready-made color replaces the selected one, not the whole theme.
-      this.listeners = new AbortController();
       picker.panel
         .querySelector("#PanelUI-zen-gradient-generator-color-pages")
         .addEventListener(
@@ -864,7 +853,7 @@
               );
             picker.updateCurrentWorkspace();
           },
-          { capture: true, signal: this.listeners.signal },
+          { capture: true, signal: Arcturus.signal },
         );
       picker.updateCurrentWorkspace = (...args) => {
         updateCurrentWorkspace.apply(picker, args);
@@ -874,7 +863,6 @@
     }
 
     destroy() {
-      this.listeners?.abort();
       for (const name of [
         "calculateCompliments",
         "onDotMouseDown",
@@ -1454,7 +1442,9 @@
         Object.getPrototypeOf(tabs)._handleTabSelect.call(tabs, instant);
       };
       // Stacked cards fold back without changing size.
-      this.toolbar.addEventListener("mouseleave", this._schedule);
+      this.toolbar.addEventListener("mouseleave", this._schedule, {
+        signal: Arcturus.signal,
+      });
       this._observeCards();
     }
 
@@ -1551,7 +1541,6 @@
       this.resizeObserver = null;
       this.mutationObserver?.disconnect();
       this.mutationObserver = null;
-      this.toolbar?.removeEventListener("mouseleave", this._schedule);
       const tabs = gBrowser.tabContainer;
       tabs.style.removeProperty("--arcturus-media-player-space");
       tabs.style.removeProperty("--arcturus-media-player-overflow");
@@ -2096,13 +2085,14 @@
     }
 
     shareWidth() {
-      this.widthObserver = new ResizeObserver(([{ borderBoxSize }]) =>
+      const observer = new ResizeObserver(([{ borderBoxSize }]) =>
         this.page.style.setProperty(
           "--arcturus-sidebar-width",
           `${borderBoxSize[0].inlineSize}px`,
         ),
       );
-      this.widthObserver.observe(this.titlebar, { box: "border-box" });
+      observer.observe(this.titlebar, { box: "border-box" });
+      Arcturus.onStop(() => observer.disconnect());
     }
 
     /** Copy the speed and curve of Zen's slide. */
@@ -2134,7 +2124,7 @@
       const library = document.querySelector("zen-library");
       if (!library) return;
       const root = document.documentElement;
-      this.libraryObserver = new MutationObserver(() => {
+      const observer = new MutationObserver(() => {
         const away =
           root.getAttribute("zen-compact-mode") === "true" &&
           library.hasAttribute("open") &&
@@ -2158,14 +2148,8 @@
           page.style.removeProperty("--hole-right");
         }
       });
-      this.libraryObserver.observe(library, {
-        attributeFilter: ["style", "open"],
-      });
-    }
-
-    destroy() {
-      this.widthObserver?.disconnect();
-      this.libraryObserver?.disconnect();
+      observer.observe(library, { attributeFilter: ["style", "open"] });
+      Arcturus.onStop(() => observer.disconnect());
     }
   }
 
@@ -2230,11 +2214,13 @@
           (anyFolder || tab.visible);
         waiting.filter(ready).forEach((tab) => gBrowser.insertBrowser(tab));
         waiting = waiting.filter((tab) => !ready(tab));
-        window.arcturusWaitingTabs = waiting;
       };
       Arcturus.watch([onClick, otherSpaces, closedFolders], load);
       gZenWorkspaces.addChangeListeners(load);
-      Arcturus.onStop(() => gZenWorkspaces.removeChangeListeners(load));
+      Arcturus.onStop(() => {
+        gZenWorkspaces.removeChangeListeners(load);
+        window.arcturusWaitingTabs = waiting;
+      });
       window.addEventListener("TabGroupExpand", load, {
         signal: Arcturus.signal,
       });
@@ -2475,7 +2461,9 @@
       this.ending = document.createElement("span");
       this.ending.id = "arcturus-search-ending";
       gURLBar.querySelector(".urlbar-input-box").append(this.ending);
-      gURLBar.addEventListener("input", this.showEnding);
+      gURLBar.addEventListener("input", this.showEnding, {
+        signal: Arcturus.signal,
+      });
       gURLBar.controller.addListener(this);
 
       const { onQueryResults } = view;
@@ -2519,7 +2507,9 @@
         gURLBar.inputField.placeholder = text;
       };
       gURLBar.updatePlaceholder();
-      gURLBar.addEventListener("searchmodechanged", this.onSearchMode);
+      gURLBar.addEventListener("searchmodechanged", this.onSearchMode, {
+        signal: Arcturus.signal,
+      });
     }
 
     /** Zen's list of actions has no text of its own, and is no web search. */
@@ -2614,7 +2604,7 @@
           this.showEnding();
         }
       };
-      this.onKey = (event) => {
+      const onKey = (event) => {
         const right = event.key === "ArrowRight";
         if (
           !(right || event.key === "ArrowLeft") ||
@@ -2636,7 +2626,10 @@
           event.stopPropagation();
         }
       };
-      gURLBar.addEventListener("keydown", this.onKey, true);
+      gURLBar.addEventListener("keydown", onKey, {
+        capture: true,
+        signal: Arcturus.signal,
+      });
     }
 
     /** Whether the page itself went to the results at this address. */
@@ -2715,12 +2708,9 @@
       delete gURLBar.handleNavigation;
       delete gURLBar.view.onQueryResults;
       delete gURLBar.view.selectBy;
-      gURLBar.removeEventListener("keydown", this.onKey, true);
-      gURLBar.removeEventListener("input", this.showEnding);
       gURLBar.controller.removeListener(this);
       this.tag?.remove();
       this.ending?.remove();
-      gURLBar.removeEventListener("searchmodechanged", this.onSearchMode);
       delete gURLBar._setPlaceholder;
       gURLBar.updatePlaceholder();
     }
@@ -3058,6 +3048,7 @@
       if (doc.documentURI.endsWith("#sineMods")) this._reopenSineMods(page);
       page.addEventListener("unload", () => this._pages.delete(page), {
         once: true,
+        signal: Arcturus.signal,
       });
     }
 
@@ -3118,10 +3109,12 @@
       const core = Arcturus;
       const shared = this.sharedFiles();
       const others = this.otherMods();
+      const sharedChanged = async () =>
+        (await this.sharedFiles()) !== (await shared);
       // Sine calls this before it runs this script again.
       window.addUnloadListener?.(async () => {
         await core.started;
-        core.needsRestart = (await this.sharedFiles()) !== (await shared);
+        core.needsRestart = await sharedChanged();
         if (!core.needsRestart && window.Arcturus === core) core.destroy();
       });
       // Sine adds the box for its notices a moment after this script starts.
@@ -3140,7 +3133,7 @@
           // The settings page would keep its old styles.
           ChromeUtils.clearResourceCache({ types: ["stylesheet"] });
           if (
-            (await this.sharedFiles()) === (await shared) &&
+            !(await sharedChanged()) &&
             (await this.otherMods()) === (await others)
           ) {
             const [title, description] = notice.querySelectorAll("span");

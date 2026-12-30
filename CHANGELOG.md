@@ -1,5 +1,11 @@
 # Changelog
 
+## Arcturus 1.9.6 (2026-12-30)
+
+- Simpler code for updates without a restart.
+- Pinned tabs you put to sleep stay asleep after an update, even if you then stop loading them on click.
+- Updating with the settings open no longer keeps the old version in memory.
+
 ## Arcturus 1.9.5 (2026-12-30)
 
 - Notices that ask for a restart stay until you restart or close them, with the cross that shows when you point at them.
