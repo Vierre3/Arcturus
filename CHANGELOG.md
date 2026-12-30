@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.9.7 (2026-12-30)
+
+- A site's icon shows as soon as its page opens, once Zen has seen it since it started.
+- It no longer flickers between black and white on sites that swap it late, like GitHub.
+
 ## Arcturus 1.9.6 (2026-12-30)
 
 - Simpler code for updates without a restart.

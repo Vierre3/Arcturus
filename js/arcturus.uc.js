@@ -1953,11 +1953,13 @@
     /**
      * Some sites (GitHub) set a dark icon first and swap it for the white one
      * a moment later. Wait a little and use only the last icon the site sent.
+     * Once it is known, show it as soon as a page of the site opens.
      */
     waitForLastIcon() {
       const originalSetIcon = gBrowser.setIcon;
       const waiting = new WeakMap();
-      const shown = new WeakMap(); // the site and page each tab's icon came from
+      const settled = new WeakMap(); // tab → the page that last changed its icon
+      const known = new Map(); // site → its last icon, as given to setIcon
 
       gBrowser.setIcon = function (tab, ...args) {
         const browser = tab.linkedBrowser;
@@ -1965,7 +1967,10 @@
         const page = browser.innerWindowID;
         const apply = () => {
           waiting.delete(tab);
-          shown.set(tab, { site, page });
+          if (args.length > 1 && args[0] !== known.get(site)?.[0]) {
+            known.set(site, args);
+            settled.set(tab, page);
+          }
           originalSetIcon.call(this, tab, ...args);
           // Zen gives the border the site's raw file, which can be black. Use
           // the same icon as the tab.
@@ -1974,8 +1979,12 @@
         };
 
         const previous = waiting.get(tab);
-        // Set by Zen itself, not by a site: no need to wait.
-        if (args.length < 2 || !Arcturus.getPref("arcturus-steady-icons")) {
+        // Set by Zen itself, not by a site, or already known: no need to wait.
+        if (
+          args.length < 2 ||
+          args[0] === known.get(site)?.[0] ||
+          !Arcturus.getPref("arcturus-steady-icons")
+        ) {
           clearTimeout(previous?.timer);
           apply();
           return;
@@ -1985,8 +1994,6 @@
           return;
         }
         clearTimeout(previous?.timer);
-        const icon = tab.hasAttribute("image") && shown.get(tab);
-        const isReload = icon && icon.site === site && icon.page !== page;
         const wait = Arcturus.getPref("arcturus-icon-wait");
         const entry = { page, apply };
         entry.timer = setTimeout(
@@ -1996,12 +2003,33 @@
               entry.apply();
             else waiting.delete(tab);
           },
-          // On a reload the site's icon is already showing.
-          isReload ? Math.max(wait, 2000) : wait,
+          // The site's icon is already showing. Firefox can take 3 seconds to
+          // see that the site has changed the one it sent first.
+          known.has(site) && settled.get(tab) !== page
+            ? Math.max(wait, 4000)
+            : wait,
         );
         waiting.set(tab, entry);
       };
-      Arcturus.onStop(() => (gBrowser.setIcon = originalSetIcon));
+      const listener = {
+        onLocationChange(browser, { isTopLevel }, _request, { prePath }, flags) {
+          const tab = gBrowser.getTabForBrowser(browser);
+          if (!tab || !isTopLevel) return;
+          settled.delete(tab);
+          const icon = known.get(prePath);
+          if (
+            icon &&
+            !(flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT) &&
+            Arcturus.getPref("arcturus-steady-icons")
+          )
+            gBrowser.setIcon(tab, ...icon);
+        },
+      };
+      gBrowser.addTabsProgressListener(listener);
+      Arcturus.onStop(() => {
+        gBrowser.removeTabsProgressListener(listener);
+        gBrowser.setIcon = originalSetIcon;
+      });
     }
   }
 
