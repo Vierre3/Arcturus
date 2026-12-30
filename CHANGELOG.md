@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.9.8 (2026-12-30)
+
+- Black or white site logos in the search bar are inverted when they would be hard to see.
+
 ## Arcturus 1.9.7 (2026-12-30)
 
 - A site's icon shows as soon as its page opens, once Zen has seen it since it started.

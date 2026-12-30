@@ -2374,6 +2374,44 @@
     }
   }
 
+  // ========== ArcturusSearchIconsModule ==========
+  /**
+   * The history keeps the first icon of a site, so GitHub's black logo and not
+   * the white one it shows in the tab. In the address bar, invert the icons that
+   * are all black on a dark bar, or all white on a light one.
+   */
+  class ArcturusSearchIconsModule {
+    init() {
+      const SIZE = 16;
+      const context = new OffscreenCanvas(SIZE, SIZE).getContext("2d", {
+        willReadFrequently: true,
+      });
+      gURLBar.addEventListener(
+        "load",
+        ({ target }) => {
+          // Zen's own icons already follow the text.
+          if (target.localName !== "img" || target.src.startsWith("chrome:"))
+            return;
+          context.clearRect(0, 0, SIZE, SIZE);
+          context.drawImage(target, 0, 0, SIZE, SIZE);
+          const { data } = context.getImageData(0, 0, SIZE, SIZE);
+          const lightText = InspectorUtils.colorToRGBA(
+            getComputedStyle(target.parentNode).color,
+          ).r > 128;
+          let invisible = true;
+          for (let i = 0; i < data.length && invisible; i += 4) {
+            const colors = data.slice(i, i + 3);
+            invisible =
+              data[i + 3] < 128 ||
+              (lightText ? Math.max(...colors) < 70 : Math.min(...colors) > 200);
+          }
+          target.toggleAttribute("arcturus-invert", invisible);
+        },
+        { capture: true, signal: Arcturus.signal },
+      );
+    }
+  }
+
   // ========== ArcturusSiteSearchModule ==========
   /**
    * Firefox offers the search of the site you are on in the address bar. This
@@ -3240,6 +3278,7 @@
     ArcturusPinnedTabsModule,
     ArcturusTabSweeperModule,
     ArcturusSearchSuggestionsModule,
+    ArcturusSearchIconsModule,
     ArcturusSiteSearchModule,
     ArcturusPopupBlurModule,
     ArcturusEmptyPageModule,

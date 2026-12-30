@@ -211,6 +211,13 @@
   background: none !important;
 }
 
+/* All black on a dark bar, or all white on a light one. The globe of sites
+ * without an icon is black too, once it no longer follows the text. */
+#urlbar img[arcturus-invert] {
+  -moz-context-properties: none !important;
+  filter: invert(1) !important;
+}
+
 /* The star and other small marks follow the row's text, not the toolbar. */
 .urlbarView-type-icon {
   fill: currentColor !important;
