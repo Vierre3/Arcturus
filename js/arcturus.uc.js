@@ -2780,8 +2780,11 @@
       );
       // macOS refuses in silence, but Firefox logs it: error 1 is a refusal.
       this.log = {
-        observe: ({ message }) => {
-          if (this.asking && /position: .*kCLErrorDomain\D*1\b/.test(message))
+        observe: (entry) => {
+          if (
+            this.asking &&
+            /position: .*kCLErrorDomain\D*1\b/.test(entry.message)
+          )
             this.askLocation(true);
         },
       };
@@ -2789,6 +2792,7 @@
     }
 
     reload() {
+      this.stopAsking();
       this.loaded = 0;
       this.weather.replaceChildren();
       this.update();
@@ -2818,7 +2822,6 @@
       const city = Arcturus.getPref("arcturus-empty-city").trim();
       const { WEATHER, WEATHER_AGE, OFFERED } = ArcturusEmptyPageModule;
       if (!located && !city) {
-        this.stopAsking();
         if (Services.prefs.getBoolPref(OFFERED, false))
           this.weather.replaceChildren();
         else if (!this.weather.firstChild) this.offer();
@@ -2827,8 +2830,8 @@
       if (Date.now() - this.loaded < WEATHER_AGE) return;
       Services.prefs.setBoolPref(OFFERED, true);
       const started = (this.loaded = Date.now());
-      // Without a city, a refused location is waited for until you allow it.
-      this.stopAsking();
+      // No answer yet after 10 seconds: only show the button, as the computer
+      // may still be asking you.
       this.asking = !city && setTimeout(() => this.askLocation(), 10_000);
       const get = async (url, query) => {
         const response = await fetch(`${url}?${new URLSearchParams(query)}`, {
@@ -2874,7 +2877,7 @@
           this.stopAsking();
           this.weather.replaceChildren();
           // Only a location error has a code.
-          if (err.code && !city) this.askLocation(true);
+          if (err.code) this.askLocation(true);
           this.loaded = 0; // try again at the next update
         }
         Arcturus.logger.warn(`[EmptyPage] No weather: ${err.message ?? err}`);
@@ -2902,14 +2905,13 @@
         ),
         this.button("No thanks", () => {
           prefs.setBoolPref(ArcturusEmptyPageModule.OFFERED, true);
-          this.update();
+          this.weather.replaceChildren();
         }),
       );
     }
 
     /** Zen can't see your location: offer the settings that allow it. */
     askLocation(refused) {
-      this.stopAsking();
       const { LOCATION_SETTINGS } = ArcturusEmptyPageModule;
       if (!LOCATION_SETTINGS) return;
       const open = () => {
@@ -2922,8 +2924,10 @@
       this.weather.replaceChildren(
         this.button("Allow your location to see the weather", open),
       );
-      if (refused && this.turnedOn) open();
-      if (refused) this.turnedOn = false;
+      if (!refused) return;
+      this.stopAsking();
+      if (this.turnedOn) open();
+      this.turnedOn = false;
     }
 
     /** Where Zen says you are, or the city if it can't tell. */
@@ -2938,6 +2942,7 @@
             geolocation.getCurrentPosition(
               resolve,
               reject,
+              // Without a city, wait until you allow it.
               city ? { timeout: 10_000 } : {},
             ),
           );

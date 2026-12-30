@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.9.3 (2026-12-30)
+
+- If you take more than 10 seconds to refuse your location, its settings now open too.
+- Simpler code for the weather.
+
 ## Arcturus 1.9.2 (2026-12-30)
 
 - The weather is off by default. The empty page offers it once, and you can turn it on later in the settings. If you already use it, it stays on.
