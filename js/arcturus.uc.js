@@ -240,13 +240,17 @@
         // An update that changes a default must not change anyone's settings:
         // whoever had the old default keeps it as their own choice.
         const SAVED = "arcturus-saved-defaults";
-        // Versions up to 1.8.4 saved nothing, and cleaned up tabs by default.
+        // Versions up to 1.8.4 saved nothing. They cleaned up tabs and showed
+        // the weather by default.
         // A new install arrives while the browser is already running.
         const updated =
           lastModified < Services.startup.getStartupInfo().process ||
           prefs.getPrefType("arcturus-sweep-enabled");
         const before = JSON.parse(
-          prefs.getStringPref(SAVED, updated ? '{"sweep-enabled":true}' : "{}"),
+          prefs.getStringPref(
+            SAVED,
+            updated ? '{"sweep-enabled":true,"empty-location":true}' : "{}",
+          ),
         );
         const now = {};
         const set = (branch, name, value) => {
@@ -2705,10 +2709,12 @@
   // ========== ArcturusEmptyPageModule ==========
   /**
    * Shows the time, a greeting and the weather on Zen's empty page. The
-   * weather comes from Open-Meteo, for your location or the city you set.
+   * weather comes from Open-Meteo, for your location or the city you set. It is
+   * off at first, and offered once.
    */
   class ArcturusEmptyPageModule {
     static WEATHER_AGE = 15 * 60_000;
+    static OFFERED = "arcturus-weather-offered";
     // Open-Meteo's codes, up to and including the first number.
     static WEATHER = [
       [0, "Clear", "sunny", "night-clear"],
@@ -2725,6 +2731,12 @@
       [86, "Snow showers", "flurries"],
       [99, "Thunderstorm", "thunderstorms"],
     ];
+    // Where the computer lets Zen see its location.
+    static LOCATION_SETTINGS = {
+      macosx:
+        "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices",
+      win: "ms-settings:privacy-location",
+    }[AppConstants.platform];
 
     async init() {
       await Arcturus.ready;
@@ -2750,13 +2762,36 @@
         { now: false }, // the watch below does the first update
       );
       Arcturus.watch(
-        ["arcturus-empty-location", "arcturus-empty-city", "arcturus-empty-unit"],
-        () => {
-          this.loaded = 0;
-          this.weather.replaceChildren();
-          this.update();
-        },
+        ["arcturus-empty-city", "arcturus-empty-unit"],
+        () => this.reload(),
       );
+      Arcturus.watch(
+        ["arcturus-empty-location"],
+        () => {
+          // Just turned on: the computer asks you right away, and its settings
+          // open if it refuses. One window is enough for that.
+          this.turnedOn =
+            Arcturus.getPref("arcturus-empty-location") &&
+            Services.wm.getMostRecentWindow("navigator:browser") === window;
+          this.reload();
+          if (this.turnedOn) this.loadWeather();
+        },
+        { now: false },
+      );
+      // macOS refuses in silence, but Firefox logs it: error 1 is a refusal.
+      this.log = {
+        observe: ({ message }) => {
+          if (this.asking && /position: .*kCLErrorDomain\D*1\b/.test(message))
+            this.askLocation(true);
+        },
+      };
+      Services.console.registerListener(this.log);
+    }
+
+    reload() {
+      this.loaded = 0;
+      this.weather.replaceChildren();
+      this.update();
     }
 
     /** Runs when the empty page opens, then every minute while it is open. */
@@ -2781,9 +2816,20 @@
     async loadWeather() {
       const located = Arcturus.getPref("arcturus-empty-location");
       const city = Arcturus.getPref("arcturus-empty-city").trim();
-      const { WEATHER, WEATHER_AGE } = ArcturusEmptyPageModule;
-      if ((!located && !city) || Date.now() - this.loaded < WEATHER_AGE) return;
+      const { WEATHER, WEATHER_AGE, OFFERED } = ArcturusEmptyPageModule;
+      if (!located && !city) {
+        this.stopAsking();
+        if (Services.prefs.getBoolPref(OFFERED, false))
+          this.weather.replaceChildren();
+        else if (!this.weather.firstChild) this.offer();
+        return;
+      }
+      if (Date.now() - this.loaded < WEATHER_AGE) return;
+      Services.prefs.setBoolPref(OFFERED, true);
       const started = (this.loaded = Date.now());
+      // Without a city, a refused location is waited for until you allow it.
+      this.stopAsking();
+      this.asking = !city && setTimeout(() => this.askLocation(), 10_000);
       const get = async (url, query) => {
         const response = await fetch(`${url}?${new URLSearchParams(query)}`, {
           credentials: "omit",
@@ -2793,6 +2839,9 @@
       };
       try {
         const { latitude, longitude } = await this.place(located, city, get);
+        if (started !== this.loaded) return; // the settings changed meanwhile
+        this.stopAsking();
+        this.turnedOn = false;
         const { current, daily } = await get(
           "https://api.open-meteo.com/v1/forecast",
           {
@@ -2822,11 +2871,59 @@
         );
       } catch (err) {
         if (started === this.loaded) {
+          this.stopAsking();
           this.weather.replaceChildren();
+          // Only a location error has a code.
+          if (err.code && !city) this.askLocation(true);
           this.loaded = 0; // try again at the next update
         }
         Arcturus.logger.warn(`[EmptyPage] No weather: ${err.message ?? err}`);
       }
+    }
+
+    stopAsking() {
+      clearTimeout(this.asking);
+      this.asking = 0;
+    }
+
+    button(label, onClick) {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    offer() {
+      const { prefs } = Services;
+      this.weather.replaceChildren(
+        "Show the weather here?",
+        this.button("Turn on", () =>
+          prefs.setBoolPref("arcturus-empty-location", true),
+        ),
+        this.button("No thanks", () => {
+          prefs.setBoolPref(ArcturusEmptyPageModule.OFFERED, true);
+          this.update();
+        }),
+      );
+    }
+
+    /** Zen can't see your location: offer the settings that allow it. */
+    askLocation(refused) {
+      this.stopAsking();
+      const { LOCATION_SETTINGS } = ArcturusEmptyPageModule;
+      if (!LOCATION_SETTINGS) return;
+      const open = () => {
+        const uri = Services.io.newURI(LOCATION_SETTINGS);
+        Cc["@mozilla.org/uriloader/external-protocol-service;1"]
+          .getService(Ci.nsIExternalProtocolService)
+          .getProtocolHandlerInfo(uri.scheme)
+          .launchWithURI(uri);
+      };
+      this.weather.replaceChildren(
+        this.button("Allow your location to see the weather", open),
+      );
+      if (refused && this.turnedOn) open();
+      if (refused) this.turnedOn = false;
     }
 
     /** Where Zen says you are, or the city if it can't tell. */
@@ -2838,9 +2935,11 @@
             Ci.nsISupports,
           );
           const { coords } = await new Promise((resolve, reject) =>
-            geolocation.getCurrentPosition(resolve, reject, {
-              timeout: 10_000,
-            }),
+            geolocation.getCurrentPosition(
+              resolve,
+              reject,
+              city ? { timeout: 10_000 } : {},
+            ),
           );
           return coords;
         } catch (err) {
@@ -2856,6 +2955,8 @@
 
     destroy() {
       clearTimeout(this.timer);
+      this.stopAsking();
+      if (this.log) Services.console.unregisterListener(this.log);
       this.observer?.disconnect();
       this.box?.remove();
     }

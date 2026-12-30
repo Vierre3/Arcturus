@@ -1646,7 +1646,7 @@
     "type": "checkbox",
     "property": "arcturus-empty-location",
     "label": "Use my location",
-    "defaultValue": true,
+    "defaultValue": false,
     "margin": "12px 0"
   },
   {
@@ -1655,7 +1655,7 @@
     "property": "arcturus-empty-city",
     "label": "City",
     "defaultValue": "",
-    "placeholder": "e.g. Paris",
+    "placeholder": "Not set, e.g. Paris",
     "margin": "12px 0"
   },
   {
@@ -1680,7 +1680,7 @@
   {
     "type": "text",
     "id": "arcturus-empty-note",
-    "label": "The city is used when your location is off or not available. With neither, the weather is hidden. It comes from open-meteo.com, which receives the city, or your location to about 10 km.",
+    "label": "The city is used when your location is off or not available. If your location is off and no city is set, the weather is hidden. It comes from open-meteo.com, which receives the city, or your location to about 10 km.",
     "size": "12px",
     "margin": "12px 0"
   }

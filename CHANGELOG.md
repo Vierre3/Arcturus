@@ -1,5 +1,11 @@
 # Changelog
 
+## Arcturus 1.9.2 (2026-12-30)
+
+- The weather is off by default. The empty page offers it once, and you can turn it on later in the settings. If you already use it, it stays on.
+- Turning on your location asks for it right away, and opens the location settings of your computer if it is refused.
+- Without a location, the empty page says so instead of showing nothing.
+
 ## Arcturus 1.9.1 (2026-12-30)
 
 - Simpler code since 1.7.2, with nothing changed in looks or behavior.
