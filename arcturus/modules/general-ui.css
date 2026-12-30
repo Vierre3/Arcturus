@@ -294,6 +294,7 @@ screenshots-buttons {
 }
 
 .sineToast {
+  position: relative;
   padding: 10px 16px !important;
   font-size: 14px;
 
@@ -312,6 +313,38 @@ screenshots-buttons {
     &:hover {
       background: color-mix(in srgb, currentcolor 18%, transparent) !important;
     }
+  }
+
+  /* On the corner, while you point at the notice. */
+  & .arcturus-close {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    width: 22px;
+    height: 22px;
+    margin: 0 !important;
+    padding: 5px !important;
+    border-radius: 50% !important;
+    background: var(--arcturus-color-solid) !important;
+    box-shadow: var(--arcturus-glass-shadow);
+    -moz-context-properties: fill;
+    fill: currentcolor;
+    transition: opacity 0.15s;
+
+    &::before {
+      content: "";
+      display: block;
+      height: 100%;
+      background: url("chrome://global/skin/icons/close.svg") center / contain no-repeat;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, currentcolor 18%, var(--arcturus-color-solid)) !important;
+    }
+  }
+
+  &:not(:hover, :focus-within) .arcturus-close {
+    opacity: 0;
   }
 }
 

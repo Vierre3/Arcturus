@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.9.5 (2026-12-30)
+
+- Notices that ask for a restart stay until you restart or close them, with the cross that shows when you point at them.
+
 ## Arcturus 1.9.4 (2026-12-30)
 
 - Updates are used as soon as Sine installs them, without restarting Zen. A notice says when one still needs a restart.

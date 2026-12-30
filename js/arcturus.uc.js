@@ -3111,6 +3111,7 @@
    * Sine asks for a restart after every update of a mod with scripts. Here the
    * new version takes over right away, so its notice asks only when the files
    * all windows share changed, or another mod with scripts was updated too.
+   * Notices that ask for a restart stay until you restart or close them.
    */
   class ArcturusUpdateModule {
     async init() {
@@ -3130,23 +3131,46 @@
       };
       this.observer = new MutationObserver(async () => {
         watchBox();
-        const notice = document.querySelector('.sineToast[data-id="2"]');
-        if (!notice || notice === this.notice) return;
-        this.notice = notice;
-        // The settings page would keep its old styles.
-        ChromeUtils.clearResourceCache({ types: ["stylesheet"] });
-        if (
-          (await this.sharedFiles()) !== (await shared) ||
-          (await this.otherMods()) !== (await others)
-        )
-          return;
-        const [title, description] = notice.querySelectorAll("span");
-        this.write(title, "Arcturus has been updated.");
-        this.write(description, "The new version is ready, no restart needed.");
-        notice.querySelector("button")?.remove();
+        const notice = document.querySelector(
+          ".sineToast:not([arcturus-seen]):has([data-l10n-id=sine-toast-preset-1])",
+        );
+        if (!notice) return;
+        notice.toggleAttribute("arcturus-seen", true);
+        if (notice.dataset.id === "2") {
+          // The settings page would keep its old styles.
+          ChromeUtils.clearResourceCache({ types: ["stylesheet"] });
+          if (
+            (await this.sharedFiles()) === (await shared) &&
+            (await this.otherMods()) === (await others)
+          ) {
+            const [title, description] = notice.querySelectorAll("span");
+            this.write(title, "Arcturus has been updated.");
+            this.write(description, "The new version is ready, no restart needed.");
+            notice.querySelector("button").remove();
+            return;
+          }
+        }
+        this.keep(notice);
       });
       this.observer.observe(document.body, { childList: true });
       watchBox();
+    }
+
+    /** Sine removes its own box after 3 seconds: put what it holds in another. */
+    keep(notice) {
+      const box = notice.cloneNode();
+      const close = document.createElement("button");
+      close.className = "arcturus-close";
+      close.ariaLabel = "Close";
+      close.addEventListener("click", () => {
+        for (const win of Services.wm.getEnumerator("navigator:browser"))
+          win.document
+            .querySelector(`.sineToast[data-id="${box.dataset.id}"]`)
+            ?.remove();
+      });
+      box.append(...notice.childNodes, close);
+      for (const { effect } of notice.getAnimations()) effect.target = box;
+      notice.replaceWith(box);
     }
 
     /** Loaded once for all windows, until Zen restarts. */
