@@ -1,5 +1,12 @@
 # Changelog
 
+## Arcturus 1.9.0 (2026-12-30)
+
+- The theme panel's grid shows the color each spot gives.
+- Click a color to select it, then change only that one, on the grid or with the ready-made colors.
+- Adding a color no longer changes the ones you picked yourself.
+- The custom color field is gone. Custom colors you already have stay listed, so you can remove them.
+
 ## Arcturus 1.8.6 (2026-12-29)
 
 - Updating from 1.8.4 or older no longer turns the tab clean-up off when Zen starts slowly. If 1.8.5 turned yours off, turn it on again under Unused tabs.

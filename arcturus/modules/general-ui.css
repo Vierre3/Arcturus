@@ -82,47 +82,62 @@ browser[transparent="true"] {
   }
 }
 
-/* ---------------------- WORKSPACE COLORS: CUSTOM COLOR ---------------------- */
+/* ---------------------- WORKSPACE COLORS ---------------------- */
 
-/* Zen leaves this row uneven: a square color in a rounded box, the number
- * against its arrows, and boxes of different heights. */
-#zen-theme-picker-color > hbox {
-  align-items: stretch;
-  gap: 8px;
-
-  > * {
-    box-sizing: border-box !important;
-    height: 34px !important;
-    margin: 0 !important;
-  }
+/* Any color can be picked on the map. The list stays while a workspace still
+ * has a custom color, to remove it. */
+#zen-theme-picker-color,
+#PanelUI-zen-gradient-generator-custom-colors:not(:has(.zen-theme-picker-custom-list-item)) {
+  display: none !important;
 }
 
-#PanelUI-zen-gradient-generator-custom-input {
-  padding: 0 !important;
-
-  &::-moz-color-swatch {
-    border: none;
-    border-radius: inherit;
-  }
-}
-
-#PanelUI-zen-gradient-generator-custom-opacity {
-  flex-shrink: 0 !important;
-  max-width: 64px !important;
-  text-align: start !important;
-
-  &::-moz-number-spin-up,
-  &::-moz-number-spin-down {
-    appearance: none;
-    width: 14px;
-    height: 10px;
-    background: url("chrome://global/skin/icons/arrow-up-12.svg") center / 10px no-repeat;
-    -moz-context-properties: fill;
-    fill: currentColor;
+.zen-theme-picker-gradient {
+  /* The color each place gives: Zen takes the hue from the angle, and the rest
+   * from the distance to the center. On Zen's grid of dots, faint between them,
+   * and clearing toward the edge, where the colors turn white. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --hues: conic-gradient(from 90deg, red, yellow, lime, cyan, blue, magenta, red);
+    background:
+      radial-gradient(circle closest-side, black, transparent calc(50% + 7.5px)),
+      var(--hues);
+    mask:
+      radial-gradient(circle, black 1.2px, rgb(0 0 0 / 0.3) 1.6px) -23px -23px / 6px 6px,
+      radial-gradient(circle closest-side, black 50%, transparent);
+    mask-composite: intersect;
   }
 
-  &::-moz-number-spin-down {
-    background-image: url("chrome://global/skin/icons/arrow-down-12.svg");
+  /* Zen's ready-made colors keep their brightness. */
+  &:has(.arcturus-selected[data-type="explicit-lightness"])::before {
+    background:
+      linear-gradient(rgb(0 0 0 / calc(1 - var(--arcturus-brightness))) 0 0),
+      var(--hues);
+  }
+
+  &:has(.arcturus-selected[data-type="explicit-black-white"])::before {
+    background: radial-gradient(circle closest-side, black, rgb(235 235 235) 100%);
+  }
+
+  & .zen-theme-picker-dot {
+    pointer-events: auto !important;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+
+    &:not(.arcturus-selected) {
+      width: 22px !important;
+      height: 22px !important;
+      border-width: 3px !important;
+      z-index: 2 !important;
+    }
+
+    &.arcturus-selected {
+      width: 38px !important;
+      height: 38px !important;
+      border-width: 6px !important;
+      z-index: 3 !important;
+    }
   }
 }
 

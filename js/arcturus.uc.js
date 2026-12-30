@@ -728,6 +728,134 @@
     }
   }
 
+  // ========== ArcturusColorDotsModule ==========
+  /** Zen moves all the dots of the theme panel together, to keep them in harmony,
+   * and only lets you take the first one. Here a click selects any dot, and only
+   * the selected one moves. Zen's harmony button still arranges them all. */
+  class ArcturusColorDotsModule {
+    async init() {
+      await window.gZenWorkspaces?.promiseInitialized;
+      const picker = window.gZenThemePicker;
+      if (!picker?.promiseInitialized || window.Arcturus === undefined) return;
+      this.picker = picker;
+      const pad = picker.panel.querySelector(".zen-theme-picker-gradient");
+      const {
+        calculateCompliments,
+        onDotMouseDown,
+        onThemePickerClick,
+        updateCurrentWorkspace,
+      } = picker;
+      const find = (element) => picker.dots.find((dot) => dot.element === element);
+      const main = () => picker.dots.find((dot) => dot.ID === 0);
+      const brightness = ({ element }) =>
+        Math.max(
+          ...element.style
+            .getPropertyValue("--zen-theme-picker-dot-color")
+            .match(/\d+/g),
+        ) / 255;
+      let selected = null;
+      const select = (dot) => {
+        selected = dot?.element;
+        for (const { element } of picker.dots)
+          element.classList.toggle("arcturus-selected", element === selected);
+        // The colors behind the dots are those the selected one can take.
+        if (dot)
+          pad.style.setProperty("--arcturus-brightness", brightness(dot));
+      };
+
+      const arrange = (...args) => calculateCompliments.apply(picker, args);
+      picker.calculateCompliments = (dots, action, harmony) => {
+        // One of Zen's ready-made themes, or nothing left.
+        if (dots !== picker.dots || !dots.length)
+          return arrange(dots, action, harmony);
+        const dot = picker.dragging ? find(picker.draggedDot) : main();
+        // Zen keeps one lightness for all the dots: give it this one's.
+        picker.getGradient([
+          { c: [0, 0, 0], lightness: brightness(dot) * 100, algorithm: picker.useAlgo },
+        ]);
+        if (picker.dragging) return [dot];
+        const near = (a) => (b) =>
+          Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y) < 2;
+        // Dots still where Zen put them are Zen's to arrange.
+        const places = arrange(dots, "update", picker.useAlgo);
+        const untouched = dots.every((dot) => places.some(near(dot)));
+        const all = arrange(dots, action, harmony);
+        if (untouched || action === "update") return all;
+        if (action === "remove") return [];
+        // Otherwise only the new color comes, in a free place.
+        const added = all.slice(1).find((place) => !dots.some(near(place)));
+        return [{ ...added, ID: dots.length }];
+      };
+      // Pressing anywhere brings the selected dot there, ready to be dragged.
+      picker.onDotMouseDown = (event) => {
+        const { target, clientX, clientY } = event;
+        const dot = find(target) ?? (target === pad && find(selected));
+        if (event.button || !dot) return;
+        event.preventDefault();
+        select(dot);
+        onDotMouseDown.call(picker, {
+          target: dot.element,
+          clientX,
+          clientY,
+          preventDefault() {},
+        });
+        if (target === pad) picker.onDotMouseMove(event);
+      };
+      picker.onThemePickerClick = (event) => {
+        const { id } = event.target;
+        // Zen removes the last dot.
+        if (id.endsWith("-color-remove") && find(selected))
+          find(selected).ID = picker.dots.length;
+        onThemePickerClick.call(picker, event);
+        if (/-color-(add|remove)$/.test(id)) select(picker.dots.at(-1));
+      };
+      // A ready-made color replaces the selected one, not the whole theme.
+      this.listeners = new AbortController();
+      picker.panel
+        .querySelector("#PanelUI-zen-gradient-generator-color-pages")
+        .addEventListener(
+          "click",
+          (event) => {
+            const { numDots, position, color, lightness, type } =
+              event.target.dataset;
+            const dot = find(selected);
+            if (numDots !== "1" || !dot) return;
+            event.stopPropagation();
+            const [x, y] = position.split(",").map(Number);
+            picker.getGradient([
+              { c: [0, 0, 0], lightness, algorithm: picker.useAlgo },
+            ]);
+            picker.handleColorPositions([
+              { ID: dot.ID, position: { x, y }, type: type ?? "explicit-lightness" },
+            ]);
+            if (color)
+              dot.element.style.setProperty(
+                "--zen-theme-picker-dot-color",
+                `rgb(${color})`,
+              );
+            picker.updateCurrentWorkspace();
+          },
+          { capture: true, signal: this.listeners.signal },
+        );
+      picker.updateCurrentWorkspace = (...args) => {
+        updateCurrentWorkspace.apply(picker, args);
+        select(find(selected) ?? main());
+      };
+      select(main());
+    }
+
+    destroy() {
+      this.listeners?.abort();
+      for (const name of [
+        "calculateCompliments",
+        "onDotMouseDown",
+        "onThemePickerClick",
+        "updateCurrentWorkspace",
+      ])
+        delete this.picker?.[name];
+    }
+  }
+
   // ========== ArcturusMediaCoverArtModule ==========
   class ArcturusMediaCoverArtModule {
     constructor() {
@@ -2896,6 +3024,7 @@
     ArcturusPolyfillModule,
     ArcturusGradientSliderModule,
     ArcturusThemeModule,
+    ArcturusColorDotsModule,
     ArcturusMediaCoverArtModule,
     ArcturusMediaHeightModule,
     ArcturusMenuModule,
