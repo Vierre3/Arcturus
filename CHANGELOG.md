@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.9.9 (2026-12-30)
+
+- Turning Arcturus back on asks for a restart, and the notice for turning it off has a proper Close button.
+- Arcturus now turns off and on correctly while an update waits for a restart.
+
 ## Arcturus 1.9.8 (2026-12-30)
 
 - Black or white site logos in the search bar are inverted when they would be hard to see.

@@ -3180,8 +3180,16 @@
       // Sine calls this before it runs this script again.
       window.addUnloadListener?.(async () => {
         await core.started;
-        core.needsRestart = await sharedChanged();
-        if (!core.needsRestart && window.Arcturus === core) core.destroy();
+        const { arcturus } = await this.mods();
+        window.arcturusWasOff = !arcturus?.enabled;
+        core.needsRestart = !window.arcturusWasOff && (await sharedChanged());
+        if (core.needsRestart || window.Arcturus !== core) return;
+        core.destroy();
+        if (!window.arcturusWasOff) return;
+        document.querySelector('.sineToast[data-id="6-enabled"]')?.remove();
+        // The cross has no style anymore: make it a button like Restart.
+        for (const close of document.querySelectorAll(".arcturus-close"))
+          close.textContent = "Close";
       });
       // Sine adds the box for its notices a moment after this script starts.
       const watchBox = () => {
@@ -3213,6 +3221,19 @@
       });
       this.observer.observe(document.body, { childList: true });
       watchBox();
+      if (window.arcturusWasOff) this.askRestart();
+    }
+
+    /** Turned back on: Sine has a notice for it, but never shows it. */
+    askRestart() {
+      delete window.arcturusWasOff;
+      for (const close of document.querySelectorAll(".arcturus-close"))
+        close.parentElement.remove();
+      // Sine shows it in every window.
+      if (Services.wm.getMostRecentWindow("navigator:browser") === window)
+        ChromeUtils.importESModule(
+          "chrome://userscripts/content/utils/uc_api.sys.mjs",
+        ).default.showToast({ id: "6-enabled" });
     }
 
     /** Sine removes its own box after 3 seconds: put what it holds in another. */
@@ -3240,10 +3261,12 @@
       return (await Promise.all(files)).join();
     }
 
+    mods() {
+      return IOUtils.readJSON(PathUtils.join(MODS, "mods.json"));
+    }
+
     async otherMods() {
-      const { arcturus, ...others } = await IOUtils.readJSON(
-        PathUtils.join(MODS, "mods.json"),
-      );
+      const { arcturus, ...others } = await this.mods();
       return JSON.stringify(
         Object.values(others)
           .filter((mod) => mod.scripts)
