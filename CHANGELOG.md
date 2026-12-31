@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.10.4 (2026-12-31)
+
+- Simpler code for updates. A false "Failed to read mod preferences" message no longer stays after an update while Zen is open.
+
 ## Arcturus 1.10.3 (2026-12-31)
 
 - The tab clean-up checks every hour by default instead of every 5 minutes. If you already use Arcturus, your timing stays the same.

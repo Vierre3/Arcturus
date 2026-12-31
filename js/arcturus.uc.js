@@ -3401,7 +3401,6 @@
    * this also asks it to every hour.
    */
   class ArcturusUpdateModule {
-    static CHECK_EVERY = 60 * 60_000;
     // In the notice itself, as it stays when Arcturus is turned off. The cross
     // shows on the corner while you point at the notice, and moves like Restart.
     static CLOSE_STYLE = `
@@ -3476,6 +3475,11 @@
         if (!notice) return;
         notice.toggleAttribute("arcturus-seen", true);
         if (notice.dataset.id === "2") {
+          // Sine may have looked for the settings while it was replacing the
+          // files, and says it could not read them.
+          document
+            .querySelector('.sineToast[data-id="4"]:has([data-l10n-args*="Arcturus"])')
+            ?.remove();
           // The settings page would keep its old styles.
           ChromeUtils.clearResourceCache({ types: ["stylesheet"] });
           if (
@@ -3494,18 +3498,11 @@
       this.observer = new MutationObserver(onNotice);
       this.observer.observe(document.body, { childList: true });
       watchBox();
-      this.timer = setInterval(
-        () => this.checkForUpdates(),
-        ArcturusUpdateModule.CHECK_EVERY,
-      );
-      if (document.querySelector('.sineToast[data-id="2"]:not([arcturus-seen])')) {
-        // Updated while Zen was starting. Sine may have looked for the settings
-        // before the new files were there, and says it could not read them.
-        document
-          .querySelector('.sineToast[data-id="4"]:has([data-l10n-args*="Arcturus"])')
-          ?.remove();
+      this.timer = setInterval(() => this.checkForUpdates(), 60 * 60_000);
+      // Updated while Zen was starting: the notice was there first.
+      if (document.querySelector('.sineToast[data-id="2"]:not([arcturus-seen])'))
         onNotice();
-      } else if (window.arcturusWasOff ?? (await this.turnedOnLate()))
+      else if (window.arcturusWasOff ?? (await this.turnedOnLate()))
         this.askRestart();
     }
 
