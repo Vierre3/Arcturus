@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.10.3 (2026-12-31)
+
+- The tab clean-up checks every hour by default instead of every 5 minutes. If you already use Arcturus, your timing stays the same.
+
 ## Arcturus 1.10.2 (2026-12-31)
 
 - Updates are found while Zen is open: Arcturus asks Sine to look for them every hour.
