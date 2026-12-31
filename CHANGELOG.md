@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.9.14 (2026-12-31)
+
+- Every popup over a page or the window has the same glass style: opening a link in an app, choosing an app, signing in, deleting browsing data, adding a bookmark.
+- Popups at the top of a page are no longer cut off by its edge.
+
 ## Arcturus 1.9.13 (2026-12-31)
 
 - Simpler code for tab icons, search bar logos and restart notices.

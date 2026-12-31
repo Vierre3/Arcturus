@@ -349,15 +349,21 @@ notification-message {
   background: color-mix(in srgb, currentcolor 10%, transparent) !important;
 }
 
-/* Questions ("Leave this page?") use the open address bar's glass. Their text
- * is a document of its own, which picks light or dark by itself. */
-:is(.content-prompt-dialog, #window-modal-dialog) .dialogBox {
+/* Dialogs over a page or the window ("Leave this page?", "Open Link") use the
+ * open address bar's glass. Their text is a document of its own, which picks
+ * light or dark by itself. Printing and screenshots have their own styles. */
+.dialogOverlay .dialogBox:not(.printDialogBox, [sizeto="available"]) {
   background: none !important;
   backdrop-filter: var(--arcturus-glass-over-page) !important;
   border-radius: var(--arcturus-radius-panel) !important;
 }
 
-#commonDialogWindow[subdialog] {
+/* Firefox tucks these under the top edge of the page. */
+.tab-prompt-dialog .dialogBox:not(.printDialogBox) {
+  margin-top: calc(var(--zen-element-separation) * 2) !important;
+}
+
+[subdialog].system-font-size:has(> dialog) {
   background: var(--arcturus-color-bar) !important;
 
   /* The site's icon has a solid square of the old color behind it. */
