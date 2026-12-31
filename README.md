@@ -35,11 +35,20 @@ Hold Option or Ctrl and press Tab to go through your recent tabs. The previews s
 
 The blank bar tells you where your search goes: **Search with Google**, or whichever search engine you use.
 
-On a site with its own search, such as YouTube, Wikipedia or GitHub, its name appears on the right. Press Tab, then Enter, to search there instead. If you type the start of something you have searched on that site before, the rest appears in gray, and Tab types it for you so you can add to it. Where the site allows it, the results open in the page you are on, as with its own search box.
+On a site with its own search, such as YouTube, Wikipedia or GitHub, the right side offers to search there: **Search in YouTube**, for example. Press Tab to turn it on, then Enter to search. Where the site allows it, the results open in the page you are on, as with its own search box.
 
-Under it are your past searches, pages you have visited and your open tabs, including those in other workspaces.
+From any other page, type the site's name and press Tab to get **YouTube Search**. It looks and works the same, and lists the pages you have already visited on that site. Tab again goes through the results.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.7.0" alt="The Arcturus address bar in Zen Browser: the end of a past search in gray after the typed text, the Tab key and Search in YouTube on the right, and past searches, visited pages and open tabs listed under it" width="100%"></p>
+If you type the start of something you have searched on that site before, the rest appears in gray, and Tab types it for you so you can add to it.
+
+Under the bar are your past searches, pages you have visited and your open tabs, including those in other workspaces.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search.png?v=1.10.5" alt="The Arcturus address bar in Zen Browser: the end of a past search in gray after the typed text, Search in YouTube and Press Tab on the right, and past searches, visited pages and open tabs listed under it" width="100%"></p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search-on-site.png?v=1.10.5" alt="The address bar after pressing Tab on YouTube: Search in YouTube is lit in the site's red" width="49%">
+  <img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/search-named-site.png?v=1.10.5" alt="The address bar searching YouTube from another page: YouTube Search in the same red, and pages visited on YouTube listed under it" width="49%">
+</p>
 
 ## Screenshots with the right corners
 
@@ -84,7 +93,7 @@ The video opens in a clean window in a corner, with the controls laid out like A
 4. In Zen, open **Settings → Sine Mods** (Cosine Mods in the Cosine version) and install from `https://github.com/Vierre3/Arcturus`.
 5. Restart Zen.
 
-If automatic updates are on in Sine, it looks for a new version each time Zen starts. When an update needs a restart, a notice says so.
+If automatic updates are on in Sine, it looks for a new version each time Zen starts, then every hour while it is open. When an update needs a restart, a notice says so.
 
 ## Settings
 
