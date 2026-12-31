@@ -137,6 +137,17 @@
     Services.dirsvc.get("UChrm", Ci.nsIFile).path,
     "sine-mods",
   );
+  const MODS_FILE = PathUtils.join(MODS, "mods.json");
+
+  const iconCanvas = new OffscreenCanvas(32, 32).getContext("2d", {
+    willReadFrequently: true,
+  });
+  /** The pixels (r, g, b, a…) of an icon drawn at a size, 32 at most. */
+  function iconPixels(icon, size) {
+    iconCanvas.clearRect(0, 0, size, size);
+    iconCanvas.drawImage(icon, 0, 0, size, size);
+    return iconCanvas.getImageData(0, 0, size, size).data;
+  }
 
   // ========== ArcturusPolyfillModule ==========
   class ArcturusPolyfillModule {
@@ -513,15 +524,7 @@
       const sameSite = this._iconSites.get(tab) === site;
       this._iconSites.set(tab, site);
 
-      const size = 16; // smaller canvas
-      const ctx = (this._iconContext ??= new OffscreenCanvas(
-        size,
-        size,
-      ).getContext("2d", { willReadFrequently: true }));
-      ctx.clearRect(0, 0, size, size);
-      ctx.drawImage(img, 0, 0, size, size);
-
-      const data = ctx.getImageData(0, 0, size, size).data;
+      const data = iconPixels(img, 16);
       const counts = new Map();
 
       for (let i = 0; i < data.length; i += 4) {
@@ -1958,34 +1961,30 @@
     waitForLastIcon() {
       const originalSetIcon = gBrowser.setIcon;
       const waiting = new WeakMap();
-      const settled = new WeakMap(); // tab → the page that last changed its icon
+      const settled = new WeakSet(); // tabs whose page has changed its icon
       const shown = new WeakMap(); // tab → its icon, as given to setIcon
-      const known = new Map(); // site → its last icon, as given to setIcon
+      const known = new Map(); // site → its last icon
 
       gBrowser.setIcon = function (tab, ...args) {
         const browser = tab.linkedBrowser;
         const site = browser.currentURI?.prePath;
-        const page = browser.innerWindowID;
+        const [icon] = args;
         const apply = () => {
           waiting.delete(tab);
           // Zen also gives a restored tab the icon it had.
           const isSiteIcon =
             args.length > 1 ||
-            (args[0] && !tab.zenStaticIcon && site?.startsWith("http"));
-          if (isSiteIcon && args[0] !== known.get(site)?.[0]) {
-            known.set(site, args);
-            settled.set(tab, page);
+            (icon && !tab.zenStaticIcon && site?.startsWith("http"));
+          if (isSiteIcon && icon !== known.get(site)) {
+            known.set(site, icon);
+            settled.add(tab);
           }
           // Drawing the same icon again would make it blink.
-          if (
-            args[0] &&
-            args[0] === shown.get(tab) &&
-            tab.hasAttribute("image")
-          ) {
-            browser.mIconURL = args[0];
+          if (icon && icon === shown.get(tab) && tab.hasAttribute("image")) {
+            browser.mIconURL = icon;
             return;
           }
-          shown.set(tab, args[0]);
+          shown.set(tab, icon);
           originalSetIcon.call(this, tab, ...args);
           // Zen gives the border the site's raw file, which can be black. Use
           // the same icon as the tab.
@@ -1997,32 +1996,24 @@
         // Set by Zen itself, not by a site, or already known: no need to wait.
         if (
           args.length < 2 ||
-          args[0] === known.get(site)?.[0] ||
+          icon === known.get(site) ||
           !Arcturus.getPref("arcturus-steady-icons")
         ) {
           clearTimeout(previous?.timer);
           apply();
           return;
         }
-        if (previous?.page === page) {
+        if (previous) {
           previous.apply = apply;
           return;
         }
-        clearTimeout(previous?.timer);
         const wait = Arcturus.getPref("arcturus-icon-wait");
-        const entry = { page, apply };
+        const entry = { apply };
         entry.timer = setTimeout(
-          () => {
-            // Skip it if the tab was closed or has moved to another page.
-            if (tab.isConnected && browser.innerWindowID === page)
-              entry.apply();
-            else waiting.delete(tab);
-          },
+          () => tab.isConnected && entry.apply(),
           // The site's icon is already showing. Firefox can take 3 seconds to
           // see that the site has changed the one it sent first.
-          known.has(site) && settled.get(tab) !== page
-            ? Math.max(wait, 4000)
-            : wait,
+          known.has(site) && !settled.has(tab) ? Math.max(wait, 4000) : wait,
         );
         waiting.set(tab, entry);
       };
@@ -2032,20 +2023,21 @@
         if (!mIconURL || tab.zenStaticIcon) continue;
         shown.set(tab, mIconURL);
         if (currentURI.spec.startsWith("http"))
-          known.set(currentURI.prePath, [mIconURL]);
+          known.set(currentURI.prePath, mIconURL);
       }
       const listener = {
         onLocationChange(browser, { isTopLevel }, _request, { prePath }, flags) {
           const tab = gBrowser.getTabForBrowser(browser);
           if (!tab || !isTopLevel) return;
           settled.delete(tab);
+          if (flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT)
+            return;
+          // An icon still waiting was for the page before.
+          clearTimeout(waiting.get(tab)?.timer);
+          waiting.delete(tab);
           const icon = known.get(prePath);
-          if (
-            icon &&
-            !(flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT) &&
-            Arcturus.getPref("arcturus-steady-icons")
-          )
-            gBrowser.setIcon(tab, ...icon);
+          if (icon && Arcturus.getPref("arcturus-steady-icons"))
+            gBrowser.setIcon(tab, icon);
         },
       };
       gBrowser.addTabsProgressListener(listener);
@@ -2066,10 +2058,6 @@
     static SIZE = 32;
 
     init() {
-      const { SIZE } = ArcturusEssentialsIconModule;
-      this.context = new OffscreenCanvas(SIZE, SIZE).getContext("2d", {
-        willReadFrequently: true,
-      });
       gBrowser.tabContainer.addEventListener(
         "load",
         ({ target }) => this.measure(target),
@@ -2098,9 +2086,7 @@
       )
         return;
       const { SIZE } = ArcturusEssentialsIconModule;
-      this.context.clearRect(0, 0, SIZE, SIZE);
-      this.context.drawImage(icon, 0, 0, SIZE, SIZE);
-      const { data } = this.context.getImageData(0, 0, SIZE, SIZE);
+      const data = iconPixels(icon, SIZE);
       const columns = new Set();
       const rows = new Set();
       for (let i = 0; i < SIZE * SIZE; i++) {
@@ -2405,30 +2391,24 @@
    */
   class ArcturusSearchIconsModule {
     init() {
-      const SIZE = 16;
-      const context = new OffscreenCanvas(SIZE, SIZE).getContext("2d", {
-        willReadFrequently: true,
-      });
       gURLBar.addEventListener(
         "load",
         ({ target }) => {
           // Zen's own icons already follow the text.
           if (target.localName !== "img" || target.src.startsWith("chrome:"))
             return;
-          context.clearRect(0, 0, SIZE, SIZE);
-          context.drawImage(target, 0, 0, SIZE, SIZE);
-          const { data } = context.getImageData(0, 0, SIZE, SIZE);
           const lightText = InspectorUtils.colorToRGBA(
             getComputedStyle(target.parentNode).color,
           ).r > 128;
-          let invisible = true;
-          for (let i = 0; i < data.length && invisible; i += 4) {
-            const colors = data.slice(i, i + 3);
-            invisible =
-              data[i + 3] < 128 ||
-              (lightText ? Math.max(...colors) < 70 : Math.min(...colors) > 200);
+          const data = iconPixels(target, 16);
+          let visible = false;
+          for (let i = 0; i < data.length && !visible; i += 4) {
+            const [r, g, b, a] = data.subarray(i, i + 4);
+            visible =
+              a >= 128 &&
+              (lightText ? Math.max(r, g, b) >= 70 : Math.min(r, g, b) <= 200);
           }
-          target.toggleAttribute("arcturus-invert", invisible);
+          target.toggleAttribute("arcturus-invert", !visible);
         },
         { capture: true, signal: Arcturus.signal },
       );
@@ -3250,12 +3230,12 @@
       // Sine calls this before it runs this script again.
       window.addUnloadListener?.(async () => {
         await core.started;
-        const { arcturus } = await this.mods();
-        window.arcturusWasOff = !arcturus?.enabled;
-        core.needsRestart = !window.arcturusWasOff && (await sharedChanged());
+        const off = !(await this.mods()).arcturus?.enabled;
+        window.arcturusWasOff = off; // for when it starts again
+        core.needsRestart = !off && (await sharedChanged());
         if (core.needsRestart || window.Arcturus !== core) return;
         core.destroy();
-        if (window.arcturusWasOff)
+        if (off)
           document.querySelector('.sineToast[data-id="6-enabled"]')?.remove();
       });
       // Sine adds the box for its notices a moment after this script starts.
@@ -3294,15 +3274,12 @@
     /** Zen had started without Arcturus, and Sine has just turned it on. */
     async turnedOnLate() {
       if (!gBrowserInit.delayedStartupFinished) return false;
-      const { lastModified } = await IOUtils.stat(
-        PathUtils.join(MODS, "mods.json"),
-      );
+      const { lastModified } = await IOUtils.stat(MODS_FILE);
       return lastModified > performance.timeOrigin;
     }
 
     /** Turned back on: Sine has a notice for it, but never shows it. */
     askRestart() {
-      delete window.arcturusWasOff;
       for (const close of document.querySelectorAll(".arcturus-close"))
         close.parentElement.remove();
       // Sine shows it in every window.
@@ -3340,7 +3317,7 @@
     }
 
     mods() {
-      return IOUtils.readJSON(PathUtils.join(MODS, "mods.json"));
+      return IOUtils.readJSON(MODS_FILE);
     }
 
     async otherMods() {

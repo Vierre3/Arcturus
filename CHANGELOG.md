@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.9.13 (2026-12-31)
+
+- Simpler code for tab icons, search bar logos and restart notices.
+
 ## Arcturus 1.9.12 (2026-12-30)
 
 - Tab icons no longer blink or change color while Zen starts and loads your tabs.
