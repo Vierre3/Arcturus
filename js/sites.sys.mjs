@@ -5,6 +5,8 @@ import { UrlbarShared } from "chrome://browser/content/urlbar/UrlbarShared.mjs";
 import { ZenSiteSearch } from "resource:///modules/ZenSiteSearch.sys.mjs";
 import { PlacesUtils } from "resource://gre/modules/PlacesUtils.sys.mjs";
 
+export { ZenSiteSearch };
+
 export const SITE_SEARCH = UrlbarShared.RESULT_SOURCE.ZEN_SITE_SEARCH;
 
 /** Every page you visited on a site is between these two in the history. */

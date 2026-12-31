@@ -24,7 +24,7 @@
   const { clockTime, greeting } = ChromeUtils.importESModule(
     "chrome://sine/content/arcturus/js/clock.sys.mjs",
   );
-  const { ON_SITE, SITE_SEARCH, domainOf } = ChromeUtils.importESModule(
+  const { ON_SITE, SITE_SEARCH, ZenSiteSearch, domainOf } = ChromeUtils.importESModule(
     "chrome://sine/content/arcturus/js/sites.sys.mjs",
   );
 
@@ -2451,12 +2451,6 @@
         ChromeUtils.importESModule(
           "moz-src:///browser/components/urlbar/ActionsProviderContextualSearch.sys.mjs",
         );
-      ({ ZenSiteSearch: this.sites } = ChromeUtils.importESModule(
-        "resource:///modules/ZenSiteSearch.sys.mjs",
-      ));
-      ({ SearchService: this.engines } = ChromeUtils.importESModule(
-        "moz-src:///toolkit/components/search/SearchService.sys.mjs",
-      ));
       this.addTag();
       this.namePlaceholder();
       this.moveByRow();
@@ -2510,15 +2504,18 @@
       // Firefox would search the web for it.
       const { handleNavigation } = gURLBar;
       gURLBar.handleNavigation = (options) => {
-        const { offer } = this;
-        if (options.event?.key === "Enter" && offer?.hasAttribute("selected"))
-          gURLBar.pickElement(offer, options.event);
-        // Nothing to search the site for yet.
-        else if (options.event?.key !== "Enter" || !this.blankSearch)
-          handleNavigation.call(gURLBar, options);
+        const { blankSearch, offer } = this;
+        if (options.event?.key === "Enter") {
+          if (offer?.hasAttribute("selected"))
+            return gURLBar.pickElement(offer, options.event);
+          // Nothing to search the site for yet.
+          if (blankSearch) return;
+        }
+        handleNavigation.call(gURLBar, options);
       };
       // Firefox completes the addresses you visit most. Your text stays as it
-      // is, over the row of that address in the list, also back on that row.
+      // is, over the row of that address in the list, also back on that row. So
+      // do the "@" shortcuts.
       gURLBar._autofillFirstResult = () => {};
       gURLBar._autofillValue = () => {
         const { value, _lastSearchString } = gURLBar;
@@ -2552,10 +2549,8 @@
     /** Whether a site or a search engine is chosen, with no words yet. */
     get blankSearch() {
       const { searchMode, value } = gURLBar;
-      return !!(
-        (searchMode?.zenSiteSearch || searchMode?.engineName) &&
-        !value.trim()
-      );
+      const { zenSiteSearch, engineName } = searchMode ?? {};
+      return (zenSiteSearch || engineName) && !value.trim();
     }
 
     get offer() {
@@ -2567,7 +2562,9 @@
     /** Stand for the two searches' rows, which urlbar.css hides, in the bar. */
     addTag() {
       const { view } = gURLBar;
-      const zenHint = document.getElementById("zen-site-search-hint");
+      const zenHint = (this.hint = document.getElementById(
+        "zen-site-search-hint",
+      ));
       const zenTag = document.getElementById("urlbar-search-mode-indicator");
       // Zen's have no icon. Its hint finds its own parts as the first and last.
       this.hintIcon = document.createElement("img");
@@ -2603,9 +2600,9 @@
       for (const [type, listener] of [
         ["input", () => (this.pastSite = false)],
         ["input", this.showEnding],
-        ["input", this.showIcons],
-        ["keyup", this.showIcons],
-        ["searchmodechanged", this.showIcons],
+        ["input", this.updateZenTags],
+        ["keyup", this.updateZenTags],
+        ["searchmodechanged", this.updateZenTags],
       ])
         gURLBar.addEventListener(type, listener, { signal: Arcturus.signal });
       gURLBar.controller.addListener(this);
@@ -2625,7 +2622,7 @@
           // Removed if Zen has none for the site.
           gURLBar.style.setProperty(
             "--arcturus-site-color",
-            this.sites.match("", this.siteOnScreen)?.color ?? "",
+            ZenSiteSearch.match("", this.siteOnScreen)?.color ?? "",
           );
         }
         const [first] = context.results;
@@ -2648,7 +2645,7 @@
     /** The site Zen searches now, from its own list. */
     get zenSite() {
       const id = gURLBar.searchMode?.zenSiteSearch;
-      return id && this.sites.getById(id);
+      return id && ZenSiteSearch.getById(id);
     }
 
     /** The one offered: its name, its address, or the start of that. */
@@ -2656,7 +2653,7 @@
       const { value, view } = gURLBar;
       const address = view.queryContext?.results[0]?.autofill?.value;
       const starts = value && address?.startsWith(value.toLowerCase());
-      return this.sites.match(value, starts ? address : value);
+      return ZenSiteSearch.match(value, starts ? address : value);
     }
 
     /** As Zen does, but the results stay until you type. */
@@ -2678,7 +2675,7 @@
     /** Whether the list is still that of what you typed to name the site. */
     get keptResults() {
       const { view, searchMode } = gURLBar;
-      return !!(searchMode && this.named && !view.queryContext?.searchMode);
+      return searchMode && this.named && !view.queryContext?.searchMode;
     }
 
     /** Back to what you typed, or on to its results. */
@@ -2693,7 +2690,7 @@
         await gURLBar.lastQueryContextPromise;
       }
       const [first] = view.queryContext?.results ?? [];
-      if (!this.pastSite) this.showIcons();
+      if (!this.pastSite) this.updateZenTags();
       // The first is the site's own page, or a hidden web search.
       else if (first?.autofill) gURLBar.value = first.payload.url;
       else view.selectBy(1);
@@ -2701,15 +2698,14 @@
 
     /** From the address bar, after Zen's hint has changed. */
     onQueryResults() {
-      this.showIcons();
+      this.updateZenTags();
     }
 
-    /** On Zen's hint and tag, for a site of its list or a search engine. */
-    showIcons = async () => {
+    /** Whether Zen's hint shows and what it says, and the logo on it or its tag. */
+    updateZenTags = async () => {
       // On a result of the site you named: its tag stays.
       if (this.pastSite) return;
-      const { hintIcon, tagIcon, zenSite } = this;
-      const hint = hintIcon.parentNode;
+      const { hint, hintIcon, tagIcon, zenSite } = this;
       const { focused, searchMode } = gURLBar;
       const offered =
         focused && !searchMode && gURLBar.hasAttribute("breakout-extend");
@@ -2724,8 +2720,10 @@
       }
       const icon = offered ? hintIcon : tagIcon;
       const src = site?.engineName
-        ? await this.engines.getEngineByName(site.engineName)?.getIconURL()
-        : site?.searchUrl && `page-icon:${this.sites.urlFor(site, "")}`;
+        ? await gURLBar.controller.engineStore
+            .getEngineByName(site.engineName)
+            ?.getIconURL()
+        : site?.searchUrl && `page-icon:${ZenSiteSearch.urlFor(site, "")}`;
       if (src) icon.src = src;
       else icon.removeAttribute("src");
     };
@@ -2861,7 +2859,7 @@
         }
         if (this.pastSite && view.selectedRowIndex < 1) {
           this.pastSite = false;
-          this.showIcons();
+          this.updateZenTags();
         }
         this.showEnding();
         const { onSite } = this;
@@ -2881,14 +2879,13 @@
       const onKey = (event) => {
         const { altKey, ctrlKey, metaKey, shiftKey } = event;
         if (event.key === "Tab" && !altKey && !ctrlKey && !metaKey) {
-          const hinted = !shiftKey && !this.hintIcon.parentNode.hidden;
+          const back = shiftKey && view.selectedRowIndex === 0;
           // Zen would take the result Tab is on for a site you name.
-          const first = view.selectedRowIndex === 0;
-          if (this.pastSite && !(shiftKey && first))
-            view.selectBy(1, { reverse: shiftKey });
+          if (this.pastSite && !back) view.selectBy(1, { reverse: shiftKey });
           else if (this.pastSite || (this.named && this.blankSearch))
             this.leaveNamedSite(shiftKey);
-          else if (hinted && this.namedSite) this.enterNamedSite();
+          else if (!shiftKey && !this.hint.hidden && this.namedSite)
+            this.enterNamedSite();
           else return;
           event.preventDefault();
           event.stopPropagation();
@@ -3045,19 +3042,19 @@
     static OFFERED = "arcturus-weather-offered";
     // Open-Meteo's codes, up to and including the first number.
     static WEATHER = [
-      [0, "Clear", "sunny", "night-clear"],
-      [1, "Mostly clear", "mostly-sunny", "night-mostly-clear"],
-      [2, "Partly cloudy", "partly-sunny", "night-mostly-clear"],
-      [3, "Cloudy", "cloudy"],
-      [48, "Fog", "fog"],
-      [55, "Drizzle", "showers"],
-      [57, "Freezing drizzle", "freezing-rain"],
-      [65, "Rain", "rain"],
-      [67, "Freezing rain", "freezing-rain"],
-      [77, "Snow", "snow"],
-      [82, "Showers", "showers"],
-      [86, "Snow showers", "flurries"],
-      [99, "Thunderstorm", "thunderstorms"],
+      [0, "clear", "sunny", "night-clear"],
+      [1, "mostly clear", "mostly-sunny", "night-mostly-clear"],
+      [2, "partly cloudy", "partly-sunny", "night-mostly-clear"],
+      [3, "cloudy", "cloudy"],
+      [48, "fog", "fog"],
+      [55, "drizzle", "showers"],
+      [57, "freezing drizzle", "freezing-rain"],
+      [65, "rain", "rain"],
+      [67, "freezing rain", "freezing-rain"],
+      [77, "snow", "snow"],
+      [82, "showers", "showers"],
+      [86, "snow showers", "flurries"],
+      [99, "thunderstorm", "thunderstorms"],
     ];
     // Where the computer lets Zen see its location.
     static LOCATION_SETTINGS = {
@@ -3161,19 +3158,12 @@
       // No answer yet after 10 seconds: only show the button, as the computer
       // may still be asking you.
       this.asking = !city && setTimeout(() => this.askLocation(), 10_000);
-      const get = async (url, query) => {
-        const response = await fetch(`${url}?${new URLSearchParams(query)}`, {
-          credentials: "omit",
-        });
-        if (!response.ok) throw new Error(`${response.status}`);
-        return response.json();
-      };
       try {
-        const { latitude, longitude } = await this.place(located, city, get);
+        const { latitude, longitude } = await this.place(located, city);
         if (started !== this.loaded) return; // the settings changed meanwhile
         this.stopAsking();
         this.turnedOn = false;
-        const { current, daily } = await get(
+        const { current, daily } = await this.get(
           "https://api.open-meteo.com/v1/forecast",
           {
             // To about 10 km: enough for the weather, and not an address.
@@ -3198,7 +3188,7 @@
         icon.alt = "";
         this.weather.replaceChildren(
           icon,
-          `${degrees(current.temperature_2m)}, ${label.toLowerCase()}. High ${degrees(daily.temperature_2m_max[0])}, low ${degrees(daily.temperature_2m_min[0])}`,
+          `${degrees(current.temperature_2m)}, ${label}. High ${degrees(daily.temperature_2m_max[0])}, low ${degrees(daily.temperature_2m_min[0])}`,
         );
       } catch (err) {
         if (started === this.loaded) {
@@ -3261,8 +3251,16 @@
       this.turnedOn = false;
     }
 
+    async get(url, query) {
+      const response = await fetch(`${url}?${new URLSearchParams(query)}`, {
+        credentials: "omit",
+      });
+      if (!response.ok) throw new Error(`${response.status}`);
+      return response.json();
+    }
+
     /** Where Zen says you are, or the city if it can't tell. */
-    async place(located, city, get) {
+    async place(located, city) {
       if (located)
         try {
           // navigator.geolocation would wait for a prompt made for websites.
@@ -3281,7 +3279,7 @@
         } catch (err) {
           if (!city) throw err;
         }
-      const { results } = await get(
+      const { results } = await this.get(
         "https://geocoding-api.open-meteo.com/v1/search",
         { name: city, count: 1 },
       );

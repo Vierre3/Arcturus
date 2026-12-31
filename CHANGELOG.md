@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.10.1 (2026-12-31)
+
+- Simpler code for the site search and the weather.
+
 ## Arcturus 1.10.0 (2026-12-31)
 
 - Zen's site search and Arcturus' search on the site you are on look and work the same: the site's logo and color, "YouTube Search" for a site you name, "Search in YouTube" for the one you are on, and the same animation.
