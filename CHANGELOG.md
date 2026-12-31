@@ -1,5 +1,13 @@
 # Changelog
 
+## Arcturus 1.10.0 (2026-12-31)
+
+- Zen's site search and Arcturus' search on the site you are on look and work the same: the site's logo and color, "YouTube Search" for a site you name, "Search in YouTube" for the one you are on, and the same animation.
+- Tab goes from what you typed to the site, then through the results, then back. The list stays in place until you type.
+- A site search also lists the pages you already visited on that site.
+- Enter does nothing in a site search with no words.
+- The search bar never completes the addresses you type. The one you visit most is still the first result.
+
 ## Arcturus 1.9.14 (2026-12-31)
 
 - Every popup over a page or the window has the same glass style: opening a link in an app, choosing an app, signing in, deleting browsing data, adding a bookmark.

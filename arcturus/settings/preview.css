@@ -1421,15 +1421,13 @@
     opacity: 0.7;
   }
 
-  /* As in urlbar.css, highlighted when Enter searches the site. */
+  /* As in urlbar.css: in the site's color when Enter searches the site. */
   & .site-search {
     display: flex;
     gap: 6px;
     align-items: center;
-    margin: 0 -4px 0 auto;
-    padding: 4px 8px;
-    border-radius: var(--arcturus-radius-inner);
-    font-size: 13px;
+    margin: 0 4px 0 auto;
+    font-size: 14px;
     font-weight: 600;
     opacity: 0.6;
 
@@ -1443,29 +1441,22 @@
       }
     }
 
-    @media (-moz-pref("arcturus-site-search-enter")) {
-      background: light-dark(rgb(100 100 100), rgb(255 255 255 / 10%));
-      color: rgb(235 235 235);
-      opacity: 1;
-    }
-  }
-
-  & .hint {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    font-weight: 400;
-
     & kbd {
-      padding: 5px 7px;
-      border-radius: 4px;
-      background: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 8%));
-      box-shadow: 0 0 0 1px rgb(0 0 0 / 10%);
-      font: 600 13px / 11px system-ui;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: color-mix(in srgb, currentColor 25%, transparent);
+      font: inherit;
     }
 
     @media (-moz-pref("arcturus-site-search-enter")) {
-      display: none;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: rgb(240 68 56 / 30%);
+      opacity: 1;
+
+      & kbd {
+        display: none;
+      }
     }
   }
 

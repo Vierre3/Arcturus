@@ -24,6 +24,9 @@
   const { clockTime, greeting } = ChromeUtils.importESModule(
     "chrome://sine/content/arcturus/js/clock.sys.mjs",
   );
+  const { ON_SITE, SITE_SEARCH, domainOf } = ChromeUtils.importESModule(
+    "chrome://sine/content/arcturus/js/sites.sys.mjs",
+  );
 
   window.Arcturus = {
     _modules: [],
@@ -2417,18 +2420,30 @@
 
   // ========== ArcturusSiteSearchModule ==========
   /**
-   * Firefox offers the search of the site you are on in the address bar. This
-   * shows it as a tag in the bar, searches in the page itself where it can, so
-   * the site swaps its content as with its own search bar, and lets Enter use it.
-   * The blank bar names the web search that Enter does otherwise. While you type,
-   * the bar adds the end of the last search on the site that starts the same, and
-   * Tab types it.
+   * Zen searches a site when you type its name and press Tab. Firefox offers the
+   * search of the site you are on. This makes them one: a tag at the end of the bar
+   * names the site, and Tab highlights it in the site's color. The site you are on
+   * is searched in the page itself where it can, so it swaps its content as with
+   * its own search bar, and Enter alone can use it. The blank bar names the web
+   * search that Enter does otherwise. While you type, the bar adds the end of the
+   * last search on the site that starts the same, and Tab types it.
    */
   class ArcturusSiteSearchModule {
     /** That last search, whole. */
     lastSearch = "";
     /** Whether you went to the site with Tab, so it stays chosen as you type. */
     onSite = false;
+    /** What you typed to name a site, which Tab brings back. */
+    named = "";
+
+    /** Whether Tab went past the site you named, to the results of that. */
+    set pastSite(value) {
+      gURLBar.toggleAttribute("arcturus-past-site", value);
+    }
+
+    get pastSite() {
+      return gURLBar.hasAttribute("arcturus-past-site");
+    }
 
     async init() {
       await Arcturus.ready;
@@ -2436,6 +2451,12 @@
         ChromeUtils.importESModule(
           "moz-src:///browser/components/urlbar/ActionsProviderContextualSearch.sys.mjs",
         );
+      ({ ZenSiteSearch: this.sites } = ChromeUtils.importESModule(
+        "resource:///modules/ZenSiteSearch.sys.mjs",
+      ));
+      ({ SearchService: this.engines } = ChromeUtils.importESModule(
+        "moz-src:///toolkit/components/search/SearchService.sys.mjs",
+      ));
       this.addTag();
       this.namePlaceholder();
       this.moveByRow();
@@ -2456,7 +2477,10 @@
             trimmedSearchString: searchString,
             isPrivate: gURLBar.isPrivate,
           };
-          const where = gURLBar.controller.whereToOpen(event);
+          // In this tab, even when the bar was opened for a new one.
+          const where = modified
+            ? gURLBar.controller.whereToOpen(event)
+            : "current";
           // Another tab can be open by the time the page has answered.
           const targetBrowser = gBrowser.selectedBrowser;
           // Firefox would load the results over the page.
@@ -2489,7 +2513,29 @@
         const { offer } = this;
         if (options.event?.key === "Enter" && offer?.hasAttribute("selected"))
           gURLBar.pickElement(offer, options.event);
-        else handleNavigation.call(gURLBar, options);
+        // Nothing to search the site for yet.
+        else if (options.event?.key !== "Enter" || !this.blankSearch)
+          handleNavigation.call(gURLBar, options);
+      };
+      // Firefox completes the addresses you visit most. Your text stays as it
+      // is, over the row of that address in the list, also back on that row.
+      gURLBar._autofillFirstResult = () => {};
+      gURLBar._autofillValue = () => {
+        const { value, _lastSearchString } = gURLBar;
+        if (value !== _lastSearchString) gURLBar.value = _lastSearchString;
+      };
+      // It leaves that row out after you delete or paste, so as not to complete
+      // your text again.
+      const { startQuery } = gURLBar;
+      gURLBar.startQuery = (options = {}) => {
+        const { event, allowAutofill } = options;
+        return startQuery.call(gURLBar, {
+          ...options,
+          allowAutofill:
+            event?.type === "input"
+              ? gURLBar._maybeAutofillPlaceholder(gURLBar.value)
+              : allowAutofill,
+        });
       };
     }
 
@@ -2503,6 +2549,15 @@
       );
     }
 
+    /** Whether a site or a search engine is chosen, with no words yet. */
+    get blankSearch() {
+      const { searchMode, value } = gURLBar;
+      return !!(
+        (searchMode?.zenSiteSearch || searchMode?.engineName) &&
+        !value.trim()
+      );
+    }
+
     get offer() {
       return gURLBar.view.panel.querySelector(
         '[data-action="contextual-search"]',
@@ -2512,27 +2567,47 @@
     /** Stand for the two searches' rows, which urlbar.css hides, in the bar. */
     addTag() {
       const { view } = gURLBar;
+      const zenHint = document.getElementById("zen-site-search-hint");
+      const zenTag = document.getElementById("urlbar-search-mode-indicator");
+      // Zen's have no icon. Its hint finds its own parts as the first and last.
+      this.hintIcon = document.createElement("img");
+      zenHint.lastElementChild.before(this.hintIcon);
+      this.tagIcon = document.createElement("img");
+      zenTag.prepend(this.tagIcon);
+
       const tag = (this.tag = document.createElement("div"));
       tag.id = "arcturus-site-search";
       const icon = document.createElement("img");
-      const name = document.createElement("span");
-      // The icon and the name finish it.
       const hint = document.createElement("span");
-      hint.id = "arcturus-search-hint";
-      hint.textContent = "Search in";
-      tag.append(hint, icon, name);
+      const key = document.createElement("kbd");
+      document.l10n.setAttributes(key, "zen-site-search-hint-key");
+      tag.append(icon, hint, key);
+      zenHint.addEventListener(
+        "mousedown",
+        (event) => {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          this.enterNamedSite();
+        },
+        { capture: true, signal: Arcturus.signal },
+      );
       // Keep the focus in the bar, or its list would close before the click.
       tag.addEventListener("mousedown", (event) => event.preventDefault());
       tag.addEventListener("click", (event) =>
         gURLBar.pickElement(this.offer, event),
       );
-      document.getElementById("zen-site-search-hint").after(tag);
+      zenHint.after(tag);
       this.ending = document.createElement("span");
       this.ending.id = "arcturus-search-ending";
       gURLBar.querySelector(".urlbar-input-box").append(this.ending);
-      gURLBar.addEventListener("input", this.showEnding, {
-        signal: Arcturus.signal,
-      });
+      for (const [type, listener] of [
+        ["input", () => (this.pastSite = false)],
+        ["input", this.showEnding],
+        ["input", this.showIcons],
+        ["keyup", this.showIcons],
+        ["searchmodechanged", this.showIcons],
+      ])
+        gURLBar.addEventListener(type, listener, { signal: Arcturus.signal });
       gURLBar.controller.addListener(this);
 
       const { onQueryResults } = view;
@@ -2541,11 +2616,17 @@
         const { offer } = this;
         if (offer) {
           icon.src = offer.querySelector("img").src;
-          name.textContent = view
+          const { engine } = view
             .getResultFromElement(offer)
             .payload.actionsResults.find(
-              ({ key }) => key === "contextual-search",
-            ).l10nArgs.engine;
+              (action) => action.key === "contextual-search",
+            ).l10nArgs;
+          hint.textContent = `Search in ${engine}`;
+          // Removed if Zen has none for the site.
+          gURLBar.style.setProperty(
+            "--arcturus-site-color",
+            this.sites.match("", this.siteOnScreen)?.color ?? "",
+          );
         }
         const [first] = context.results;
         gURLBar.toggleAttribute(
@@ -2559,6 +2640,95 @@
         this.findLastSearch(context, offer);
       };
     }
+
+    get siteOnScreen() {
+      return Services.eTLD.getSchemelessSite(gBrowser.currentURI);
+    }
+
+    /** The site Zen searches now, from its own list. */
+    get zenSite() {
+      const id = gURLBar.searchMode?.zenSiteSearch;
+      return id && this.sites.getById(id);
+    }
+
+    /** The one offered: its name, its address, or the start of that. */
+    get namedSite() {
+      const { value, view } = gURLBar;
+      const address = view.queryContext?.results[0]?.autofill?.value;
+      const starts = value && address?.startsWith(value.toLowerCase());
+      return this.sites.match(value, starts ? address : value);
+    }
+
+    /** As Zen does, but the results stay until you type. */
+    enterNamedSite() {
+      const { namedSite } = this;
+      this.named = gURLBar.value;
+      gURLBar.searchMode = namedSite.engineName
+        ? { engineName: namedSite.engineName, isPreview: false }
+        : {
+            source: SITE_SEARCH,
+            zenSiteSearch: namedSite.id,
+            isPreview: false,
+          };
+      gURLBar.value = "";
+      gURLBar.userTypedValue = "";
+      gURLBar.view.clearSelection();
+    }
+
+    /** Whether the list is still that of what you typed to name the site. */
+    get keptResults() {
+      const { view, searchMode } = gURLBar;
+      return !!(searchMode && this.named && !view.queryContext?.searchMode);
+    }
+
+    /** Back to what you typed, or on to its results. */
+    async leaveNamedSite(reverse) {
+      const { view } = gURLBar;
+      gURLBar.value = this.named;
+      this.pastSite = !reverse;
+      gURLBar.searchMode = null;
+      if (!view.queryContext?.searchMode) view.selectedRowIndex = 0;
+      else {
+        gURLBar.startQuery();
+        await gURLBar.lastQueryContextPromise;
+      }
+      const [first] = view.queryContext?.results ?? [];
+      if (!this.pastSite) this.showIcons();
+      // The first is the site's own page, or a hidden web search.
+      else if (first?.autofill) gURLBar.value = first.payload.url;
+      else view.selectBy(1);
+    }
+
+    /** From the address bar, after Zen's hint has changed. */
+    onQueryResults() {
+      this.showIcons();
+    }
+
+    /** On Zen's hint and tag, for a site of its list or a search engine. */
+    showIcons = async () => {
+      // On a result of the site you named: its tag stays.
+      if (this.pastSite) return;
+      const { hintIcon, tagIcon, zenSite } = this;
+      const hint = hintIcon.parentNode;
+      const { focused, searchMode } = gURLBar;
+      const offered =
+        focused && !searchMode && gURLBar.hasAttribute("breakout-extend");
+      const site = offered ? this.namedSite : (zenSite ?? searchMode);
+      // Zen needs the whole address in the bar to offer one, and says "Search
+      // YouTube", too close to the "Search in" of the site you are on.
+      hint.hidden = !offered || !site;
+      if (!hint.hidden) {
+        const label = hint.firstElementChild;
+        label.dataset.name = site.engineName ?? site.name;
+        label.textContent = `${label.dataset.name} Search`;
+      }
+      const icon = offered ? hintIcon : tagIcon;
+      const src = site?.engineName
+        ? await this.engines.getEngineByName(site.engineName)?.getIconURL()
+        : site?.searchUrl && `page-icon:${this.sites.urlFor(site, "")}`;
+      if (src) icon.src = src;
+      else icon.removeAttribute("src");
+    };
 
     /** Zen's says "Search...", without the engine. */
     namePlaceholder() {
@@ -2603,13 +2773,16 @@
     /** From the address bar, once its list closes. */
     onViewClose() {
       this.onSite = false;
+      this.named = "";
+      this.pastSite = false;
     }
 
     async findLastSearch(context, offer) {
+      const { zenSite } = this;
       const text = context.searchString.toLowerCase();
       let found;
       if (
-        offer &&
+        (offer || zenSite) &&
         text &&
         gURLBar.hasAttribute("zen-floating-urlbar") &&
         Services.prefs.getBoolPref("browser.urlbar.suggest.history")
@@ -2617,12 +2790,11 @@
         const db = await PlacesUtils.promiseLargeCacheDBConnection();
         await db.executeCached(
           `SELECT url FROM moz_places
-           WHERE rev_host BETWEEN get_unreversed_host(:site || '.') || '.'
-                              AND get_unreversed_host(:site || '.') || '/'
+           WHERE ${ON_SITE}
              AND url LIKE :pattern
            ORDER BY last_visit_date DESC`,
           {
-            site: Services.eTLD.getSchemelessSite(gBrowser.currentURI),
+            site: zenSite ? domainOf(zenSite) : this.siteOnScreen,
             // The rest can be written in several ways in an address.
             pattern: `%=${text.match(/^[a-z0-9]*/)[0]}%`,
           },
@@ -2657,6 +2829,20 @@
         selectBy.call(view, 1, { reverse, userPressedTab: true });
       view.selectBy = (amount, options = {}) => {
         if (amount > 1) return selectBy.call(view, amount, options);
+        if (this.keptResults) return this.leaveNamedSite(options.reverse);
+        if (this.zenSite) {
+          if (!options.reverse && this.ending.textContent) {
+            gURLBar.value += this.ending.textContent;
+            gURLBar.startQuery({ allowAutofill: false });
+            return;
+          }
+          if (view.visibleRowCount > 1) next(options.reverse);
+          // The first searches your words, but would show its address.
+          if (view.selectedRowIndex === 0)
+            gURLBar.value = view.queryContext.searchString;
+          this.showEnding();
+          return;
+        }
         // Enter would search the site, so that is where the selection starts.
         const enters = gURLBar.hasAttribute("arcturus-enter-searches-site");
         const types = enters && !options.reverse && this.ending.textContent;
@@ -2664,20 +2850,54 @@
         gURLBar.removeAttribute("arcturus-enter-searches-site");
         if (!types) {
           do next(options.reverse);
-          while (place()[0] > 0);
+          while (
+            place()[0] > 0 ||
+            // The site you are on, whose tag is hidden while another is named,
+            // or Firefox's own row for the search engine you named.
+            (this.pastSite &&
+              view.selectedRowIndex > 0 &&
+              (this.offer?.hasAttribute("selected") || gURLBar.searchMode))
+          );
+        }
+        if (this.pastSite && view.selectedRowIndex < 1) {
+          this.pastSite = false;
+          this.showIcons();
         }
         this.showEnding();
+        const { onSite } = this;
         this.onSite = !!this.offer?.hasAttribute("selected");
+        // Zen's animation, as for the sites it searches itself.
+        if (this.onSite !== onSite)
+          window.dispatchEvent(
+            new CustomEvent("Zen:UrlbarSearchModeChanged", {
+              detail: { searchMode: this.onSite },
+            }),
+          );
         if (this.onSite && this.ending.textContent) {
           gURLBar.value += this.ending.textContent;
           this.showEnding();
         }
       };
       const onKey = (event) => {
+        const { altKey, ctrlKey, metaKey, shiftKey } = event;
+        if (event.key === "Tab" && !altKey && !ctrlKey && !metaKey) {
+          const hinted = !shiftKey && !this.hintIcon.parentNode.hidden;
+          // Zen would take the result Tab is on for a site you name.
+          const first = view.selectedRowIndex === 0;
+          if (this.pastSite && !(shiftKey && first))
+            view.selectBy(1, { reverse: shiftKey });
+          else if (this.pastSite || (this.named && this.blankSearch))
+            this.leaveNamedSite(shiftKey);
+          else if (hinted && this.namedSite) this.enterNamedSite();
+          else return;
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
         const right = event.key === "ArrowRight";
         if (
           !(right || event.key === "ArrowLeft") ||
-          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          altKey || ctrlKey || metaKey || shiftKey ||
           !view.isOpen ||
           gURLBar.hasAttribute("arcturus-enter-searches-site")
         )
@@ -2775,11 +2995,15 @@
     destroy() {
       delete gURLBar.pickElement;
       delete gURLBar.handleNavigation;
+      delete gURLBar._autofillFirstResult;
+      delete gURLBar._autofillValue;
+      delete gURLBar.startQuery;
       delete gURLBar.view.onQueryResults;
       delete gURLBar.view.selectBy;
       gURLBar.controller.removeListener(this);
-      this.tag?.remove();
-      this.ending?.remove();
+      for (const part of [this.tag, this.ending, this.hintIcon, this.tagIcon])
+        part?.remove();
+      gURLBar.style.removeProperty("--arcturus-site-color");
       delete gURLBar._setPlaceholder;
       gURLBar.updatePlaceholder();
     }
@@ -3310,8 +3534,9 @@
 
     /** Loaded once for all windows, until Zen restarts. */
     async sharedFiles() {
-      const files = ["page.sys.mjs", "clock.sys.mjs"].map((file) =>
-        IOUtils.readUTF8(PathUtils.join(MODS, "arcturus", "js", file)),
+      const names = ["page", "clock", "sites"];
+      const files = names.map((name) =>
+        IOUtils.readUTF8(PathUtils.join(MODS, "arcturus", "js", `${name}.sys.mjs`)),
       );
       return (await Promise.all(files)).join();
     }

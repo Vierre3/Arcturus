@@ -134,36 +134,27 @@
   }
 }
 
-/* In the tag while that end shows, until the site is selected. */
-#arcturus-search-hint {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-weight: 400;
+/* Zen's search of a site you name and ours of the site you are on look the same.
+ * First they are offered at the end of the bar, with the key that chooses them. */
+#zen-site-search-hint,
+#arcturus-site-search {
+  gap: 6px !important;
 
-  /* Like the shortcuts of Zen's actions. The tag is dimmed, so the box is a bit
-   * stronger. This sign is drawn smaller and thinner than letters, so it is
-   * made bigger to look the same. */
-  &::before {
-    content: "⇥";
-    padding: var(--zen-space-6) var(--zen-space-8);
-    border-radius: var(--zen-border-radius-4);
-    background-color: color-mix(
-      in srgb,
-      var(--zen-branding-bg-reverse),
-      transparent 92%
-    );
-    box-shadow: var(--zen-urlbar-shortcut-shadow);
-    font-size: 15px;
-    font-weight: var(--font-weight-semibold);
-    line-height: 13px;
+  & img {
+    order: -1;
   }
+}
 
-  #urlbar:is(
-      :not(:has(#arcturus-search-ending:not(:empty))),
-      [arcturus-enter-searches-site],
-      :has([data-action="contextual-search"][selected])
-    ) & {
+:is(#zen-site-search-hint, #arcturus-site-search, #urlbar-search-mode-indicator)
+  img {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  /* The globe of sites without an icon follows the text. */
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  &:not([src]) {
     display: none;
   }
 }
@@ -172,19 +163,13 @@
   display: none;
   align-items: center;
   flex-shrink: 0;
-  gap: 6px;
-  margin-inline: 8px;
-  padding: 4px 8px;
-  border-radius: var(--arcturus-radius-inner);
-  font-weight: 600;
+  margin-inline: var(--zen-space-8);
+  font-size: var(--zen-font-size-14);
+  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
-  opacity: 0.6;
+  color: var(--zen-color-contrast-70);
+  opacity: var(--zen-opacity-60);
   cursor: pointer;
-
-  & img {
-    width: 16px;
-    height: 16px;
-  }
 
   #urlbar[zen-floating-urlbar="true"]:has([data-action="contextual-search"])
     #zen-site-search-hint[hidden] + & {
@@ -195,15 +180,118 @@
     opacity: 1;
   }
 
-  /* Selected like a result. */
-  #urlbar:is(
-      [arcturus-enter-searches-site],
-      :has([data-action="contextual-search"][selected])
-    ) & {
-    background-color: light-dark(rgb(100 100 100), rgb(255 255 255 / 10%));
-    color: rgb(235 235 235);
-    opacity: 1;
+  & kbd {
+    padding: var(--zen-space-2) var(--zen-space-6);
+    border-radius: var(--zen-border-radius-6);
+    background-color: color-mix(in srgb, currentColor 25%, transparent);
+    font: inherit;
   }
+}
+
+/* Tab goes on through the results from there, not to the site. */
+#urlbar:is(
+    [arcturus-past-site],
+    :has(.urlbarView-row[selected]:not(:first-child))
+  )
+  :is(#arcturus-site-search, #zen-site-search-hint)
+  kbd {
+  display: none;
+}
+
+/* Zen's would go away there. */
+#urlbar[arcturus-past-site] {
+  & #zen-site-search-hint {
+    display: flex !important;
+  }
+
+  & #arcturus-site-search {
+    display: none !important;
+  }
+}
+
+/* The chosen one is highlighted in its place, gray if Zen has no color for the
+ * site. It is only tinted, as the logo often has that same color, and never too
+ * dark to see. Zen's tag has a logo for a site or a search engine only, so the one
+ * of its actions stays as it is. */
+#urlbar-search-mode-indicator {
+  #urlbar[style*="--zen-primary-color"] & {
+    --arcturus-site-color: var(--zen-primary-color);
+  }
+
+  #urlbar:not([style*="--zen-primary-color"]) & {
+    --arcturus-site-color: initial;
+  }
+}
+
+#urlbar-search-mode-indicator:has(img[src]),
+#urlbar:is(
+    [arcturus-enter-searches-site],
+    :has([data-action="contextual-search"][selected])
+  )
+  #arcturus-site-search {
+  gap: 6px;
+  padding: var(--zen-space-4) var(--zen-space-8);
+  border-radius: var(--border-radius-circle);
+  background-color: color-mix(
+    in srgb,
+    oklch(
+        from var(--arcturus-site-color, rgb(128 128 128))
+          clamp(0.55, l, 0.8) c h
+      )
+      30%,
+    transparent
+  ) !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-size: var(--zen-font-size-14) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  opacity: 1;
+
+  & kbd {
+    display: none;
+  }
+}
+
+/* The glow Zen plays then has the color of the site too. */
+#urlbar[style*="--arcturus-site-color"]:has(
+    [data-action="contextual-search"][selected]
+  )::before {
+  --zen-primary-color: var(--arcturus-site-color);
+}
+
+/* Zen's own is before the text, and only has the name. */
+#urlbar-search-mode-indicator:has(img[src]) {
+  order: 1;
+  margin-inline: var(--zen-space-8);
+
+  /* On one of the site's pages. */
+  #urlbar:has(.urlbarView-row[selected]:not(:first-child)) & {
+    background-color: transparent !important;
+    opacity: var(--zen-opacity-60);
+  }
+}
+
+img[src] + #urlbar-search-mode-indicator-title {
+  color: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+
+  &::after {
+    content: " Search";
+  }
+}
+
+/* The results stay when you choose the site you named, with the offer for the
+ * one you are on. */
+#urlbar[searchmode]:not(:has([data-action="contextual-search"][selected]))
+  #arcturus-site-search {
+  display: none !important;
+}
+
+/* Zen adds its own when the site you are on is a search engine too. */
+#urlbar:has([data-action="contextual-search"][selected])
+  #urlbar-search-mode-indicator {
+  display: none !important;
 }
 
 /* Remove favicon background when row is selected */
