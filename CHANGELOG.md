@@ -1,5 +1,10 @@
 # Changelog
 
+## Arcturus 1.10.2 (2026-12-31)
+
+- Updates are found while Zen is open: Arcturus asks Sine to look for them every hour.
+- The right message when an update installs while Zen starts.
+
 ## Arcturus 1.10.1 (2026-12-31)
 
 - Simpler code for the site search and the weather.

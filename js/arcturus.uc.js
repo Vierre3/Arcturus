@@ -3397,8 +3397,11 @@
    * new version takes over right away, so its notice asks only when the files
    * all windows share changed, or another mod with scripts was updated too.
    * Notices that ask for a restart stay until you restart or close them.
+   * Sine only looks for updates when Zen starts and when its settings open, so
+   * this also asks it to every hour.
    */
   class ArcturusUpdateModule {
+    static CHECK_EVERY = 60 * 60_000;
     // In the notice itself, as it stays when Arcturus is turned off. The cross
     // shows on the corner while you point at the notice, and moves like Restart.
     static CLOSE_STYLE = `
@@ -3465,7 +3468,7 @@
         const box = document.querySelector(".sineToastManager");
         if (box) this.observer.observe(box, { childList: true });
       };
-      this.observer = new MutationObserver(async () => {
+      const onNotice = async () => {
         watchBox();
         const notice = document.querySelector(
           ".sineToast:not([arcturus-seen]):has([data-l10n-id=sine-toast-preset-1])",
@@ -3487,10 +3490,36 @@
           }
         }
         this.keep(notice);
-      });
+      };
+      this.observer = new MutationObserver(onNotice);
       this.observer.observe(document.body, { childList: true });
       watchBox();
-      if (window.arcturusWasOff ?? (await this.turnedOnLate())) this.askRestart();
+      this.timer = setInterval(
+        () => this.checkForUpdates(),
+        ArcturusUpdateModule.CHECK_EVERY,
+      );
+      if (document.querySelector('.sineToast[data-id="2"]:not([arcturus-seen])')) {
+        // Updated while Zen was starting. Sine may have looked for the settings
+        // before the new files were there, and says it could not read them.
+        document
+          .querySelector('.sineToast[data-id="4"]:has([data-l10n-args*="Arcturus"])')
+          ?.remove();
+        onNotice();
+      } else if (window.arcturusWasOff ?? (await this.turnedOnLate()))
+        this.askRestart();
+    }
+
+    /** Sine does nothing here if its automatic updates are off. */
+    checkForUpdates() {
+      // Sine updates every window at once.
+      if (Services.wm.getMostRecentWindow("navigator:browser") !== window) return;
+      ChromeUtils.importESModule(
+        "chrome://userscripts/content/core/manager.sys.mjs",
+      )
+        .default.updateMods("auto")
+        .catch((err) =>
+          Arcturus.logger.warn(`[Update] Could not look for updates: ${err}`),
+        );
     }
 
     /** Zen had started without Arcturus, and Sine has just turned it on. */
@@ -3559,6 +3588,7 @@
     }
 
     destroy() {
+      clearInterval(this.timer);
       this.observer?.disconnect();
     }
   }
