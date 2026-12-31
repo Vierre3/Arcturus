@@ -883,8 +883,23 @@ const observer = {
   },
 };
 for (const name of fields.keys()) prefs.addObserver(name, observer);
+
+// An update can change the defaults while this page is open. The core saves them
+// here once it has set them.
+const SAVED = "arcturus-saved-defaults";
+async function takeDefaults() {
+  for (const { property, defaultValue } of await load("../../preferences.json")) {
+    const field = fields.get(property);
+    if (!field) continue;
+    field.entry.defaultValue = defaultValue;
+    field.update();
+  }
+  count();
+}
+prefs.addObserver(SAVED, takeDefaults);
 addEventListener("unload", () => {
   for (const name of fields.keys()) prefs.removeObserver(name, observer);
+  prefs.removeObserver(SAVED, takeDefaults);
 });
 
 $("#search").addEventListener("input", () => {

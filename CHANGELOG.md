@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.10.5 (2026-12-31)
+
+- The settings page shows new defaults right away when an update changes them while it is open.
+
 ## Arcturus 1.10.4 (2026-12-31)
 
 - Simpler code for updates. A false "Failed to read mod preferences" message no longer stays after an update while Zen is open.
