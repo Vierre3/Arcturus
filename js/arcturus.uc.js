@@ -1444,9 +1444,13 @@
       });
       // When the player opening makes the tab list overflow, Zen would scroll it
       // to the selected tab, and the tabs would shift for as long as it is open.
+      // Hovering that tab would scroll too, while the player closes.
       const tabs = gBrowser.tabContainer;
       tabs._handleTabSelect = (instant) => {
-        if (instant && this.overflow > 0) return;
+        const covered =
+          this.overflow > 0 ||
+          gZenWorkspaces.activeWorkspaceElement?.getAnimations().length;
+        if (covered && (instant || !this.toolbar.matches(":hover"))) return;
         Object.getPrototypeOf(tabs)._handleTabSelect.call(tabs, instant);
       };
       // Stacked cards fold back without changing size.

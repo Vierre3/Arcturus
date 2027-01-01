@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.10.7 (2027-01-01)
+
+- The tabs no longer jump when you leave the media player and point at the open tab it was covering.
+
 ## Arcturus 1.10.6 (2027-01-01)
 
 - On macOS, the system's media player keeps the song's picture, and its next and previous buttons work from the start of a song.
