@@ -27,7 +27,7 @@ Zen's color panel shows the colors on its grid, so you can see what you are pick
 
 ## Switch tabs with previews
 
-Hold Option or Ctrl and press Tab to go through your recent tabs. The previews sit on see-through glass in the middle of the window, and you choose the shortcut, how many tabs it shows and how big they are.
+Hold Option on a Mac, or Ctrl on Windows and Linux, and press Tab to go through your recent tabs. The previews sit on see-through glass in the middle of the window, and you choose how many tabs it shows and how big they are. On a Mac you can also choose Ctrl+Tab, or both.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Vierre3/Arcturus/main/screenshots/tab-switcher.png?v=1.4.5" alt="The Arcturus tab switcher in Zen Browser: five page previews on glass over the page" width="100%"></p>
 
@@ -75,7 +75,7 @@ The video opens in a clean window in a corner, with the controls laid out like A
 
 **Tabs**
 
-- **Tab switcher** with previews, opened with Ctrl+Tab, Option+Tab or both.
+- **Tab switcher** with previews, opened with Option+Tab, Ctrl+Tab or both on a Mac, and with Ctrl+Tab on Windows and Linux.
 - **Pinned tabs ready at startup**: Essentials and the current workspace's pinned tabs load in the background when Zen starts, instead of on the first click. Those in other workspaces and closed folders load when you open them. You can change each of these under **Tabs and sidebar**.
 - **Automatic tab clean-up**, off by default: closes or unloads tabs you have not used for 24 hours, or another time you choose. Essentials, pinned tabs, and tabs in folders or containers are kept. You can turn it on under **Unused tabs**.
 
@@ -101,7 +101,7 @@ If automatic updates are on in Sine, it looks for a new version each time Zen st
 
 Open **Settings → Sine Mods → Arcturus → ⚙**. Over 100 options are sorted by what they change: appearance, tabs and sidebar, address bar, tab switcher, unused tabs, window and toolbar, media and video, and the empty page. Changes apply right away, except where a note says otherwise. You can search, export, import and reset them, and list only the ones you have changed. When an update changes a default, the settings you were using stay the same.
 
-Made and tested on macOS with Zen 1.28. Windows and Linux have not been tested; choose Ctrl+Tab for the tab switcher there.
+Made and tested on macOS with Zen 1.28. Windows and Linux have not been tested.
 
 ## Credits
 
