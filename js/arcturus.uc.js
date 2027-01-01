@@ -1219,7 +1219,7 @@
 
     // Sites do not always tell the browser about their next and previous
     // buttons, YouTube only now and then, which grays out the player's. Press
-    // the page's own instead, when it has them.
+    // the page's own instead, when it has them, from macOS' player too.
     _addSkipButtons(card, controller, browser, signal) {
       const keys = ["nexttrack", "previoustrack"];
       const button = (key) => card.querySelector(`.zen-media-${key}-button`);
@@ -1231,12 +1231,14 @@
       };
       const look = async () => {
         enable();
-        if (keys.every(announced)) return;
-        found = (await runInPage(browser, skipButtons)) ?? {};
+        const missing = keys.filter((key) => !announced(key));
+        if (!missing.length) return;
+        found = (await runInPage(browser, skipButtons, null, missing)) ?? {};
         if (!signal.aborted) enable();
       };
       look();
-      controller.addEventListener("supportedkeyschange", look, { signal });
+      for (const type of ["supportedkeyschange", "metadatachange"])
+        controller.addEventListener(type, look, { signal });
       card.addEventListener("mouseenter", look, { signal });
       for (const key of keys) {
         button(key).addEventListener(

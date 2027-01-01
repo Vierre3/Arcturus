@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.10.6 (2027-01-01)
+
+- On macOS, the system's media player keeps the song's picture, and its next and previous buttons work from the start of a song.
+
 ## Arcturus 1.10.5 (2026-12-31)
 
 - The settings page shows new defaults right away when an update changes them while it is open.

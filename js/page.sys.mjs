@@ -105,11 +105,45 @@ Services.mm.loadFrameScript(
 );
 
 /**
+ * Runs in every tab, on macOS. Firefox takes the picture out of the system's
+ * player whenever a site sets its song again, as YouTube does, and only puts
+ * back one with another address. Skip the repeats and change the address.
+ */
+function keepPicture(frame) {
+  frame.addEventListener("DOMWindowCreated", ({ target }) => {
+    const window = target.defaultView;
+    if (!window.location.protocol.startsWith("http")) return;
+    let last;
+    const set = (song) => {
+      const { title, artist, album, artwork } = song ?? {};
+      const now = JSON.stringify([title, artist, album, artwork]);
+      if (now === last) return;
+      last = now;
+      if (song)
+        song.artwork = artwork.map((image) => ({
+          ...image,
+          src: `${image.src}#${Date.now()}`,
+        }));
+      window.navigator.mediaSession.metadata = song;
+    };
+    window.MediaSession.prototype.wrappedJSObject.__defineSetter__(
+      "metadata",
+      Cu.exportFunction(set, window),
+    );
+  });
+}
+if (Services.appinfo.OS === "Darwin")
+  Services.mm.loadFrameScript(
+    `data:,${encodeURIComponent(`(${keepPicture})(this)`)}`,
+    true,
+  );
+
+/**
  * Runs in the page: which of the next and previous buttons its player has. They
  * sit beside a play button, unlike those of a gallery or a list of pages.
- * Presses the one asked for.
+ * Presses the one asked for, and announces those missing from the browser's.
  */
-export function skipButtons({ content }, press) {
+export function skipButtons({ content }, press, missing = []) {
   const { document } = content;
   const clickable = ":is(button, a, [role=button], [tabindex])";
   const names = ["aria-label", "title", "data-testid", "id", "class"];
@@ -144,6 +178,11 @@ export function skipButtons({ content }, press) {
   };
   // An icon cannot be clicked, only what holds it.
   buttons[press]?.closest(":not(svg, svg *)").click();
+  for (const key of missing)
+    if (buttons[key])
+      content.navigator.mediaSession.setActionHandler(key, () =>
+        skipButtons({ content }, key),
+      );
   return {
     nexttrack: !!buttons.nexttrack,
     previoustrack: !!buttons.previoustrack,
