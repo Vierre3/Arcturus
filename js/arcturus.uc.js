@@ -1848,10 +1848,14 @@
       Arcturus.onStop(() => delete panel.openPopupAtScreen);
     }
 
-    /** arcturus-switcher-shortcut: 0 Ctrl+Tab, 1 Option/Alt+Tab, 2 both. */
+    /** arcturus-switcher-shortcut: 0 Ctrl+Tab, 1 Option+Tab, 2 both. Windows and
+     * Linux keep Alt+Tab for themselves. */
     addShortcut() {
       const { ctrlTab } = window;
-      const shortcut = () => Arcturus.getPref("arcturus-switcher-shortcut");
+      const shortcut = () =>
+        AppConstants.platform === "macosx"
+          ? Arcturus.getPref("arcturus-switcher-shortcut")
+          : 0;
       const { onKeyDown } = ctrlTab;
       ctrlTab.onKeyDown = function (event) {
         if (shortcut() !== 1) onKeyDown.call(this, event);

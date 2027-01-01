@@ -1084,6 +1084,10 @@
     "type": "dropdown",
     "property": "arcturus-switcher-shortcut",
     "label": "Open with",
+    "disabledOn": [
+      "windows",
+      "linux"
+    ],
     "value": "number",
     "placeholder": false,
     "defaultValue": 1,
@@ -1101,13 +1105,6 @@
         "label": "Both"
       }
     ],
-    "margin": "12px 0"
-  },
-  {
-    "type": "text",
-    "id": "arcturus-switcher-shortcut-note",
-    "label": "On Windows and Linux the system uses Alt+Tab itself, so choose Ctrl+Tab there.",
-    "size": "12px",
     "margin": "12px 0"
   },
   {

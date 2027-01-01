@@ -131,7 +131,7 @@
       }
     }
 
-    @media not (-moz-pref("arcturus-switcher-shortcut", 0)) {
+    @media (-moz-platform: macos) and (not (-moz-pref("arcturus-switcher-shortcut", 0))) {
       #browser-ctrlTab-sortByRecentlyUsed {
         display: none !important;
       }

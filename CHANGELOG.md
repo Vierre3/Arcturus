@@ -1,5 +1,9 @@
 # Changelog
 
+## Arcturus 1.10.8 (2027-01-01)
+
+- On Windows and Linux, the tab switcher always opens with Ctrl+Tab, and the setting to choose its shortcut is gone there: the system keeps Alt+Tab for itself.
+
 ## Arcturus 1.10.7 (2027-01-01)
 
 - The tabs no longer jump when you leave the media player and point at the open tab it was covering.
